@@ -1,0 +1,98 @@
+<?php
+namespace WPActpro\ShippingRules\Domain;
+
+use Throwable;
+use WPActpro\ShippingRules\Domain\Condition\Registry;
+use WPActpro\ShippingRules\Domain\Cost\Calculator;
+
+/**
+ * Pure evaluation over a CartContext — no I/O inside (doc 05). A rule that
+ * errors is skipped and recorded in the trace, never fatal (doc 18).
+ */
+final class RuleEngine {
+	private Registry $conditions;
+	private Calculator $calculator;
+
+	public function __construct( Registry $conditions, Calculator $calculator ) {
+		$this->conditions = $conditions;
+		$this->calculator = $calculator;
+	}
+
+	/**
+	 * @param Rule[] $rules Ordered by priority ASC.
+	 */
+	public function evaluate( array $rules, CartContext $ctx ): EvaluationTrace {
+		$matched = array();
+		$trace   = array();
+
+		foreach ( $rules as $rule ) {
+			$row = array(
+				'rule_id' => $rule->id(),
+				'title'   => $rule->title(),
+				'matched' => false,
+			);
+
+			if ( ! $rule->is_active() ) {
+				$row['skip_reason'] = 'inactive';
+				$trace[]            = $row;
+				continue;
+			}
+
+			try {
+				$groups        = $rule->condition_groups();
+				$group_results = array();
+				$any_matched   = false;
+
+				foreach ( $groups as $group ) {
+					$failed = null;
+
+					foreach ( (array) ( $group['conditions'] ?? array() ) as $condition ) {
+						if ( ! $this->conditions->matches( $ctx, (array) $condition ) ) {
+							$failed = $condition;
+							break;
+						}
+					}
+
+					$group_results[] = array(
+						'matched'          => null === $failed,
+						'failed_condition' => $failed,
+					);
+
+					if ( null === $failed ) {
+						$any_matched = true;
+						// No break: nothing consumes every group's outcome
+						// today (the Simulator reads only skip_reason and
+						// failed_condition), but $row['groups'] is already the
+						// right shape if that changes, and groups are few
+						// enough that evaluating them all costs nothing
+						// measurable on the checkout path.
+					}
+				}
+
+				$row['groups'] = $group_results;
+
+				if ( ! $any_matched ) {
+					$row['skip_reason'] = 'condition_failed';
+					// The first group's failure is the most useful single
+					// explanation; the full picture is in $row['groups'].
+					$row['failed_condition'] = $group_results[0]['failed_condition'] ?? null;
+					$trace[]                 = $row;
+					continue;
+				}
+				$cost           = $this->calculator->calculate( $rule->cost(), $ctx );
+				$row['matched'] = true;
+				$row['cost']    = $cost;
+				$matched[]      = array(
+					'rule' => $rule,
+					'cost' => $cost,
+				);
+			} catch ( Throwable $e ) {
+				$row['skip_reason'] = 'error';
+				$row['error']       = $e->getMessage();
+			}
+			$trace[] = $row;
+		}
+
+		return new EvaluationTrace( $matched, $trace );
+	}
+}

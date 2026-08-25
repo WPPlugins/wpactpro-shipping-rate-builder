@@ -1,0 +1,169 @@
+# Copyright (C) 2026 actpro
+# This file is distributed under the GPL v2 or later.
+msgid ""
+msgstr ""
+"Project-Id-Version: WPActpro Shipping Rate Builder 1.1.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/wpactpro-shipping-rate-builder\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-08-19T12:22:27+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: WP-CLI 2.7.1\n"
+"X-Domain: wpactpro-shipping-rate-builder\n"
+
+#. Plugin Name of the plugin
+msgid "WPActpro Shipping Rate Builder"
+msgstr ""
+
+#. Plugin URI of the plugin
+msgid "https://wordpress.org/plugins/wpactpro-shipping-rate-builder/"
+msgstr ""
+
+#. Description of the plugin
+msgid "Table rate, conditional and weight based shipping rules for WooCommerce. Visual rule builder, rate simulator and free-shipping progress bar."
+msgstr ""
+
+#. Author of the plugin
+msgid "actpro"
+msgstr ""
+
+#. Author URI of the plugin
+msgid "https://profiles.wordpress.org/actpro/"
+msgstr ""
+
+#: src/Admin/Menu.php:36
+#: src/Admin/Menu.php:37
+#: src/Admin/Menu.php:49
+msgid "Shipping Rules"
+msgstr ""
+
+#: src/Cli/RulesCommand.php:54
+msgid "Invalid JSON document."
+msgstr ""
+
+#: src/Cli/RulesCommand.php:68
+msgid "Document must include a cost object, e.g. {\"type\":\"flat\",\"amount\":10}."
+msgstr ""
+
+#. translators: %d: rule id.
+#: src/Cli/RulesCommand.php:71
+msgid "Rule %d created."
+msgstr ""
+
+#: src/Cli/RulesCommand.php:88
+msgid "Deleted."
+msgstr ""
+
+#: src/Domain/Condition/CartSubtotal.php:15
+msgid "Cart subtotal"
+msgstr ""
+
+#: src/Domain/Condition/CartWeight.php:15
+msgid "Cart weight"
+msgstr ""
+
+#: src/Domain/Condition/ContainsCategory.php:15
+msgid "Cart contains category"
+msgstr ""
+
+#: src/Domain/Condition/ContainsProduct.php:15
+msgid "Cart contains product"
+msgstr ""
+
+#: src/Domain/Condition/ContainsShippingClass.php:15
+msgid "Cart contains shipping class"
+msgstr ""
+
+#: src/Domain/Condition/ItemQuantity.php:15
+msgid "Item quantity"
+msgstr ""
+
+#: src/Domain/Resolution/PriorityOnly.php:13
+msgid "Only the highest rule applies"
+msgstr ""
+
+#: src/Domain/Resolution/PriorityOnly.php:17
+msgid "Rules are checked top to bottom; the first match sets the rate."
+msgstr ""
+
+#: src/Domain/Resolution/ShowAll.php:13
+msgid "Show all matching rates"
+msgstr ""
+
+#: src/Domain/Resolution/ShowAll.php:17
+msgid "Every rule that matches the cart offers its rate — the customer picks."
+msgstr ""
+
+#: src/Domain/RuleDocumentSanitizer.php:29
+msgid "Give the rule a name."
+msgstr ""
+
+#: src/Domain/RuleDocumentSanitizer.php:100
+msgid "Unknown condition type."
+msgstr ""
+
+#: src/Domain/RuleDocumentSanitizer.php:105
+msgid "This comparison is not available for the selected condition."
+msgstr ""
+
+#: src/Domain/RuleDocumentSanitizer.php:118
+#: src/Domain/RuleDocumentSanitizer.php:129
+msgid "Enter both a minimum and a maximum."
+msgstr ""
+
+#: src/Domain/RuleDocumentSanitizer.php:146
+msgid "Unknown cost type."
+msgstr ""
+
+#: src/Domain/RuleDocumentSanitizer.php:152
+msgid "The amount can’t be negative."
+msgstr ""
+
+#. translators: %d: maximum number of tiers.
+#: src/Domain/RuleDocumentSanitizer.php:163
+msgid "Up to %d tiers are supported."
+msgstr ""
+
+#. translators: %s: formatted amount remaining until free shipping.
+#. translators: %s: formatted amount remaining.
+#: src/Frontend/ProgressBar.php:73
+#: src/Frontend/ProgressBar.php:117
+msgid "Add %s more for free shipping"
+msgstr ""
+
+#: src/Frontend/ProgressBar.php:74
+#: src/Frontend/ProgressBar.php:121
+msgid "🎉 You’ve unlocked free shipping"
+msgstr ""
+
+#: src/Integration/ShippingMethod.php:15
+msgid "Shipping Rules (WPActpro)"
+msgstr ""
+
+#: src/Integration/ShippingMethod.php:16
+msgid "Rates produced by your WPActpro shipping rules."
+msgstr ""
+
+#: src/Rest/MetaController.php:62
+msgid "Rest of the world"
+msgstr ""
+
+#: src/Rest/RulesController.php:162
+msgid "The rule couldn’t be saved — please fix the highlighted fields."
+msgstr ""
+
+#: src/Rest/RulesController.php:171
+msgid "Rule not found."
+msgstr ""
+
+#. translators: %d: rule id.
+#: src/Rest/SimulateController.php:69
+msgid "Rule #%d"
+msgstr ""
+
+#: wpactpro-shipping-rate-builder.php:99
+msgid "WPActpro Shipping Rate Builder requires WooCommerce to be installed and active."
+msgstr ""

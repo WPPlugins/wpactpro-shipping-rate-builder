@@ -1,0 +1,30 @@
+{
+  "name": "wpactpro-shipping-rate-builder",
+  "version": "1.1.0",
+  "private": true,
+  "scripts": {
+    "build": "wp-scripts build client/index.js client/progress-frontend.js",
+    "start": "wp-scripts start client/index.js",
+    "test:js": "wp-scripts test-unit-js --config jest.config.js",
+    "test:js:watch": "wp-scripts test-unit-js --config jest.config.js --watch",
+    "test:js:coverage": "wp-scripts test-unit-js --config jest.config.js --coverage",
+    "release": "bash bin/build.sh free",
+    "make-pot": "wp i18n make-pot . languages/wpactpro-shipping-rate-builder.pot --domain=wpactpro-shipping-rate-builder --exclude=vendor,node_modules,tests,bin,docs,build,client,addon --headers='{\"Report-Msgid-Bugs-To\":\"https://wordpress.org/support/plugin/wpactpro-shipping-rate-builder\"}' --package-name=\"WPActpro Shipping Rate Builder\""
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.62.1",
+    "@testing-library/dom": "^9.3.4",
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/react": "^14.3.1",
+    "@wordpress/env": "^9.10.0",
+    "@wordpress/scripts": "^27.9.0"
+  },
+  "dependencies": {
+    "@wordpress/api-fetch": "^6.55.0",
+    "@wordpress/components": "^27.6.0",
+    "@wordpress/element": "^5.35.0",
+    "@wordpress/hooks": "^3.58.0",
+    "@wordpress/i18n": "^4.58.0",
+    "lucide-react": "^1.25.0"
+  }
+}
