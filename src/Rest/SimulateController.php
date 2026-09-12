@@ -56,6 +56,23 @@ final class SimulateController {
 			(array) ( $cart['category_ids'] ?? array() ),
 			(array) ( $cart['shipping_classes'] ?? array() )
 		);
+		// Without this, the synthetic cart's volume/longest-side/missing-items
+		// stay at their zero-value defaults and a dimensional rule can never be
+		// exercised from the Simulator — see with_dimensions()'s own docblock
+		// for why this is a wither rather than extra constructor arguments.
+		$ctx = $ctx->with_dimensions(
+			(float) ( $cart['volume'] ?? 0 ),
+			(float) ( $cart['max_dimension'] ?? 0 ),
+			(array) ( $cart['missing_dimensions'] ?? array() )
+		);
+		// Same reasoning as with_dimensions() above: without this, a
+		// destination condition could never be exercised from the Simulator.
+		$ctx = $ctx->with_customer( (int) ( $cart['customer_id'] ?? 0 ) );
+		$ctx = $ctx->with_destination(
+			(string) ( $cart['postcode'] ?? '' ),
+			(string) ( $cart['city'] ?? '' ),
+			(string) ( $cart['country'] ?? '' )
+		);
 
 		$trace    = array();
 		$eligible = array();
@@ -117,12 +134,16 @@ final class SimulateController {
 
 		return new WP_REST_Response(
 			array(
-				'trace'   => $trace,
-				'outcome' => array(
+				'trace'              => $trace,
+				'outcome'            => array(
 					'rates'           => $rates,
 					'resolution_mode' => $this->resolution->get_key(),
 					'hidden_others'   => $hidden_others,
 				),
+				// Names of cart items that blocked a dimensional condition
+				// from running, so the Simulator can say which product to
+				// fix instead of a rule silently never firing.
+				'missing_dimensions' => $result->missing_dimensions(),
 			),
 			200
 		);

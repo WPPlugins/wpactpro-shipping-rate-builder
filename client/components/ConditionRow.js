@@ -69,6 +69,8 @@ export default function ConditionRow( { condition, meta, errors, index, groupInd
 						kind={ kind }
 						source={ schema?.value?.source }
 						options={ schema?.value?.options }
+						placeholder={ schema?.value?.placeholder }
+						help={ schema?.value?.help }
 						operator={ condition.operator }
 						value={ condition.value }
 						meta={ meta }

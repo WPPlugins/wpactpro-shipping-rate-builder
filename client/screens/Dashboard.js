@@ -225,7 +225,12 @@ export default function Dashboard( { meta, notify, onEdit, onCreate } ) {
 									{ row.document?.title ||
 										sprintf( /* translators: %d: rule id. */ __( 'Rule #%d', 'wpactpro-shipping-rate-builder' ), row.id ) }
 								</span>
-								{ row.status !== 'active' && (
+								{ 'shadow' === row.status && (
+									<span className="wpsr-tag wpsr-tag--shadow">
+										{ __( 'Shadow', 'wpactpro-shipping-rate-builder' ) }
+									</span>
+								) }
+								{ 'inactive' === row.status && (
 									<span className="wpsr-tag">
 										{ __( 'Inactive', 'wpactpro-shipping-rate-builder' ) }
 									</span>
@@ -235,12 +240,76 @@ export default function Dashboard( { meta, notify, onEdit, onCreate } ) {
 										{ __( 'Needs attention', 'wpactpro-shipping-rate-builder' ) }
 									</span>
 								) }
+								{ row.unreachable && (
+									<span className="wpsr-tag wpsr-tag--warn">
+										{ __( 'Never applies', 'wpactpro-shipping-rate-builder' ) }
+									</span>
+								) }
+								{ ( row.zone_problem?.kind === 'no_zones' ||
+									row.zone_problem?.kind === 'all_missing' ) && (
+									<span className="wpsr-tag wpsr-tag--warn">
+										{ __( 'No live zone', 'wpactpro-shipping-rate-builder' ) }
+									</span>
+								) }
 							</div>
 							<div className="wpsr-rsummary">
 								{ row.document
 									? ruleSentence( row.document, meta )
 									: __( 'This rule can’t be read. Edit it to fix the configuration.', 'wpactpro-shipping-rate-builder' ) }
 							</div>
+							{ /*
+							  * Names the rule doing the shadowing rather than
+							  * saying only that something does: "which one?" is
+							  * always the merchant's next question, and the fix
+							  * — reorder, or narrow the rule above — depends
+							  * entirely on the answer.
+							  */ }
+							{ /*
+							  * Three messages, not one, because the fixes have
+							  * nothing in common: choose some zones, re-point at
+							  * a live one, or tidy a stale reference on a rule
+							  * that still works. A single "zone problem" would
+							  * make the merchant open the rule to find out which.
+							  */ }
+							{ row.zone_problem && (
+								<div className="wpsr-rwarn">
+									{ row.zone_problem.kind === 'no_zones' &&
+										__(
+											'This rule never applies: it is limited to selected zones, but no zones are selected.',
+											'wpactpro-shipping-rate-builder'
+										) }
+									{ row.zone_problem.kind === 'all_missing' &&
+										sprintf(
+											/* translators: %s: comma-separated zone ids. */
+											__(
+												'This rule never applies: the zones it targets no longer exist (%s). They were probably deleted in WooCommerce → Settings → Shipping.',
+												'wpactpro-shipping-rate-builder'
+											),
+											row.zone_problem.zones.join( ', ' )
+										) }
+									{ row.zone_problem.kind === 'some_missing' &&
+										sprintf(
+											/* translators: %s: comma-separated zone ids. */
+											__(
+												'This rule still works, but it points at zones that no longer exist (%s) — worth tidying.',
+												'wpactpro-shipping-rate-builder'
+											),
+											row.zone_problem.zones.join( ', ' )
+										) }
+								</div>
+							) }
+							{ row.unreachable && (
+								<div className="wpsr-rwarn">
+									{ sprintf(
+										/* translators: %s: the title of the rule above that always matches first. */
+										__(
+											'This rule never applies: “%s” is above it and matches every cart, so it always wins first.',
+											'wpactpro-shipping-rate-builder'
+										),
+										row.unreachable
+									) }
+								</div>
+							) }
 						</div>
 						<div className="wpsr-rzone">{ zoneLabel( row.document, meta ) }</div>
 						<div className="wpsr-rrate">{ rateSummary( row.document, meta ) }</div>

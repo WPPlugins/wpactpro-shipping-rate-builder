@@ -24,6 +24,7 @@ export default function Settings( { meta, notify, registerSave } ) {
 		resolution_mode: 'show_all',
 		delete_data: false,
 		progress_bar: true,
+		dim_divisor: 0,
 		...( bootMeta().settings || {} ),
 	} );
 	const [ saving, setSaving ] = useState( false );
@@ -121,6 +122,31 @@ export default function Settings( { meta, notify, registerSave } ) {
 							<span>{ __( '(from WooCommerce settings)', 'wpactpro-shipping-rate-builder' ) }</span>
 						</div>
 					</div>
+				</div>
+				<div className="wpsr-fld">
+					<span>
+						{ __( 'Dimensional weight divisor', 'wpactpro-shipping-rate-builder' ) }
+					</span>
+					<input
+						type="number"
+						className="wpsr-input wpsr-input--num"
+						value={ settings.dim_divisor || '' }
+						placeholder={ __( 'e.g. 5000', 'wpactpro-shipping-rate-builder' ) }
+						onChange={ ( e ) =>
+							setSettings( ( s ) => ( { ...s, dim_divisor: e.target.value } ) )
+						}
+					/>
+					<span className="wpsr-card__desc">
+						{ __(
+							'From your courier contract — 5000 for cm/kg, 139 for in/lb. Leave blank if you do not price by dimensional weight.',
+							'wpactpro-shipping-rate-builder'
+						) }
+						{ ' ' }
+						{ __(
+							'Changing this changes what your existing dimensional weight rules match — carts that fired before may stop, and carts that never fired before may start.',
+							'wpactpro-shipping-rate-builder'
+						) }
+					</span>
 				</div>
 			</div>
 

@@ -1,0 +1,1236 @@
+# Translation of wpactpro-shipping-rate-builder into de_DE.
+# Generated from the .pot by bin/i18n/write-po.py; translations are hand-written.
+msgid ""
+msgstr ""
+"Project-Id-Version: Advanced Shipping Rate Builder\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/wpactpro-shipping-rate-builder\n"
+"POT-Creation-Date: 2026-08-26\n"
+"PO-Revision-Date: 2026-08-26\n"
+"Language: de_DE\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Domain: wpactpro-shipping-rate-builder\n"
+
+#. Plugin Name of the plugin
+msgid "Advanced Shipping Rate Builder – Table Rate, Conditional & Weight Based Shipping"
+msgstr ""
+
+#. Plugin URI of the plugin
+msgid "https://wordpress.org/plugins/wpactpro-shipping-rate-builder/"
+msgstr ""
+
+#. Description of the plugin
+msgid "Table rate, conditional and weight based shipping rules for WooCommerce. Visual rule builder, rate simulator and free-shipping progress bar."
+msgstr "Tabellarische, bedingte und gewichtsbasierte Versandregeln für WooCommerce. Visueller Regel-Editor, Tarif-Simulator und Fortschrittsanzeige für kostenlosen Versand."
+
+#. Author of the plugin
+msgid "actpro"
+msgstr ""
+
+#. Author URI of the plugin
+msgid "https://profiles.wordpress.org/actpro/"
+msgstr ""
+
+#. translators: %s: minimum required version.
+msgid "Advanced Shipping Rate Builder Pro requires Advanced Shipping Rate Builder %s or newer."
+msgstr "Advanced Shipping Rate Builder Pro erfordert Advanced Shipping Rate Builder %s oder neuer."
+
+#: src/Admin/ProFeatures.php:75
+msgid "Coupon applied"
+msgstr "Gutschein eingelöst"
+
+#: src/Admin/ProFeatures.php:57
+msgid "Customer role"
+msgstr "Kundenrolle"
+
+msgid "Date range"
+msgstr "Zeitraum"
+
+#: src/Admin/ProFeatures.php:69
+msgid "Day of week"
+msgstr "Wochentag"
+
+msgid "Time of day"
+msgstr "Uhrzeit"
+
+#: src/Admin/Menu.php:36
+#: src/Admin/Menu.php:37
+#: src/Admin/Menu.php:49
+#: src/Integration/ShippingMethod.php:15
+#: build/index.js:29
+msgid "Shipping Rate Builder"
+msgstr "Shipping Rate Builder"
+
+#: src/Admin/ProFeatures.php:58
+msgid "Different rates for wholesale or B2B buyers."
+msgstr "Andere Tarife für Großhandels- oder B2B-Kunden."
+
+#: src/Admin/ProFeatures.php:63
+msgid "Date window"
+msgstr "Zeitfenster"
+
+#: src/Admin/ProFeatures.php:64
+msgid "Seasonal, holiday or weekend-only rates."
+msgstr "Tarife nur für Saison, Feiertage oder Wochenenden."
+
+#: src/Admin/ProFeatures.php:70
+msgid "Charge differently on chosen days."
+msgstr "An ausgewählten Tagen andere Kosten berechnen."
+
+#: src/Admin/ProFeatures.php:76
+msgid "Tie free shipping to a promo code."
+msgstr "Kostenlosen Versand an einen Gutscheincode koppeln."
+
+#: src/Cli/RulesCommand.php:54
+msgid "Invalid JSON document."
+msgstr "Ungültiges JSON-Dokument."
+
+#: src/Cli/RulesCommand.php:68
+msgid "Document must include a cost object, e.g. {\"type\":\"flat\",\"amount\":10}."
+msgstr "Das Dokument muss ein Kostenobjekt enthalten, z. B. {\"type\":\"flat\",\"amount\":10}."
+
+#. translators: %d: rule id.
+#: src/Cli/RulesCommand.php:71
+msgid "Rule %d created."
+msgstr "Regel %d erstellt."
+
+#: src/Cli/RulesCommand.php:88
+msgid "Deleted."
+msgstr "Gelöscht."
+
+#: src/Domain/Condition/CartSubtotal.php:15
+#: build/index.js:18
+#: build/index.js:29
+msgid "Cart subtotal"
+msgstr "Zwischensumme"
+
+#: src/Domain/Condition/CartWeight.php:15
+#: build/index.js:18
+msgid "Cart weight"
+msgstr "Warenkorbgewicht"
+
+#: src/Domain/Condition/ContainsCategory.php:15
+msgid "Cart contains category"
+msgstr "Warenkorb enthält Kategorie"
+
+#: src/Domain/Condition/ContainsProduct.php:15
+msgid "Cart contains product"
+msgstr "Warenkorb enthält Produkt"
+
+#: src/Domain/Condition/ContainsShippingClass.php:15
+msgid "Cart contains shipping class"
+msgstr "Warenkorb enthält Versandklasse"
+
+#: src/Domain/Condition/ItemQuantity.php:15
+#: build/index.js:18
+msgid "Item quantity"
+msgstr "Artikelanzahl"
+
+#: src/Domain/Resolution/PriorityOnly.php:13
+#: build/index.js:25
+msgid "Only the highest rule applies"
+msgstr "Nur die oberste Regel gilt"
+
+#: src/Domain/Resolution/PriorityOnly.php:17
+#: build/index.js:25
+msgid "Rules are checked top to bottom; the first match sets the rate."
+msgstr "Regeln werden von oben nach unten geprüft; die erste Übereinstimmung bestimmt die Kosten."
+
+#: src/Domain/Resolution/ShowAll.php:13
+#: build/index.js:25
+msgid "Show all matching rates"
+msgstr "Alle passenden Tarife anzeigen"
+
+#: src/Domain/Resolution/ShowAll.php:17
+#: build/index.js:25
+msgid "Every rule that matches the cart offers its rate — the customer picks."
+msgstr "Jede passende Regel bietet ihren Tarif an — der Kunde wählt."
+
+#: src/Domain/RuleDocumentSanitizer.php:29
+msgid "Give the rule a name."
+msgstr "Gib der Regel einen Namen."
+
+#: src/Domain/RuleDocumentSanitizer.php:100
+msgid "Unknown condition type."
+msgstr "Unbekannter Bedingungstyp."
+
+#: src/Domain/RuleDocumentSanitizer.php:105
+msgid "This comparison is not available for the selected condition."
+msgstr "Dieser Vergleich ist für die gewählte Bedingung nicht verfügbar."
+
+#: src/Domain/RuleDocumentSanitizer.php:118
+#: src/Domain/RuleDocumentSanitizer.php:129
+msgid "Enter both a minimum and a maximum."
+msgstr "Gib sowohl einen Mindest- als auch einen Höchstwert ein."
+
+#: src/Domain/RuleDocumentSanitizer.php:146
+msgid "Unknown cost type."
+msgstr "Unbekannter Kostentyp."
+
+#: src/Domain/RuleDocumentSanitizer.php:152
+msgid "The amount can’t be negative."
+msgstr "Der Betrag darf nicht negativ sein."
+
+#. translators: %d: maximum number of tiers.
+#: src/Domain/RuleDocumentSanitizer.php:163
+msgid "Up to %d tiers are supported."
+msgstr "Es werden bis zu %d Staffeln unterstützt."
+
+#. translators: %s: formatted amount remaining.
+#: src/Frontend/ProgressBar.php:82
+#: src/Frontend/ProgressBar.php:126
+msgid "Add %s more for free shipping"
+msgstr "Noch %s für kostenlosen Versand"
+
+#: src/Frontend/ProgressBar.php:83
+#: src/Frontend/ProgressBar.php:130
+msgid "🎉 You’ve unlocked free shipping"
+msgstr "🎉 Du hast kostenlosen Versand freigeschaltet"
+
+#: src/Integration/ShippingMethod.php:16
+msgid "Rates produced by your Shipping Rate Builder rules."
+msgstr "Tarife, die von deinen Shipping-Rate-Builder-Regeln erzeugt werden."
+
+#: src/Rest/MetaController.php:63
+msgid "Rest of the world"
+msgstr "Rest der Welt"
+
+#: src/Rest/RulesController.php:162
+msgid "The rule couldn’t be saved — please fix the highlighted fields."
+msgstr "Die Regel konnte nicht gespeichert werden — bitte korrigiere die markierten Felder."
+
+#: src/Rest/RulesController.php:171
+msgid "Rule not found."
+msgstr "Regel nicht gefunden."
+
+#. translators: %d: rule id.
+#: src/Rest/SimulateController.php:69
+#: build/index.js:17
+msgid "Rule #%d"
+msgstr "Regel #%d"
+
+#: wpactpro-shipping-rate-builder.php:213
+msgid "Advanced Shipping Rate Builder requires WooCommerce to be installed and active."
+msgstr "Advanced Shipping Rate Builder erfordert, dass WooCommerce installiert und aktiv ist."
+
+#: build/index.js:1
+#: build/index.js:18
+msgid "is over"
+msgstr "ist über"
+
+#: build/index.js:1
+#: build/index.js:18
+msgid "is under"
+msgstr "ist unter"
+
+#: build/index.js:1
+#: build/index.js:18
+msgid "is at least"
+msgstr "ist mindestens"
+
+#: build/index.js:1
+#: build/index.js:18
+msgid "is at most"
+msgstr "ist höchstens"
+
+#: build/index.js:1
+#: build/index.js:18
+msgid "is between"
+msgstr "liegt zwischen"
+
+#: build/index.js:1
+msgid "product"
+msgid_plural "products"
+msgstr[0] "Produkt"
+msgstr[1] "Produkte"
+
+#: build/index.js:1
+msgid "category"
+msgid_plural "categories"
+msgstr[0] "Kategorie"
+msgstr[1] "Kategorien"
+
+#: build/index.js:1
+msgid "shipping class"
+msgid_plural "shipping classes"
+msgstr[0] "Versandklasse"
+msgstr[1] "Versandklassen"
+
+#: build/index.js:1
+msgid "item count"
+msgstr "Artikelanzahl"
+
+#: build/index.js:1
+msgid "cart weight"
+msgstr "Warenkorbgewicht"
+
+#: build/index.js:1
+msgid "cart subtotal"
+msgstr "Zwischensumme"
+
+#. translators: %s: amount.
+#: build/index.js:2
+msgid "%s per item"
+msgstr "%s pro Artikel"
+
+#. translators: 1: amount, 2: weight unit.
+#: build/index.js:3
+msgid "%1$s per %2$s"
+msgstr "%1$s pro %2$s"
+
+#. translators: %s: percentage number.
+#: build/index.js:4
+msgid "%s%% of the cart subtotal"
+msgstr "%s%% der Zwischensumme"
+
+#. translators: %s: amount.
+#: build/index.js:5
+msgid "%s flat"
+msgstr "%s pauschal"
+
+#. translators: 1: amount range, 2: metric list (e.g. "cart weight").
+#: build/index.js:6
+msgid "%1$s depending on %2$s"
+msgstr "%1$s abhängig von %2$s"
+
+#. translators: 1: base cost, 2: amount range, 3: metric list.
+#: build/index.js:7
+msgid "%1$s, plus %2$s depending on %3$s"
+msgstr "%1$s, zuzüglich %2$s abhängig von %3$s"
+
+#: build/index.js:7
+msgid "nothing (free shipping)"
+msgstr "nichts (kostenloser Versand)"
+
+#. translators: %s: "product", "category" or "shipping class".
+#: build/index.js:8
+msgid "the cart doesn’t contain the selected %s"
+msgstr "der Warenkorb die gewählte %s nicht enthält"
+
+#. translators: 1: number of selections, 2: "products", "categories" or "shipping classes".
+#: build/index.js:9
+msgid "the cart contains none of the %1$d selected %2$s"
+msgstr "der Warenkorb keine der %1$d gewählten %2$s enthält"
+
+#. translators: %s: "product", "category" or "shipping class".
+#: build/index.js:10
+msgid "the cart contains the selected %s"
+msgstr "der Warenkorb die gewählte %s enthält"
+
+#. translators: 1: number of selections, 2: "products", "categories" or "shipping classes".
+#: build/index.js:11
+msgid "the cart contains any of the %1$d selected %2$s"
+msgstr "der Warenkorb eine der %1$d gewählten %2$s enthält"
+
+#. translators: 1: lower bound, 2: upper bound.
+#: build/index.js:12
+msgid "%1$s and %2$s"
+msgstr "%1$s und %2$s"
+
+#: build/index.js:12
+msgid " and "
+msgstr " und "
+
+#: build/index.js:12
+msgid ", or when "
+msgstr ", oder wenn "
+
+#. translators: 1: what is charged, 2: the conditions.
+#: build/index.js:13
+msgid "Charges %1$s when %2$s"
+msgstr "Berechnet %1$s, wenn %2$s"
+
+#. translators: %s: what is charged.
+#: build/index.js:14
+msgid "Charges %s on every order"
+msgstr "Berechnet %s bei jeder Bestellung"
+
+#. translators: %s: amount.
+#: build/index.js:15
+msgid "free from %s"
+msgstr "kostenlos ab %s"
+
+#. translators: %s: comma-separated zone names.
+#: build/index.js:16
+msgid "in %s"
+msgstr "in %s"
+
+#. translators: %s: amount.
+#: build/index.js:17
+msgid "%s/item"
+msgstr "%s/Artikel"
+
+#: build/index.js:17
+msgid "Free shipping over an amount"
+msgstr "Kostenloser Versand ab einem Betrag"
+
+#: build/index.js:17
+msgid "Shipping becomes free once the cart total reaches your amount."
+msgstr "Der Versand wird kostenlos, sobald der Warenkorbwert deinen Betrag erreicht."
+
+#: build/index.js:17
+msgid "Free shipping over 100"
+msgstr "Kostenloser Versand ab 100"
+
+#: build/index.js:17
+msgid "Free shipping"
+msgstr "Kostenloser Versand"
+
+#: build/index.js:17
+msgid "Rate based on weight"
+msgstr "Tarif nach Gewicht"
+
+#: build/index.js:17
+msgid "Charge per kg — e.g. heavy carts cost more to ship."
+msgstr "Preis pro kg — schwere Warenkörbe kosten mehr im Versand."
+
+#: build/index.js:17
+msgid "Weight-based rate"
+msgstr "Gewichtsbasierter Tarif"
+
+#: build/index.js:17
+msgid "Standard delivery"
+msgstr "Standardversand"
+
+#: build/index.js:17
+msgid "Weight-tiered rates"
+msgstr "Gewichtsstaffeln"
+
+#: build/index.js:17
+msgid "A different price for each weight range (0–5 kg, 5–20 kg, …)."
+msgstr "Ein eigener Preis je Gewichtsbereich (0–5 kg, 5–20 kg, …)."
+
+#: build/index.js:17
+msgid "Charge per item"
+msgstr "Preis pro Artikel"
+
+#: build/index.js:17
+msgid "A price multiplied by how many items are in the cart."
+msgstr "Ein Preis multipliziert mit der Anzahl der Artikel im Warenkorb."
+
+#: build/index.js:17
+msgid "Per-item rate"
+msgstr "Tarif pro Artikel"
+
+#: build/index.js:17
+#: build/index.js:29
+msgid "Delivery"
+msgstr "Lieferung"
+
+#: build/index.js:17
+msgid "Fee for products or categories"
+msgstr "Gebühr für Produkte oder Kategorien"
+
+#: build/index.js:17
+msgid "Add a surcharge when specific items are in the cart."
+msgstr "Einen Zuschlag berechnen, wenn bestimmte Artikel im Warenkorb sind."
+
+#: build/index.js:17
+msgid "Category surcharge"
+msgstr "Kategoriezuschlag"
+
+#: build/index.js:17
+msgid "Special handling"
+msgstr "Sonderbehandlung"
+
+#: build/index.js:17
+msgid "Small order fee"
+msgstr "Mindermengenzuschlag"
+
+#: build/index.js:17
+msgid "Add a fee when the cart total is under an amount."
+msgstr "Eine Gebühr berechnen, wenn der Warenkorbwert unter einem Betrag liegt."
+
+#: build/index.js:17
+msgid "Percent of cart total"
+msgstr "Prozent des Warenkorbwerts"
+
+#: build/index.js:17
+msgid "Shipping calculated as a percentage of the cart subtotal."
+msgstr "Versandkosten als Prozentsatz der Zwischensumme."
+
+#: build/index.js:17
+msgid "Percentage rate"
+msgstr "Prozentualer Tarif"
+
+#: build/index.js:17
+msgid "Shipping & handling"
+msgstr "Versand & Bearbeitung"
+
+#: build/index.js:17
+msgid "Flat rate for a region"
+msgstr "Pauschale für eine Region"
+
+#: build/index.js:17
+msgid "One fixed price for a shipping zone you choose."
+msgstr "Ein Festpreis für eine von dir gewählte Versandzone."
+
+#: build/index.js:17
+msgid "Regional flat rate"
+msgstr "Regionale Pauschale"
+
+#: build/index.js:17
+msgid "Show only this rate when it applies"
+msgstr "Nur diesen Tarif anzeigen, wenn er gilt"
+
+#: build/index.js:17
+msgid "When this rule matches, all other shipping options are hidden."
+msgstr "Wenn diese Regel zutrifft, werden alle anderen Versandoptionen ausgeblendet."
+
+#: build/index.js:17
+msgid "Exclusive rate"
+msgstr "Exklusiver Tarif"
+
+#: build/index.js:17
+msgid "Start from scratch"
+msgstr "Von Grund auf beginnen"
+
+#: build/index.js:17
+msgid "An empty rule — set your own conditions and price."
+msgstr "Eine leere Regel — lege eigene Bedingungen und Preise fest."
+
+#: build/index.js:17
+msgid "New rule"
+msgstr "Neue Regel"
+
+#: build/index.js:17
+msgid "Reordering failed — restoring the saved order."
+msgstr "Neusortierung fehlgeschlagen — die gespeicherte Reihenfolge wird wiederhergestellt."
+
+#: build/index.js:17
+msgid "First matching rule wins."
+msgstr "Die erste passende Regel gewinnt."
+
+#: build/index.js:17
+msgid "Every matching rule offers its rate — the customer picks."
+msgstr "Jede passende Regel bietet ihren Tarif an — der Kunde wählt."
+
+#: build/index.js:17
+msgid "Create your first rule"
+msgstr "Erstelle deine erste Regel"
+
+#: build/index.js:17
+msgid "Pick a goal — we’ll pre-fill a working rule you can adjust."
+msgstr "Wähle ein Ziel — wir füllen eine funktionierende Regel vor, die du anpassen kannst."
+
+#: build/index.js:17
+msgid "Search rules…"
+msgstr "Regeln durchsuchen…"
+
+#: build/index.js:17
+msgid "All statuses"
+msgstr "Alle Status"
+
+#: build/index.js:17
+#: build/index.js:25
+msgid "Active"
+msgstr "Aktiv"
+
+#: build/index.js:17
+msgid "Inactive"
+msgstr "Inaktiv"
+
+#: build/index.js:17
+msgid "Add rule"
+msgstr "Regel hinzufügen"
+
+#: build/index.js:17
+msgid "No rules match your filters."
+msgstr "Keine Regeln entsprechen deinen Filtern."
+
+#: build/index.js:17
+msgid "Needs attention"
+msgstr "Erfordert Aufmerksamkeit"
+
+#: build/index.js:17
+msgid "This rule can’t be read. Edit it to fix the configuration."
+msgstr "Diese Regel kann nicht gelesen werden. Bearbeite sie, um die Konfiguration zu korrigieren."
+
+#: build/index.js:17
+#: build/index.js:25
+msgid "All zones"
+msgstr "Alle Zonen"
+
+#: build/index.js:17
+msgid "No zones selected"
+msgstr "Keine Zonen ausgewählt"
+
+#: build/index.js:17
+msgid "Rule actions"
+msgstr "Regelaktionen"
+
+#: build/index.js:17
+msgid "Edit"
+msgstr "Bearbeiten"
+
+#: build/index.js:17
+msgid "Rule duplicated (inactive until you enable it)."
+msgstr "Regel dupliziert (inaktiv, bis du sie aktivierst)."
+
+#: build/index.js:17
+msgid "Duplicate"
+msgstr "Duplizieren"
+
+#: build/index.js:17
+msgid "Disable"
+msgstr "Deaktivieren"
+
+#: build/index.js:17
+msgid "Enable"
+msgstr "Aktivieren"
+
+#: build/index.js:17
+msgid "Move up"
+msgstr "Nach oben"
+
+#: build/index.js:17
+msgid "Move down"
+msgstr "Nach unten"
+
+#. translators: %s: rule name.
+#: build/index.js:17
+msgid "Delete “%s”? This can’t be undone."
+msgstr "„%s“ löschen? Das kann nicht rückgängig gemacht werden."
+
+#: build/index.js:17
+msgid "Rule deleted."
+msgstr "Regel gelöscht."
+
+#: build/index.js:17
+msgid "Delete"
+msgstr "Löschen"
+
+#: build/index.js:17
+msgid "Priority = row order — drag rows to reorder."
+msgstr "Priorität = Zeilenreihenfolge — ziehe Zeilen zum Umsortieren."
+
+#: build/index.js:17
+msgid "What should this rule do?"
+msgstr "Was soll diese Regel tun?"
+
+#. translators: %s: numeric id of an item that no longer exists.
+#: build/index.js:18
+msgid "#%s (unavailable)"
+msgstr "#%s (nicht verfügbar)"
+
+#: build/index.js:18
+msgid "Select options"
+msgstr "Optionen auswählen"
+
+#: build/index.js:18
+msgid "Any"
+msgstr "Beliebig"
+
+#: build/index.js:18
+msgid "Remove"
+msgstr "Entfernen"
+
+#: build/index.js:18
+msgid "Search…"
+msgstr "Suchen…"
+
+#: build/index.js:18
+msgid "Loading…"
+msgstr "Wird geladen…"
+
+#: build/index.js:18
+msgid "No matches"
+msgstr "Keine Treffer"
+
+#: build/index.js:18
+msgid "Load more"
+msgstr "Mehr laden"
+
+#: build/index.js:18
+msgid "Search products…"
+msgstr "Produkte suchen…"
+
+#: build/index.js:18
+msgid "Search categories…"
+msgstr "Kategorien suchen…"
+
+#: build/index.js:18
+msgid "Search shipping classes…"
+msgstr "Versandklassen suchen…"
+
+#: build/index.js:18
+msgid "Value"
+msgstr "Wert"
+
+#: build/index.js:18
+msgid "Select…"
+msgstr "Auswählen…"
+
+#: build/index.js:18
+msgid "From"
+msgstr "Von"
+
+#: build/index.js:18
+msgid "To"
+msgstr "Bis"
+
+#: build/index.js:18
+msgid "This condition needs a newer version of the plugin."
+msgstr "Diese Bedingung erfordert eine neuere Version des Plugins."
+
+#: build/index.js:18
+msgid "includes"
+msgstr "enthält"
+
+#: build/index.js:18
+msgid "does not include"
+msgstr "enthält nicht"
+
+#: build/index.js:18
+msgid "Condition"
+msgstr "Bedingung"
+
+#: build/index.js:18
+msgid "Comparison"
+msgstr "Vergleich"
+
+#: build/index.js:18
+msgid "Remove condition"
+msgstr "Bedingung entfernen"
+
+#: build/index.js:18
+msgid "More ways to target rules"
+msgstr "Weitere Möglichkeiten, Regeln auszurichten"
+
+#: build/index.js:18
+msgid "Pro"
+msgstr "Pro"
+
+#: build/index.js:18
+msgid "Unlock more condition types with the Pro add-on."
+msgstr "Schalte mit dem Pro-Add-on weitere Bedingungstypen frei."
+
+#: build/index.js:18
+msgid "See what’s in Pro →"
+msgstr "Sieh dir Pro an →"
+
+#: build/index.js:18
+msgid "Add tiered extras — amounts added on top of the price above, based on quantity, weight or subtotal ranges"
+msgstr "Staffelzuschläge hinzufügen — Beträge zusätzlich zum obigen Preis, basierend auf Mengen-, Gewichts- oder Zwischensummenbereichen"
+
+#: build/index.js:18
+msgid "Tier metric"
+msgstr "Staffelgröße"
+
+#: build/index.js:18
+msgid "from"
+msgstr "von"
+
+#: build/index.js:18
+msgid "to"
+msgstr "bis"
+
+#: build/index.js:18
+msgid "To (blank = no limit)"
+msgstr "Bis (leer = keine Obergrenze)"
+
+#: build/index.js:18
+msgid "no limit"
+msgstr "keine Obergrenze"
+
+#: build/index.js:18
+msgid "add"
+msgstr "hinzufügen"
+
+#: build/index.js:18
+msgid "Amount to add"
+msgstr "Hinzuzufügender Betrag"
+
+#: build/index.js:18
+msgid "per unit"
+msgstr "pro Einheit"
+
+#: build/index.js:18
+msgid "Per unit"
+msgstr "Pro Einheit"
+
+#: build/index.js:18
+msgid "Remove tier"
+msgstr "Staffel entfernen"
+
+#: build/index.js:18
+msgid "the cart has"
+msgstr "der Warenkorb hat"
+
+#: build/index.js:18
+msgid "the cart weighs"
+msgstr "der Warenkorb wiegt"
+
+#: build/index.js:18
+msgid "the cart subtotal is"
+msgstr "die Zwischensumme beträgt"
+
+#: build/index.js:18
+msgid "items"
+msgstr "Artikel"
+
+#. translators: 1: minimum value, 2: unit (items/kg/currency).
+#: build/index.js:19
+msgid "%1$s %2$s or more"
+msgstr "%1$s %2$s oder mehr"
+
+#. translators: 1: minimum value, 2: maximum value, 3: unit (items/kg/currency).
+#: build/index.js:20
+msgid "%1$s–%2$s %3$s"
+msgstr "%1$s–%2$s %3$s"
+
+#: build/index.js:20
+msgid "for every item in the cart"
+msgstr "für jeden Artikel im Warenkorb"
+
+#. translators: %s: weight unit.
+#: build/index.js:21
+msgid "for every %s of total cart weight"
+msgstr "für je %s Gesamtgewicht des Warenkorbs"
+
+#. translators: %s: one unit of the store currency, e.g. "$1".
+#: build/index.js:22
+msgid "for every %s of the subtotal"
+msgstr "für je %s der Zwischensumme"
+
+#. translators: 1: amount, 2: "for every item…" phrase, 3: "the cart has" phrase, 4: range.
+#: build/index.js:23
+msgid "Adds %1$s %2$s when %3$s %4$s."
+msgstr "Fügt %1$s %2$s hinzu, wenn %3$s %4$s."
+
+#. translators: 1: amount, 2: "the cart has" phrase, 3: range.
+#: build/index.js:24
+msgid "Adds %1$s once when %2$s %3$s."
+msgstr "Fügt einmalig %1$s hinzu, wenn %2$s %3$s."
+
+#: build/index.js:24
+msgid "Add tier"
+msgstr "Staffel hinzufügen"
+
+#: build/index.js:24
+msgid "Up to 5 tiers per rule."
+msgstr "Bis zu 5 Staffeln pro Regel."
+
+#: build/index.js:24
+msgid "Flat"
+msgstr "Pauschal"
+
+#: build/index.js:24
+msgid "Per item"
+msgstr "Pro Artikel"
+
+#: build/index.js:24
+msgid "Per weight"
+msgstr "Nach Gewicht"
+
+#: build/index.js:24
+msgid "Percent"
+msgstr "Prozent"
+
+#: build/index.js:24
+msgid "Rule saved."
+msgstr "Regel gespeichert."
+
+#: build/index.js:24
+msgid "The rule couldn’t be saved."
+msgstr "Die Regel konnte nicht gespeichert werden."
+
+#: build/index.js:24
+msgid "% of subtotal"
+msgstr "% der Zwischensumme"
+
+#. translators: %s: weight unit (kg/lb).
+#: build/index.js:25
+msgid "per %s"
+msgstr "pro %s"
+
+#: build/index.js:25
+msgid "per item"
+msgstr "pro Artikel"
+
+#: build/index.js:25
+msgid "Back to Rules"
+msgstr "Zurück zu den Regeln"
+
+#: build/index.js:25
+msgid "Rule name"
+msgstr "Regelname"
+
+#: build/index.js:25
+msgid "WHERE"
+msgstr "WO"
+
+#: build/index.js:25
+msgid "— which zones this rule applies to"
+msgstr "— für welche Zonen diese Regel gilt"
+
+#: build/index.js:25
+msgid "Selected zones"
+msgstr "Ausgewählte Zonen"
+
+#: build/index.js:25
+msgid "WHEN"
+msgstr "WANN"
+
+#: build/index.js:25
+msgid "— all conditions must match"
+msgstr "— alle Bedingungen müssen zutreffen"
+
+#: build/index.js:25
+msgid "OR"
+msgstr "ODER"
+
+#: build/index.js:25
+msgid "Remove group"
+msgstr "Gruppe entfernen"
+
+#: build/index.js:25
+msgid "AND condition"
+msgstr "UND-Bedingung"
+
+#: build/index.js:25
+msgid "No conditions — this rule applies to every order."
+msgstr "Keine Bedingungen — diese Regel gilt für jede Bestellung."
+
+#: build/index.js:25
+msgid "+ OR group"
+msgstr "+ ODER-Gruppe"
+
+#: build/index.js:25
+msgid "THEN"
+msgstr "DANN"
+
+#: build/index.js:25
+msgid "— what to charge"
+msgstr "— was berechnet wird"
+
+#: build/index.js:25
+msgid "Free when cart total ≥"
+msgstr "Kostenlos ab Warenkorbwert ≥"
+
+#: build/index.js:25
+msgid "SHOW AS"
+msgstr "ANZEIGEN ALS"
+
+#: build/index.js:25
+msgid "— label at checkout"
+msgstr "— Bezeichnung an der Kasse"
+
+#: build/index.js:25
+msgid "Label at checkout"
+msgstr "Bezeichnung an der Kasse"
+
+#: build/index.js:25
+msgid "e.g. Heavy item delivery"
+msgstr "z. B. Sperrgutlieferung"
+
+#: build/index.js:25
+msgid "Description (optional tooltip)"
+msgstr "Beschreibung (optionaler Tooltip)"
+
+#: build/index.js:25
+msgid "When this rule applies, hide other shipping methods"
+msgstr "Wenn diese Regel gilt, andere Versandarten ausblenden"
+
+#: build/index.js:25
+msgid "Settings saved."
+msgstr "Einstellungen gespeichert."
+
+#: build/index.js:25
+msgid "Settings couldn’t be saved."
+msgstr "Einstellungen konnten nicht gespeichert werden."
+
+#: build/index.js:25
+msgid "Rule evaluation"
+msgstr "Regelauswertung"
+
+#: build/index.js:25
+msgid "Free-shipping progress bar"
+msgstr "Fortschrittsanzeige für kostenlosen Versand"
+
+#: build/index.js:25
+msgid "Show a progress bar on cart and checkout when an active rule offers free shipping over an amount."
+msgstr "Eine Fortschrittsanzeige in Warenkorb und Kasse einblenden, wenn eine aktive Regel ab einem Betrag kostenlosen Versand anbietet."
+
+#: build/index.js:25
+msgid "Units"
+msgstr "Einheiten"
+
+#: build/index.js:25
+msgid "Weight unit"
+msgstr "Gewichtseinheit"
+
+#: build/index.js:25
+msgid "(from WooCommerce settings)"
+msgstr "(aus den WooCommerce-Einstellungen)"
+
+#: build/index.js:25
+msgid "Currency"
+msgstr "Währung"
+
+#: build/index.js:25
+msgid "Remove all plugin data when the plugin is deleted"
+msgstr "Alle Plugin-Daten entfernen, wenn das Plugin gelöscht wird"
+
+#: build/index.js:25
+msgid "Off by default so your rules survive reinstalls."
+msgstr "Standardmäßig deaktiviert, damit deine Regeln eine Neuinstallation überstehen."
+
+#: build/index.js:25
+msgid "Rule is disabled"
+msgstr "Regel ist deaktiviert"
+
+#: build/index.js:25
+msgid "Not targeted at this zone"
+msgstr "Nicht auf diese Zone ausgerichtet"
+
+#: build/index.js:25
+msgid "Invalid configuration — edit the rule to fix it"
+msgstr "Ungültige Konfiguration — bearbeite die Regel, um sie zu korrigieren"
+
+#: build/index.js:25
+msgid "Rule errored and was skipped"
+msgstr "Regel fehlerhaft und übersprungen"
+
+#: build/index.js:25
+msgid "Test cart"
+msgstr "Testwarenkorb"
+
+#: build/index.js:25
+msgid "Build a cart and see exactly how every rule evaluates — before your customers do."
+msgstr "Stelle einen Warenkorb zusammen und sieh genau, wie jede Regel ausgewertet wird — bevor deine Kunden es tun."
+
+#: build/index.js:25
+msgid "Only the cart fields your rules actually use are shown."
+msgstr "Es werden nur die Warenkorbfelder angezeigt, die deine Regeln tatsächlich verwenden."
+
+#: build/index.js:25
+msgid "Weight"
+msgstr "Gewicht"
+
+#: build/index.js:25
+msgid "Subtotal"
+msgstr "Zwischensumme"
+
+#: build/index.js:25
+msgid "Item count"
+msgstr "Artikelanzahl"
+
+#: build/index.js:25
+msgid "Destination zone"
+msgstr "Zielzone"
+
+#: build/index.js:25
+msgid "Products in the cart"
+msgstr "Produkte im Warenkorb"
+
+#: build/index.js:25
+msgid "Categories in the cart"
+msgstr "Kategorien im Warenkorb"
+
+#: build/index.js:25
+msgid "Shipping classes in the cart"
+msgstr "Versandklassen im Warenkorb"
+
+#: build/index.js:25
+msgid "The simulation couldn’t be run."
+msgstr "Die Simulation konnte nicht ausgeführt werden."
+
+#: build/index.js:25
+msgid "Running…"
+msgstr "Läuft…"
+
+#: build/index.js:25
+msgid "Run simulation"
+msgstr "Simulation starten"
+
+#: build/index.js:25
+msgid "Trace results"
+msgstr "Auswertungsprotokoll"
+
+#: build/index.js:25
+msgid "Rule"
+msgstr "Regel"
+
+#: build/index.js:25
+msgid "Status"
+msgstr "Status"
+
+#: build/index.js:25
+msgid "Detail"
+msgstr "Detail"
+
+#: build/index.js:25
+msgid "Rate"
+msgstr "Tarif"
+
+#: build/index.js:25
+msgid "Matched"
+msgstr "Zutreffend"
+
+#: build/index.js:25
+msgid "All conditions passed"
+msgstr "Alle Bedingungen erfüllt"
+
+#: build/index.js:25
+msgid "No match"
+msgstr "Keine Übereinstimmung"
+
+#. translators: %s: condition label.
+#: build/index.js:26
+msgid "Failed: %s"
+msgstr "Fehlgeschlagen: %s"
+
+#: build/index.js:26
+msgid "Skipped"
+msgstr "Übersprungen"
+
+#: build/index.js:26
+msgid "Resolved outcome:"
+msgstr "Ergebnis:"
+
+#: build/index.js:26
+msgid "(highest-priority rule only)"
+msgstr "(nur Regel mit höchster Priorität)"
+
+#: build/index.js:26
+msgid "(all matching rates shown — customer picks)"
+msgstr "(alle passenden Tarife werden angezeigt — der Kunde wählt)"
+
+#: build/index.js:26
+msgid "other shipping methods hidden"
+msgstr "andere Versandarten ausgeblendet"
+
+#: build/index.js:26
+msgid "No rule matched — this plugin offers no rates for this cart."
+msgstr "Keine Regel zutreffend — dieses Plugin bietet für diesen Warenkorb keine Tarife an."
+
+#: build/index.js:26
+msgid "Rule is inactive"
+msgstr "Regel ist inaktiv"
+
+#. translators: %s: condition label.
+#: build/index.js:27
+msgid "No match — failed: %s"
+msgstr "Keine Übereinstimmung — fehlgeschlagen: %s"
+
+#. translators: %d: number of conditions.
+#: build/index.js:28
+msgid "%d condition matched"
+msgid_plural "%d conditions matched"
+msgstr[0] "%d Bedingung erfüllt"
+msgstr[1] "%d Bedingungen erfüllt"
+
+#: build/index.js:28
+msgid "free threshold met"
+msgstr "Schwelle für kostenlosen Versand erreicht"
+
+#: build/index.js:28
+msgid "No conditions — applies to every order"
+msgstr "Keine Bedingungen — gilt für jede Bestellung"
+
+#. translators: %d: number of conditions.
+#: build/index.js:29
+msgid "%d not previewed"
+msgid_plural "%d not previewed"
+msgstr[0] "%d nicht in der Vorschau"
+msgstr[1] "%d nicht in der Vorschau"
+
+#: build/index.js:29
+msgid "Free"
+msgstr "Kostenlos"
+
+#: build/index.js:29
+msgid "Live preview"
+msgstr "Live-Vorschau"
+
+#: build/index.js:29
+msgid "Checkout"
+msgstr "Kasse"
+
+#: build/index.js:29
+msgid "Shipping method"
+msgstr "Versandart"
+
+#: build/index.js:29
+msgid "Open a rule in the builder to preview it here."
+msgstr "Öffne eine Regel im Editor, um sie hier in der Vorschau zu sehen."
+
+#: build/index.js:29
+msgid "Other shipping methods are hidden by this rule."
+msgstr "Andere Versandarten werden durch diese Regel ausgeblendet."
+
+#: build/index.js:29
+msgid "Other shipping methods"
+msgstr "Andere Versandarten"
+
+#: build/index.js:29
+msgid "Place order"
+msgstr "Bestellung aufgeben"
+
+#: build/index.js:29
+msgid "Preview evaluates the rule being edited against the Simulator’s test cart."
+msgstr "Die Vorschau wertet die bearbeitete Regel anhand des Testwarenkorbs des Simulators aus."
+
+#: build/index.js:29
+msgid "Settings"
+msgstr "Einstellungen"
+
+#: build/index.js:29
+msgid "Rules"
+msgstr "Regeln"
+
+#: build/index.js:29
+msgid "Simulator"
+msgstr "Simulator"
+
+#: build/index.js:29
+msgid "Discard unsaved changes?"
+msgstr "Nicht gespeicherte Änderungen verwerfen?"
+
+#: build/index.js:29
+msgid "Table rate, conditional and weight based shipping rules — with a live checkout preview and a rate simulator."
+msgstr "Tabellarische, bedingte und gewichtsbasierte Versandregeln — mit Live-Vorschau der Kasse und Tarif-Simulator."
+
+#: build/index.js:29
+msgid "Documentation"
+msgstr "Dokumentation"
+
+#: build/index.js:29
+msgid "Saving…"
+msgstr "Wird gespeichert…"
+
+#: build/index.js:29
+msgid "Saved"
+msgstr "Gespeichert"
+
+#: build/index.js:29
+msgid "Save changes"
+
+msgstr "Änderungen speichern"
+
+#: build/index.js:25
+msgid "Destination postcode"
+msgstr "Ziel-Postleitzahl"
+
+#: build/index.js:25
+msgid "Destination city"
+msgstr "Zielstadt"
+
+msgid "CB23 6DH, CB2*, 90210...99000"
+msgstr "10115, 101*, 10000...19999"
+
+msgid "Separate with commas. Wildcards and ranges work exactly as they do in WooCommerce shipping zones."
+msgstr "Mehrere durch Kommas trennen. Platzhalter und Bereiche funktionieren genau wie in den WooCommerce-Versandgebieten."
+
+msgid "Cambridge, Oxford"
+msgstr "Berlin, München"
+
+msgid "Separate with commas."
+msgstr "Mehrere durch Kommas trennen."
+
+#: build/index.js:25
+msgid "Destination country"
+msgstr "Zielland"

@@ -22,8 +22,9 @@ final class RuleEngine {
 	 * @param Rule[] $rules Ordered by priority ASC.
 	 */
 	public function evaluate( array $rules, CartContext $ctx ): EvaluationTrace {
-		$matched = array();
-		$trace   = array();
+		$matched    = array();
+		$surcharges = array();
+		$trace      = array();
 
 		foreach ( $rules as $rule ) {
 			$row = array(
@@ -32,7 +33,7 @@ final class RuleEngine {
 				'matched' => false,
 			);
 
-			if ( ! $rule->is_active() ) {
+			if ( ! $rule->is_evaluated() ) {
 				$row['skip_reason'] = 'inactive';
 				$trace[]            = $row;
 				continue;
@@ -82,7 +83,43 @@ final class RuleEngine {
 				$cost           = $this->calculator->calculate( $rule->cost(), $ctx );
 				$row['matched'] = true;
 				$row['cost']    = $cost;
-				$matched[]      = array(
+
+				if ( $rule->is_surcharge() ) {
+					$row['surcharge'] = true;
+				}
+
+				/*
+				 * A shadow rule stops here. It matched, and the trace says so
+				 * along with what it would have charged — but it never reaches
+				 * $matched, so no rate is offered and no customer is affected.
+				 * "Recorded" and "charged" are the same thing everywhere else in
+				 * this method; this is the one place they come apart.
+				 *
+				 * Checked before the surcharge branch so the two flags stay
+				 * independent: a shadow surcharge is a rehearsal of a component,
+				 * recorded and never added.
+				 */
+				if ( $rule->is_shadow() ) {
+					$row['shadow'] = true;
+					$trace[]       = $row;
+					continue;
+				}
+
+				/*
+				 * A surcharge is a component of a price, not a price. Keeping it
+				 * out of $matched keeps it out of resolution, which chooses
+				 * between options — and a handling fee is not an option.
+				 */
+				if ( $rule->is_surcharge() ) {
+					$surcharges[] = array(
+						'rule' => $rule,
+						'cost' => $cost,
+					);
+					$trace[]      = $row;
+					continue;
+				}
+
+				$matched[] = array(
 					'rule' => $rule,
 					'cost' => $cost,
 				);
@@ -93,6 +130,6 @@ final class RuleEngine {
 			$trace[] = $row;
 		}
 
-		return new EvaluationTrace( $matched, $trace );
+		return new EvaluationTrace( $matched, $trace, $ctx->items_missing_dimensions(), $surcharges );
 	}
 }

@@ -141,10 +141,24 @@ final class Plugin {
 	}
 
 	public function boot(): void {
-		// No load_plugin_textdomain() call: WordPress has auto-loaded
-		// translations for wordpress.org-hosted plugins since 4.6, and this
-		// plugin's floor is 6.2. A self-distributed build that needs its own
-		// languages/ dir registers it from its own bootstrap, not from here.
+		/*
+		 * Registers languages/ as a search path for this text domain.
+		 *
+		 * Not redundant with wordpress.org's auto-loading. Core's just-in-time
+		 * loader only looks in WP_LANG_DIR/plugins, WP_LANG_DIR/themes, and
+		 * paths registered by this call (WP_Textdomain_Registry::
+		 * get_paths_for_domain), so without it the bundled .mo files are never
+		 * read — and the premium build, which wordpress.org does not
+		 * distribute, would have no translations at all.
+		 *
+		 * WP_LANG_DIR is searched first, so a community translation from
+		 * translate.wordpress.org still wins over the bundled one.
+		 */
+		load_plugin_textdomain(
+			'wpactpro-shipping-rate-builder',
+			false,
+			dirname( plugin_basename( WPACTPRO_SR_FILE ) ) . '/languages'
+		);
 
 		add_action(
 			'admin_init',

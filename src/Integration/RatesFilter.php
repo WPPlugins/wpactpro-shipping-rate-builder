@@ -3,7 +3,7 @@ namespace WPActpro\ShippingRules\Integration;
 
 /**
  * hide_other_methods behavior. Guard (doc 15): hiding may never produce an
- * empty rate list — if no ShipRules rate survived, other methods stay.
+ * empty rate list — if no rate from this plugin survived, other methods stay.
  */
 final class RatesFilter {
 	/** @var array<string, bool> package-hash → hide flag for this request. */

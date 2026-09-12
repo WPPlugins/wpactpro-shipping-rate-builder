@@ -45,7 +45,8 @@ final class Onboarding {
 		) {
 			return;
 		}
-		wp_safe_redirect( admin_url( 'admin.php?page=wpactpro-shipping-rate-builder' ) );
+		// Menu::SLUG rather than a re-typed literal — see the constant's note.
+		wp_safe_redirect( admin_url( 'admin.php?page=' . Menu::SLUG ) );
 		exit;
 	}
 }

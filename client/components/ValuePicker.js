@@ -13,14 +13,14 @@ const PLACEHOLDERS = {
  * Schema-driven value widget (doc 06: add-ons ship condition types with no UI
  * code — every kind renders from here).
  *
- * kinds: money | weight | integer | number → numeric input (unit affix)
+ * kinds: money | weight | volume | dimension | integer | number → numeric input (unit affix)
  *        product | category | shipping_class → AsyncMultiSelect (20/page + Load more)
  *        text | date | time → plain input (typed by kind)
  *        select | multiselect → schema-supplied options
  *        lookup → AsyncMultiSelect against a schema-supplied source
  * `between` operator → two bounded inputs.
  */
-export default function ValuePicker( { kind, operator, value, options, source, onChange, meta, error } ) {
+export default function ValuePicker( { kind, operator, value, options, source, placeholder, help, onChange, meta, error } ) {
 	// Escape hatch: an add-on bundle can supply a renderer for a kind the
 	// built-in primitives cannot express. Registered via wp.hooks so a
 	// component can win over every built-in branch below, including the
@@ -40,6 +40,8 @@ export default function ValuePicker( { kind, operator, value, options, source, o
 				value={ value }
 				options={ options }
 				source={ source }
+				placeholder={ placeholder }
+				help={ help }
 				onChange={ onChange }
 				meta={ meta }
 				error={ error }
@@ -138,21 +140,27 @@ export default function ValuePicker( { kind, operator, value, options, source, o
 				</div>
 			);
 		}
+		// A free-typed condition has to teach its own syntax: nothing else tells
+		// a merchant that postcode patterns are comma-separated, or that
+		// wildcards and ranges are accepted. Both hints come from the schema,
+		// so conditions that set neither render exactly as before.
 		return (
-			<div className="wpsr-valwrap">
+			<div className="wpsr-valwrap wpsr-valwrap--stack">
 				<input
 					type={ type }
 					className="wpsr-input"
 					aria-label={ __( 'Value', 'wpactpro-shipping-rate-builder' ) }
+					placeholder={ placeholder || undefined }
 					value={ Array.isArray( value ) ? '' : value ?? '' }
 					onChange={ ( e ) => onChange( e.target.value ) }
 				/>
+				{ help && <div className="wpsr-hint">{ help }</div> }
 				{ error && <div className="wpsr-err">{ error }</div> }
 			</div>
 		);
 	}
 
-	const NUMERIC = [ 'money', 'weight', 'integer', 'number' ];
+	const NUMERIC = [ 'money', 'weight', 'volume', 'dimension', 'integer', 'number' ];
 	if ( ! NUMERIC.includes( kind ) ) {
 		return (
 			<div className="wpsr-valwrap">
@@ -173,12 +181,19 @@ export default function ValuePicker( { kind, operator, value, options, source, o
 		);
 	}
 
+	// Volume and dimension share the store's dimension unit (doc: Settings →
+	// Units) — the Simulator already follows this idiom, falling back to `cm`.
+	// Volume is a cubed unit (mm³); longest side is linear (mm).
 	const unit =
 		kind === 'money'
 			? meta?.currency?.symbol || ''
 			: kind === 'weight'
 				? meta?.weight_unit || 'kg'
-				: '';
+				: kind === 'volume'
+					? `${ meta?.dimension_unit || 'cm' }³`
+					: kind === 'dimension'
+						? meta?.dimension_unit || 'cm'
+						: '';
 
 	if ( operator === 'between' ) {
 		const pair = Array.isArray( value ) ? value : [ '', '' ];

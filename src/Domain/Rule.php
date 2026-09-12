@@ -25,6 +25,13 @@ final class Rule {
 	private string $label;
 	private bool $hide_others;
 
+	/**
+	 * True when this rule adds to other rates rather than offering one.
+	 *
+	 * @var bool
+	 */
+	private bool $surcharge = false;
+
 	private function __construct() {}
 
 	public static function from_document( int $id, array $doc ): self {
@@ -53,6 +60,7 @@ final class Rule {
 		$rule->label       = '' !== (string) ( $display['label'] ?? '' ) ? (string) $display['label'] : $rule->title;
 		$behavior          = (array) ( $doc['behavior'] ?? array() );
 		$rule->hide_others = ! empty( $behavior['hide_others'] );
+		$rule->surcharge   = ! empty( $behavior['surcharge'] );
 		return $rule;
 	}
 
@@ -66,6 +74,28 @@ final class Rule {
 
 	public function is_active(): bool {
 		return 'active' === $this->status;
+	}
+
+	/**
+	 * A rehearsal: evaluated and recorded, but its rate is never offered.
+	 *
+	 * @since 1.6.0
+	 */
+	public function is_shadow(): bool {
+		return 'shadow' === $this->status;
+	}
+
+	/**
+	 * Whether the engine should evaluate this rule at all.
+	 *
+	 * Shadow rules are evaluated — that is the entire point of them — so this is
+	 * deliberately wider than is_active(). Only an inactive rule is skipped
+	 * outright.
+	 *
+	 * @since 1.6.0
+	 */
+	public function is_evaluated(): bool {
+		return 'inactive' !== $this->status;
 	}
 
 	public function priority(): int {
@@ -88,6 +118,15 @@ final class Rule {
 
 	public function label(): string {
 		return $this->label;
+	}
+
+	/**
+	 * Whether this rule adds to other rates rather than offering one.
+	 *
+	 * @since 1.8.0
+	 */
+	public function is_surcharge(): bool {
+		return $this->surcharge;
 	}
 
 	public function hides_others(): bool {

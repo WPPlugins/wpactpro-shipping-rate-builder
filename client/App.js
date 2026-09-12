@@ -38,6 +38,18 @@ export default function App() {
 		category_ids: [],
 		product_ids: [],
 		shipping_classes: [],
+		volume: 0,
+		max_dimension: 0,
+		missing_dimensions: [],
+		postcode: '',
+		// Postcode matching is country-specific, and live checkout always has a
+		// country from the package. Seeding the store's own country keeps the
+		// Simulator's answer identical to checkout's for the common case; the
+		// Simulator offers a picker to change it.
+		city: '',
+		country: bootMeta()?.base_country || '',
+		// 0 is a guest, which is what a specific-customer rule must not match.
+		customer_id: 0,
 	} );
 	const [ zoneId, setZoneId ] = useState( 0 );
 	// The active screen registers { saving, onSave } for the header button.

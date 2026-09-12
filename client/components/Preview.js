@@ -45,6 +45,18 @@ export default function Preview( { doc, cart, meta } ) {
 		}
 	}
 
+	/*
+	 * A surcharge is not a shipping option — it adds to whichever rate wins — so
+	 * previewing it as a selectable method would show the merchant something the
+	 * customer will never see, and imply they could pick "Handling" as their
+	 * delivery.
+	 */
+	if ( doc?.behavior?.surcharge ) {
+		note = note
+			? note + ' · ' + __( 'added to other rates', 'wpactpro-shipping-rate-builder' )
+			: __( 'added to other rates', 'wpactpro-shipping-rate-builder' );
+	}
+
 	const label =
 		doc?.display?.label || doc?.title || __( 'Delivery', 'wpactpro-shipping-rate-builder' );
 	const rate = ! result

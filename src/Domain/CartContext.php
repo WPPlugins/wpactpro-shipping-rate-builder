@@ -27,6 +27,26 @@ final class CartContext {
 	/** @var string[] */
 	private array $applied_coupons;
 
+	private float $total_volume = 0.0;
+
+	private float $max_dimension = 0.0;
+
+	/** @var string[] Names of cart items with no dimensions set. */
+	private array $items_missing_dimensions = array();
+
+	private string $destination_postcode = '';
+
+	private string $destination_city = '';
+
+	private string $destination_country = '';
+
+	/**
+	 * WordPress user id of the shopper, or 0 for a guest.
+	 *
+	 * @var int
+	 */
+	private int $customer_id = 0;
+
 	public function __construct( float $subtotal, float $total_weight, int $item_count, array $product_ids, array $category_ids, array $shipping_classes, array $customer_roles = array(), ?int $timestamp = null, array $applied_coupons = array() ) {
 		$this->subtotal         = $subtotal;
 		$this->total_weight     = $total_weight;
@@ -88,5 +108,108 @@ final class CartContext {
 	/** @return string[] */
 	public function applied_coupons(): array {
 		return $this->applied_coupons;
+	}
+
+	/**
+	 * A copy carrying the cart's measurements.
+	 *
+	 * A wither rather than a setter: this object is handed to every condition
+	 * in turn, so a mutating call would let one condition change what the next
+	 * one sees. A wither rather than constructor arguments because the
+	 * constructor already takes nine, PHP 7.4 has no named arguments, and the
+	 * destination branch adds three more.
+	 *
+	 * @param float    $total_volume    Sum of l×w×h across the cart, in the store's dimension unit cubed.
+	 * @param float    $max_dimension   Longest single side of any item in the cart.
+	 * @param string[] $missing         Names of items with no dimensions set.
+	 */
+	public function with_dimensions( float $total_volume, float $max_dimension, array $missing ): self {
+		$clone                           = clone $this;
+		$clone->total_volume             = $total_volume;
+		$clone->max_dimension            = $max_dimension;
+		$clone->items_missing_dimensions = array_values( array_map( 'strval', $missing ) );
+
+		return $clone;
+	}
+
+	public function total_volume(): float {
+		return $this->total_volume;
+	}
+
+	public function max_dimension(): float {
+		return $this->max_dimension;
+	}
+
+	/**
+	 * Names of cart items with no dimensions set.
+	 *
+	 * Names, not a count: the Simulator has to tell the merchant WHICH product
+	 * to fix, and a count sends them hunting through the catalogue.
+	 *
+	 * @return string[]
+	 */
+	public function items_missing_dimensions(): array {
+		return $this->items_missing_dimensions;
+	}
+
+	/**
+	 * A copy carrying the shipping destination.
+	 *
+	 * A second wither rather than more parameters on the first: dimensions come
+	 * from the cart's products and the destination from the package's address,
+	 * so a combined wither would force every caller to supply both or pass
+	 * placeholders for the half it does not have.
+	 *
+	 * @param string $postcode Raw destination postcode; normalised at match time, not here.
+	 * @param string $city     Raw destination city.
+	 * @param string $country  ISO country code, used to normalise the postcode correctly.
+	 */
+	public function with_destination( string $postcode, string $city, string $country ): self {
+		$clone                       = clone $this;
+		$clone->destination_postcode = $postcode;
+		$clone->destination_city     = $city;
+		$clone->destination_country  = $country;
+
+		return $clone;
+	}
+
+	/**
+	 * A copy identifying the shopper.
+	 *
+	 * A third wither for the same reason as the second: the customer comes from
+	 * the session, not from the cart's contents or its address, and a combined
+	 * wither would force callers to supply what they do not have.
+	 *
+	 * @since 1.7.0
+	 *
+	 * @param int $customer_id WordPress user id, or 0 for a guest.
+	 */
+	public function with_customer( int $customer_id ): self {
+		$clone              = clone $this;
+		$clone->customer_id = max( 0, $customer_id );
+
+		return $clone;
+	}
+
+	/**
+	 * The shopper's WordPress user id, or 0 when nobody is logged in.
+	 *
+	 * @since 1.7.0
+	 */
+	public function customer_id(): int {
+		return $this->customer_id;
+	}
+
+	public function destination_postcode(): string {
+		return $this->destination_postcode;
+	}
+
+	public function destination_city(): string {
+		return $this->destination_city;
+	}
+
+	/** ISO country code. Carried because postcode normalisation is country-specific. */
+	public function destination_country(): string {
+		return $this->destination_country;
 	}
 }

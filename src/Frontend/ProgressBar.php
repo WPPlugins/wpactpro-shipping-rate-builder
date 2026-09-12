@@ -77,8 +77,15 @@ final class ProgressBar {
 			'window.wpactproSRProgress = ' . wp_json_encode(
 				array(
 					'threshold'     => $this->threshold(),
-					'symbol'        => html_entity_decode( get_woocommerce_currency_symbol() ),
-					/* translators: %s: formatted amount remaining until free shipping. */
+					// Flags given explicitly: PHP 8.1 changed the default from
+					// ENT_COMPAT to ENT_QUOTES|ENT_SUBSTITUTE|ENT_HTML401, so
+					// an implicit call decodes differently depending on the
+					// host's PHP — the same store could show a different
+					// currency symbol on two servers. ENT_SUBSTITUTE also means
+					// a malformed entity becomes U+FFFD rather than an empty
+					// string, so the symbol never silently disappears.
+					'symbol'        => html_entity_decode( get_woocommerce_currency_symbol(), ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML5, 'UTF-8' ),
+					/* translators: %s: formatted amount remaining. */
 					'textRemaining' => __( 'Add %s more for free shipping', 'wpactpro-shipping-rate-builder' ),
 					'textUnlocked'  => __( '🎉 You’ve unlocked free shipping', 'wpactpro-shipping-rate-builder' ),
 				)

@@ -41,7 +41,15 @@ final class RuleDocumentSanitizer {
 
 		$document = array(
 			'title'            => sanitize_text_field( $title ),
-			'status'           => 'inactive' === ( $input['status'] ?? 'active' ) ? 'inactive' : 'active',
+
+			/*
+			 * Three states, not two. 'shadow' evaluates and records but never
+			 * charges, so a merchant can try a pricing change against real
+			 * traffic before it reaches a customer. Anything unrecognised falls
+			 * back to 'active', matching how this document has always treated
+			 * unknown input.
+			 */
+			'status'           => in_array( $input['status'] ?? 'active', array( 'inactive', 'shadow' ), true ) ? (string) $input['status'] : 'active',
 			'priority'         => (int) ( $input['priority'] ?? 10 ),
 			'zone_scope'       => 'selected' === ( $input['zone_scope'] ?? 'all' ) ? 'selected' : 'all',
 			'zones'            => array_values( array_map( 'intval', (array) ( $input['zones'] ?? array() ) ) ),
@@ -53,6 +61,13 @@ final class RuleDocumentSanitizer {
 			),
 			'behavior'         => array(
 				'hide_others' => ! empty( ( $input['behavior'] ?? array() )['hide_others'] ),
+
+				/*
+				 * A surcharge is a component of a price rather than a price. It
+				 * offers no rate of its own; its cost is added to each rate that
+				 * survives resolution.
+				 */
+				'surcharge'   => ! empty( ( $input['behavior'] ?? array() )['surcharge'] ),
 			),
 			'schema_version'   => 2,
 		);

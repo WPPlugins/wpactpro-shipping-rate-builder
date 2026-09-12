@@ -94,6 +94,19 @@ final class RulesController {
 			},
 			$this->repository->get_all()
 		);
+		/**
+		 * Filters the rule rows the admin list receives.
+		 *
+		 * Lets premium code decorate rows with analysis the free build does not
+		 * compute — reachability warnings, for one — without the controller
+		 * knowing what those are.
+		 *
+		 * @since 1.5.0
+		 *
+		 * @param array $rows Rule rows, in evaluation order.
+		 */
+		$rows = (array) apply_filters( 'wpactpro_sr_rule_rows', $rows );
+
 		return new WP_REST_Response( $rows, 200 );
 	}
 

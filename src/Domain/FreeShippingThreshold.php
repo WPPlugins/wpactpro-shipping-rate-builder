@@ -19,6 +19,16 @@ final class FreeShippingThreshold {
 			if ( 'active' !== ( $doc['status'] ?? 'active' ) ) {
 				continue;
 			}
+
+			/*
+			 * A surcharge that becomes free over an amount means the FEE stops
+			 * applying above it, not that shipping is free. Reading it as a
+			 * threshold would promise free shipping on the cart of a store that
+			 * never offers it — made to every shopper, kept for none.
+			 */
+			if ( ! empty( ( (array) ( $doc['behavior'] ?? array() ) )['surcharge'] ) ) {
+				continue;
+			}
 			$cost = (array) ( $doc['cost'] ?? array() );
 
 			$free_over = $cost['free_over'] ?? null;

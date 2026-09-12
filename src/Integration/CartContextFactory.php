@@ -11,12 +11,15 @@ use WPActpro\ShippingRules\Domain\CartContext;
 final class CartContextFactory {
 	/** @param array $package WooCommerce shipping package. */
 	public function from_package( array $package ): CartContext {
-		$subtotal   = 0.0;
-		$weight     = 0.0;
-		$item_count = 0;
-		$products   = array();
-		$categories = array();
-		$classes    = array();
+		$subtotal           = 0.0;
+		$weight             = 0.0;
+		$item_count         = 0;
+		$products           = array();
+		$categories         = array();
+		$classes            = array();
+		$total_volume       = 0.0;
+		$max_dimension      = 0.0;
+		$missing_dimensions = array();
 
 		foreach ( (array) ( $package['contents'] ?? array() ) as $item ) {
 			$product = $item['data'] ?? null;
@@ -42,6 +45,20 @@ final class CartContextFactory {
 			if ( '' !== $slug ) {
 				$classes[] = $slug;
 			}
+
+			// Dimensions are optional in WooCommerce, and the getters return
+			// '' rather than 0 when unset — so an empty string must be treated
+			// as "not measured", not as a zero-sized product.
+			$length = (string) $product->get_length();
+			$width  = (string) $product->get_width();
+			$height = (string) $product->get_height();
+
+			if ( '' === $length || '' === $width || '' === $height ) {
+				$missing_dimensions[] = $product->get_name();
+			} else {
+				$total_volume += (float) $length * (float) $width * (float) $height * $qty;
+				$max_dimension = max( $max_dimension, (float) $length, (float) $width, (float) $height );
+			}
 		}
 
 		$user  = wp_get_current_user();
@@ -50,7 +67,11 @@ final class CartContextFactory {
 		$cart    = WC()->cart;
 		$coupons = $cart ? array_map( 'strval', (array) $cart->get_applied_coupons() ) : array();
 
-		return new CartContext(
+		// Any destination key may be absent — a guest who has not entered an
+		// address yet must yield empty strings, not a notice.
+		$destination = (array) ( $package['destination'] ?? array() );
+
+		return ( new CartContext(
 			$subtotal,
 			$weight,
 			$item_count,
@@ -60,6 +81,13 @@ final class CartContextFactory {
 			$roles,
 			time(),
 			$coupons
-		);
+		) )
+			->with_dimensions( $total_volume, $max_dimension, $missing_dimensions )
+			->with_destination(
+				(string) ( $destination['postcode'] ?? '' ),
+				(string) ( $destination['city'] ?? '' ),
+				(string) ( $destination['country'] ?? '' )
+			)
+			->with_customer( $user->exists() ? (int) $user->ID : 0 );
 	}
 }

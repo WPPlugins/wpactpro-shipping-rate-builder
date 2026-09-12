@@ -52,9 +52,9 @@ function tierSentence( tier, meta, symbol ) {
 			weightUnit
 		),
 		cart_subtotal: sprintf(
-			/* translators: %s: currency symbol. */
-			__( 'for every %s1 of the subtotal', 'wpactpro-shipping-rate-builder' ),
-			symbol
+			/* translators: %s: one unit of the store currency, e.g. "$1". */
+			__( 'for every %s of the subtotal', 'wpactpro-shipping-rate-builder' ),
+			symbol + '1'
 		),
 	}[ tier.metric ] || '';
 	return tier.per_unit

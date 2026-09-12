@@ -154,14 +154,36 @@ export default function Builder( { meta, notify, ruleId, doc, setDoc, registerSa
 						placeholder={ __( 'Rule name', 'wpactpro-shipping-rate-builder' ) }
 						onChange={ ( e ) => patch( { title: e.target.value } ) }
 					/>
-					<div className="wpsr-activetog">
-						<span>{ __( 'Active', 'wpactpro-shipping-rate-builder' ) }</span>
-						<Toggle
-							checked={ doc.status !== 'inactive' }
-							onChange={ ( on ) => patch( { status: on ? 'active' : 'inactive' } ) }
-							label={ __( 'Active', 'wpactpro-shipping-rate-builder' ) }
-						/>
-					</div>
+					{ /*
+					  * Three states where there used to be two. A select rather
+					  * than a toggle plus a checkbox: shadow is not a modifier
+					  * on active, it is a third thing a rule can be, and a
+					  * control that says so is harder to misread.
+					  */ }
+					{ meta?.capabilities?.shadow_mode ? (
+						<div className="wpsr-activetog">
+							<span>{ __( 'Status', 'wpactpro-shipping-rate-builder' ) }</span>
+							<select
+								className="wpsr-select"
+								aria-label={ __( 'Rule status', 'wpactpro-shipping-rate-builder' ) }
+								value={ doc.status || 'active' }
+								onChange={ ( e ) => patch( { status: e.target.value } ) }
+							>
+								<option value="active">{ __( 'Active', 'wpactpro-shipping-rate-builder' ) }</option>
+								<option value="shadow">{ __( 'Shadow — test without charging', 'wpactpro-shipping-rate-builder' ) }</option>
+								<option value="inactive">{ __( 'Inactive', 'wpactpro-shipping-rate-builder' ) }</option>
+							</select>
+						</div>
+					) : (
+						<div className="wpsr-activetog">
+							<span>{ __( 'Active', 'wpactpro-shipping-rate-builder' ) }</span>
+							<Toggle
+								checked={ doc.status !== 'inactive' }
+								onChange={ ( on ) => patch( { status: on ? 'active' : 'inactive' } ) }
+								label={ __( 'Active', 'wpactpro-shipping-rate-builder' ) }
+							/>
+						</div>
+					) }
 				</div>
 				{ errors.title && <div className="wpsr-err">{ errors.title }</div> }
 				<div className="wpsr-namecard__sentence">❝ { ruleSentence( doc, meta ) } ❞</div>
@@ -381,14 +403,43 @@ export default function Builder( { meta, notify, ruleId, doc, setDoc, registerSa
 						onChange={ ( e ) => patchDisplay( { description: e.target.value } ) }
 					/>
 				</div>
+				<ProUpsell features={ meta?.pro_features } group="workflow" />
+				<div className="wpsr-behaviours">
+				{ meta?.capabilities?.surcharge_rules && (
+					<label className="wpsr-checkline">
+						<input
+							type="checkbox"
+							checked={ !! doc.behavior?.surcharge }
+							onChange={ ( e ) =>
+								patch( {
+									behavior: { ...doc.behavior, surcharge: e.target.checked },
+								} )
+							}
+						/>
+						{ __(
+							'Add this to other rates instead of offering its own — a handling fee, not a delivery option',
+							'wpactpro-shipping-rate-builder'
+						) }
+					</label>
+				) }
 				<label className="wpsr-checkline">
 					<input
 						type="checkbox"
 						checked={ !! doc.behavior?.hide_others }
-						onChange={ ( e ) => patch( { behavior: { hide_others: e.target.checked } } ) }
+						/*
+						 * Spread the existing behavior rather than replacing it:
+						 * this object now carries more than one flag, and
+						 * replacing it here would silently clear the other.
+						 */
+						onChange={ ( e ) =>
+							patch( {
+								behavior: { ...doc.behavior, hide_others: e.target.checked },
+							} )
+						}
 					/>
 					{ __( 'When this rule applies, hide other shipping methods', 'wpactpro-shipping-rate-builder' ) }
 				</label>
+				</div>
 			</div>
 		</>
 	);

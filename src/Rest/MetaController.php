@@ -85,17 +85,59 @@ final class MetaController {
 
 		return array(
 			'schemas'          => $conditions->schemas(),
-			'pro_features'     => ProFeatures::visible( $conditions->schemas() ),
+			'pro_features'     => ProFeatures::visible( $conditions->schemas(), self::capabilities() ),
 			'zones'            => $zones,
 			'currency'         => array(
 				'code'   => get_woocommerce_currency(),
-				'symbol' => html_entity_decode( get_woocommerce_currency_symbol() ),
+				// Explicit flags — see the note in Frontend\ProgressBar: the
+				// PHP 8.1 default change makes an implicit call host-dependent.
+				'symbol' => html_entity_decode( get_woocommerce_currency_symbol(), ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML5, 'UTF-8' ),
 			),
+
+			/*
+			 * The Simulator needs a country because postcode matching is
+			 * country-specific: wc_get_wildcard_postcodes() formats the
+			 * postcode per country before building the wildcard list, so
+			 * "CB23 6DH" produces "CB23 6*" under GB and nothing spaced under
+			 * "". Without a country the Simulator would disagree with live
+			 * checkout, which always has one from the package's destination.
+			 */
+			'countries'        => self::countries(),
+			'base_country'     => self::base_country(),
 			'weight_unit'      => get_option( 'woocommerce_weight_unit', 'kg' ),
+			'dimension_unit'   => get_option( 'woocommerce_dimension_unit', 'cm' ),
 			'settings'         => $sanitizer->sanitize( (array) get_option( 'wpactpro_sr_settings', array() ) ),
 			'resolution_modes' => $modes,
 			'capabilities'     => self::capabilities(),
 		);
+	}
+
+	/**
+	 * Countries the store actually sells to, for the Simulator's destination.
+	 *
+	 * Scoped to the store's selling locations rather than every country on
+	 * earth: it keeps the boot payload small and the dropdown usable, and a
+	 * merchant cannot receive an order from a country they refuse to sell to.
+	 *
+	 * @return array<int, array<string, string>>
+	 */
+	private static function countries(): array {
+		$countries = array();
+		foreach ( WC()->countries->get_allowed_countries() as $code => $name ) {
+			$countries[] = array(
+				'code' => (string) $code,
+				'name' => html_entity_decode( (string) $name, ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML5, 'UTF-8' ),
+			);
+		}
+
+		return $countries;
+	}
+
+	/** The store's own country — the Simulator's default destination. */
+	private static function base_country(): string {
+		$base = wc_get_base_location();
+
+		return (string) ( $base['country'] ?? '' );
 	}
 
 	/**

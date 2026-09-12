@@ -95,8 +95,11 @@ export default function TokenSelect( {
 			return null;
 		}
 
-		/* translators: %s: numeric id of an item that no longer exists. */
-		return sprintf( __( '#%s (unavailable)', 'wpactpro-shipping-rate-builder' ), key );
+		return sprintf(
+			/* translators: %s: numeric id of an item that no longer exists. */
+			__( '#%s (unavailable)', 'wpactpro-shipping-rate-builder' ),
+			key
+		);
 	};
 
 	const add = ( v ) => {

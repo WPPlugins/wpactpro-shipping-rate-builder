@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from '@wordpress/element';
-import { __, sprintf } from '@wordpress/i18n';
+import { __, _n, sprintf } from '@wordpress/i18n';
 import { CircleCheck, CircleOff, CircleX, Flag, FlaskConical } from 'lucide-react';
 import ValuePicker from '../components/ValuePicker';
 import { rateSummary } from '../sentence';
@@ -55,7 +55,18 @@ function traceStatus( row, meta ) {
  * simulate a cart that satisfies it.
  */
 function usedInputs( docs ) {
-	const used = { weight: false, items: false, products: false, categories: false, classes: false };
+	const used = {
+		weight: false,
+		items: false,
+		products: false,
+		categories: false,
+		classes: false,
+		volume: false,
+		maxDimension: false,
+		postcode: false,
+		city: false,
+		customer: false,
+	};
 	for ( const doc of docs ) {
 		for ( const condition of flattenGroups( groupsFrom( doc ) ) ) {
 			if ( condition.type === 'cart_weight' ) {
@@ -68,6 +79,20 @@ function usedInputs( docs ) {
 				used.categories = true;
 			} else if ( condition.type === 'contains_shipping_class' ) {
 				used.classes = true;
+			} else if ( condition.type === 'cart_volume' ) {
+				used.volume = true;
+			} else if ( condition.type === 'max_dimension' ) {
+				used.maxDimension = true;
+			} else if ( condition.type === 'postcode_matches' ) {
+				used.postcode = true;
+			} else if ( condition.type === 'city_matches' ) {
+				used.city = true;
+			} else if ( condition.type === 'specific_customer' ) {
+				used.customer = true;
+			} else if ( condition.type === 'dimensional_weight' ) {
+				// Derived from volume, not a measurement of its own — it lights
+				// up the volume input rather than adding a fourth field.
+				used.volume = true;
 			}
 		}
 		const cost = doc.cost || {};
@@ -98,6 +123,16 @@ export default function Simulator( { meta, cart, setCart, zoneId, setZoneId, dra
 	const [ running, setRunning ] = useState( false );
 	const [ error, setError ] = useState( '' );
 	const symbol = meta?.currency?.symbol || '$';
+
+	// A cart created before this release carries no country, and an empty one
+	// makes wc_get_wildcard_postcodes() skip the country's separator — the
+	// Simulator would then disagree with checkout on its own example pattern.
+	const baseCountry = meta?.base_country || '';
+	useEffect( () => {
+		if ( ! cart.country && baseCountry ) {
+			setCart( ( c ) => ( { ...c, country: baseCountry } ) );
+		}
+	}, [ cart.country, baseCountry, setCart ] );
 
 	useEffect( () => {
 		api.getRules().then( ( fetched ) => {
@@ -138,7 +173,7 @@ export default function Simulator( { meta, cart, setCart, zoneId, setZoneId, dra
 
 	const outcomeText = ( outcome ) => {
 		if ( ! outcome.rates.length ) {
-			return __( 'No rule matched — no ShipRules rates for this cart.', 'wpactpro-shipping-rate-builder' );
+			return __( 'No rule matched — this plugin offers no rates for this cart.', 'wpactpro-shipping-rate-builder' );
 		}
 		const rates = outcome.rates
 			.map( ( rate ) => `${ rate.label } → ${ symbol }${ Number( rate.cost ).toFixed( 2 ) }` )
@@ -226,6 +261,77 @@ export default function Simulator( { meta, cart, setCart, zoneId, setZoneId, dra
 							/>
 						</label>
 					) }
+					{ used.volume && (
+						<label className="wpsr-fld">
+							<span>{ `${ __( 'Cart volume', 'wpactpro-shipping-rate-builder' ) } (${ meta?.dimension_unit || 'cm' }³)` }</span>
+							<input
+								type="number"
+								className="wpsr-input wpsr-input--num"
+								value={ cart.volume }
+								onChange={ ( e ) => setCart( ( c ) => ( { ...c, volume: e.target.value } ) ) }
+							/>
+						</label>
+					) }
+					{ used.maxDimension && (
+						<label className="wpsr-fld">
+							<span>{ `${ __( 'Longest side in cart', 'wpactpro-shipping-rate-builder' ) } (${ meta?.dimension_unit || 'cm' })` }</span>
+							<input
+								type="number"
+								className="wpsr-input wpsr-input--num"
+								value={ cart.max_dimension }
+								onChange={ ( e ) => setCart( ( c ) => ( { ...c, max_dimension: e.target.value } ) ) }
+							/>
+						</label>
+					) }
+					{ used.customer && (
+						<label className="wpsr-fld">
+							<span>{ __( 'Customer ID', 'wpactpro-shipping-rate-builder' ) }</span>
+							<input
+								type="number"
+								className="wpsr-input wpsr-input--num"
+								value={ cart.customer_id }
+								onChange={ ( e ) => setCart( ( c ) => ( { ...c, customer_id: e.target.value } ) ) }
+							/>
+						</label>
+					) }
+					{ used.postcode && (
+						<label className="wpsr-fld">
+							<span>{ __( 'Destination country', 'wpactpro-shipping-rate-builder' ) }</span>
+							<select
+								className="wpsr-select"
+								value={ cart.country || meta?.base_country || '' }
+								onChange={ ( e ) => setCart( ( c ) => ( { ...c, country: e.target.value } ) ) }
+							>
+								{ ( meta?.countries || [] ).map( ( country ) => (
+									<option key={ country.code } value={ country.code }>
+										{ country.name }
+									</option>
+								) ) }
+							</select>
+						</label>
+					) }
+					{ used.postcode && (
+						<label className="wpsr-fld">
+							<span>{ __( 'Destination postcode', 'wpactpro-shipping-rate-builder' ) }</span>
+							<input
+								type="text"
+								className="wpsr-input"
+								value={ cart.postcode }
+								onChange={ ( e ) => setCart( ( c ) => ( { ...c, postcode: e.target.value } ) ) }
+							/>
+						</label>
+					) }
+					{ used.city && (
+						<label className="wpsr-fld">
+							<span>{ __( 'Destination city', 'wpactpro-shipping-rate-builder' ) }</span>
+							<input
+								type="text"
+								className="wpsr-input"
+								value={ cart.city }
+								onChange={ ( e ) => setCart( ( c ) => ( { ...c, city: e.target.value } ) ) }
+							/>
+						</label>
+					) }
 					<label className="wpsr-fld">
 						<span>{ __( 'Destination zone', 'wpactpro-shipping-rate-builder' ) }</span>
 						<select
@@ -278,6 +384,23 @@ export default function Simulator( { meta, cart, setCart, zoneId, setZoneId, dra
 						) }
 					</div>
 				) }
+				{ ( used.volume || used.maxDimension ) && (
+					<label className="wpsr-checkline" style={ { marginTop: '14px' } }>
+						<input
+							type="checkbox"
+							checked={ ( cart.missing_dimensions || [] ).length > 0 }
+							onChange={ ( e ) =>
+								setCart( ( c ) => ( {
+									...c,
+									missing_dimensions: e.target.checked
+										? [ __( 'Test product', 'wpactpro-shipping-rate-builder' ) ]
+										: [],
+								} ) )
+							}
+						/>
+						{ __( 'Some items have no dimensions set', 'wpactpro-shipping-rate-builder' ) }
+					</label>
+				) }
 				<button
 					type="button"
 					className="wpsr-primary"
@@ -314,6 +437,28 @@ export default function Simulator( { meta, cart, setCart, zoneId, setZoneId, dra
 					<div className="wpsr-card__title" style={ { marginBottom: '14px' } }>
 						{ __( 'Trace results', 'wpactpro-shipping-rate-builder' ) }
 					</div>
+					{ result?.missing_dimensions?.length > 0 && (
+						<div className="wpsr-err">
+							{ sprintf(
+								/* translators: %s: comma-separated product names. */
+								_n(
+									'Dimensional rules were skipped: %s has no dimensions set.',
+									'Dimensional rules were skipped: %s have no dimensions set.',
+									result.missing_dimensions.length,
+									'wpactpro-shipping-rate-builder'
+								),
+								result.missing_dimensions.join( ', ' )
+							) }
+						</div>
+					) }
+					{ used.volume && ! meta?.settings?.dim_divisor && (
+						<div className="wpsr-err">
+							{ __(
+								'No dimensional weight divisor is set — dimensional weight rules cannot match until you set one under Settings → Units.',
+								'wpactpro-shipping-rate-builder'
+							) }
+						</div>
+					) }
 					<div className="wpsr-trace wpsr-trace--head">
 						<div>{ __( 'Rule', 'wpactpro-shipping-rate-builder' ) }</div>
 						<div>{ __( 'Status', 'wpactpro-shipping-rate-builder' ) }</div>

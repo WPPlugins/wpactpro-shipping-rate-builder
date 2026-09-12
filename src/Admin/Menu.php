@@ -10,6 +10,21 @@ use WPActpro\ShippingRules\Settings\Sanitizer;
  * Boot payload mirrors GET /meta so first paint is data-complete (doc 11).
  */
 final class Menu {
+	/**
+	 * The admin page slug — the `page=` value in the screen's URL.
+	 *
+	 * A constant, and the only literal copy of it. When the marketplace edition
+	 * was still generated from this tree, the slug was rewritten at build time:
+	 * the menu registration was rewritten, a second copy embedded in
+	 * `'admin.php?page=…'` was not, and activating that build redirected to a
+	 * menu which did not exist. That edition is now its own plugin and nothing
+	 * here rewrites anything, so the failure cannot recur — but one identifier
+	 * still deserves one home.
+	 *
+	 * Build the URL from this constant; never re-type the slug.
+	 */
+	public const SLUG = 'wpactpro-shipping-rate-builder';
+
 	private Registry $conditions;
 
 	private Sanitizer $sanitizer;
@@ -28,6 +43,38 @@ final class Menu {
 	public function register(): void {
 		add_action( 'admin_menu', array( $this, 'add_menu' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue' ) );
+		add_filter( 'plugin_action_links_' . plugin_basename( WPACTPRO_SR_FILE ), array( $this, 'action_links' ) );
+	}
+
+	/**
+	 * Add a Settings link to this plugin's row on the Plugins screen.
+	 *
+	 * Freemius adds its own row links (Change License, Opt Out), which makes the
+	 * absence of a Settings link easy to miss in review — the row looks populated
+	 * without ever offering the one link a merchant is looking for.
+	 *
+	 * Prepended rather than appended so it sits ahead of Deactivate, matching
+	 * where WordPress core puts it everywhere else.
+	 *
+	 * @param array<int|string, string> $links Existing action links as HTML.
+	 * @return array<int|string, string>
+	 */
+	public function action_links( array $links ): array {
+		// Menu::SLUG rather than a re-typed literal — see the constant's note.
+		$url = admin_url( 'admin.php?page=' . self::SLUG );
+
+		array_unshift(
+			$links,
+			'<a href="' . esc_url( $url ) . '">' . esc_html__( 'Settings', 'wpactpro-shipping-rate-builder' ) . '</a>'
+		);
+
+		/**
+		 * Filter the plugin's action links on the Plugins screen.
+		 *
+		 * @since 1.9.0
+		 * @param array $links Action links as HTML.
+		 */
+		return (array) apply_filters( 'wpactpro_sr_plugin_action_links', $links );
 	}
 
 	public function add_menu(): void {
@@ -36,7 +83,7 @@ final class Menu {
 			__( 'Shipping Rate Builder', 'wpactpro-shipping-rate-builder' ),
 			__( 'Shipping Rate Builder', 'wpactpro-shipping-rate-builder' ),
 			'manage_woocommerce',
-			'wpactpro-shipping-rate-builder',
+			self::SLUG,
 			array( $this, 'render' )
 		);
 	}

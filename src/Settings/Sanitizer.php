@@ -19,10 +19,22 @@ final class Sanitizer {
 
 	public function sanitize( array $input ): array {
 		$mode = (string) ( $input['resolution_mode'] ?? 'show_all' );
+
+		/*
+		 * The dimensional weight divisor, from the merchant's courier contract
+		 * — 5000 for cm/kg, 139 for in/lb. Zero means unset, which makes the
+		 * dimensional weight condition unavailable rather than making it
+		 * evaluate to zero: a merchant who has not told us how their courier
+		 * prices has not agreed to any particular answer.
+		 */
+		$raw_divisor = $input['dim_divisor'] ?? 0;
+		$divisor     = is_numeric( $raw_divisor ) ? (float) $raw_divisor : 0.0;
+
 		return array(
 			'resolution_mode' => in_array( $mode, $this->modes, true ) ? $mode : 'show_all',
 			'delete_data'     => ! empty( $input['delete_data'] ),
 			'progress_bar'    => ! isset( $input['progress_bar'] ) || ! empty( $input['progress_bar'] ),
+			'dim_divisor'     => $divisor > 0 && is_finite( $divisor ) ? $divisor : 0.0,
 		);
 	}
 }
