@@ -5,7 +5,7 @@ Requires Plugins: woocommerce
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.9.0
+Stable tag: 1.9.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -205,47 +205,37 @@ Yes: `wp wpactpro-sr rules list|create|delete`.
 
 == Changelog ==
 
+= 1.9.1 - 2026-09-12 =
+* Update readme.txt.
+
 = 1.9.0 - 2026-09-12 =
 * New: **Stale zone warnings** (Pro) — flags rules that target shipping zones which no longer exist, or that are limited to selected zones with none selected.
 * Deleting a zone in WooCommerce tells you nothing about the rules that pointed at it. They stay active, stay correct on their own terms, and never fire again. Now the Rules screen says so.
 * A rule that still works but carries one stale reference is explained rather than marked dead — a false warning is worse than none.
-
-= 1.8.0 - 2026-09-08 =
 * New: **Surcharge rules** (Pro) — mark a rule as a surcharge and its cost is added to every rate that applies, rather than competing with them as another option.
 * Base rate plus handling fee is now one shipping price built from two rules. Standard £5 and Express £15 with a £2 handling surcharge give £7 and £17 — two choices, not a single £22 rate.
 * A surcharge with nothing to attach to charges nobody: it is part of a price, so with no price there is nothing to add to.
-
-= 1.7.0 - 2026-09-08 =
 * New: **Specific customer** condition (Pro) — give one named account its own negotiated rate. Customer role covers "all wholesale buyers pay this"; this covers the case a role cannot express, without inventing a role per customer.
 * Guests match no specific-customer rule under either comparison, so an "everyone except Acme" rule never fires on a shopper who is not signed in.
 * The Simulator gains a customer field whenever a rule reads one.
-
-= 1.6.0 - 2026-09-08 =
 * New: **Shadow mode** (Pro) — a third rule status. The rule is evaluated and recorded on every checkout but never charges anyone, so you can try a pricing change against real traffic before it reaches a customer.
 * Shadow rules show in the Simulator and the shipping decisions log with what they *would* have charged.
 * A shadow rule never blocks a live rule, and is never reported as unreachable — it is not meant to fire.
-
-= 1.5.0 - 2026-09-08 =
 * New: **Unreachable rule detection** (Pro) — warns when a rule can never apply because a rule above it matches every cart and always wins first. A silent failure until now: the rule below stays active, stays correct, and never runs.
 * Shown only under *Only the highest rule applies*, since with every matching rate shown no rule is shadowed.
 * The warning names the rule doing the shadowing, so you know whether to reorder or narrow it.
-
-= 1.4.0 - 2026-09-06 =
 * New: **Shipping decisions log** (Pro) — open any order and see which rule set the shipping rate, what it cost, and for every rule that did not apply, exactly which condition failed.
 * Answers "why was this customer charged this?" from the order screen itself, instead of asking you to rebuild the cart in the Simulator and hope it matches.
 * Records which rule the customer actually chose — not just which ones matched — so it stays accurate when you offer several rates and they pick one.
 * Stored as order data: removed when the order is deleted, and covered by WooCommerce's own personal-data erasure.
-
-= 1.3.0 - 2026-09-01 =
 * New: Destination postcode and destination city conditions (Pro) — charge differently inside a single shipping zone without building a second zone just to hold one postcode.
 * Postcode patterns use exactly the same syntax as WooCommerce shipping zones: an exact postcode, a wildcard such as CB2*, or a range such as 90210...99000. Separate several with commas.
 * Until a shopper has entered an address, a destination rule matches nothing — including "does not include" rules, so an "everywhere except" rule never fires on a blank address and quotes the wrong price.
 * The Simulator gains postcode and city inputs whenever a rule reads them, so destination rules can be tested before going live.
-
-= 1.2.0 - 2026-08-31 =
 * New: Dimensional weight, cart volume and longest-side conditions (Pro) — price bulky-but-light items the way couriers actually charge for them.
 * New: Dimensional weight divisor setting under Settings → Units, so the divisor matches your courier contract (5000 for cm/kg, 139 for in/lb).
 * If any item in the cart has no dimensions set, these three conditions are skipped rather than pricing the order on incomplete measurements, and the Simulator names the product that needs dimensions.
+* Fix: the **Plugins** screen row had no Settings link. It now has one, ahead of Deactivate.
 
 = 1.1.0 - 2026-08-26 =
 * Initial release.

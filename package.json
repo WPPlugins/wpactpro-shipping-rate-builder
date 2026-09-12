@@ -1,6 +1,6 @@
 {
   "name": "wpactpro-shipping-rate-builder",
-  "version": "1.9.0",
+  "version": "1.9.1",
   "private": true,
   "scripts": {
     "build": "wp-scripts build client/index.js client/progress-frontend.js",
