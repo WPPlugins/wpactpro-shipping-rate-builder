@@ -26,6 +26,8 @@ export const updateRule = ( id, doc ) =>
 	apiFetch( { path: `${ NS }/rules/${ id }`, method: 'PUT', data: doc } );
 export const deleteRule = ( id ) =>
 	apiFetch( { path: `${ NS }/rules/${ id }`, method: 'DELETE' } );
+export const setRuleStatus = ( id, status ) =>
+	apiFetch( { path: `${ NS }/rules/${ id }/status`, method: 'POST', data: { status } } );
 export const duplicateRule = ( id ) =>
 	apiFetch( { path: `${ NS }/rules/${ id }/duplicate`, method: 'POST' } );
 export const reorderRules = ( ids ) =>

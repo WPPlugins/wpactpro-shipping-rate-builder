@@ -1,6 +1,17 @@
 import { useEffect, useMemo, useState } from '@wordpress/element';
 import { __, _n, sprintf } from '@wordpress/i18n';
-import { CircleCheck, CircleOff, CircleX, Flag, FlaskConical } from 'lucide-react';
+import {
+	Button,
+	Card,
+	CardBody,
+	CardHeader,
+	CheckboxControl,
+	Notice,
+	SelectControl,
+	Spinner,
+	TextControl,
+} from '@wordpress/components';
+import { Icon, check, closeSmall, info } from '@wordpress/icons';
 import ValuePicker from '../components/ValuePicker';
 import { rateSummary } from '../sentence';
 import { groupsFrom, flattenGroups } from '../conditionGroups';
@@ -16,7 +27,7 @@ const SKIP_TEXT = {
 function traceStatus( row, meta ) {
 	if ( row.matched ) {
 		return {
-			icon: CircleCheck,
+			icon: check,
 			tone: 'match',
 			label: __( 'Matched', 'wpactpro-shipping-rate-builder' ),
 			detail: __( 'All conditions passed', 'wpactpro-shipping-rate-builder' ),
@@ -25,7 +36,7 @@ function traceStatus( row, meta ) {
 	if ( row.skip_reason === 'condition_failed' ) {
 		const schema = meta?.schemas?.[ row.failed_condition?.type ];
 		return {
-			icon: CircleX,
+			icon: closeSmall,
 			tone: 'miss',
 			label: __( 'No match', 'wpactpro-shipping-rate-builder' ),
 			detail: sprintf(
@@ -36,7 +47,7 @@ function traceStatus( row, meta ) {
 		};
 	}
 	return {
-		icon: CircleOff,
+		icon: info,
 		tone: 'skip',
 		label: __( 'Skipped', 'wpactpro-shipping-rate-builder' ),
 		detail: ( SKIP_TEXT[ row.skip_reason ] || ( () => __( 'Skipped', 'wpactpro-shipping-rate-builder' ) ) )(),
@@ -66,6 +77,9 @@ function usedInputs( docs ) {
 		postcode: false,
 		city: false,
 		customer: false,
+		dimensionalWeight: false,
+		// Category ids whose subtotal some rule compares, in first-seen order.
+		categorySubtotals: [],
 	};
 	for ( const doc of docs ) {
 		for ( const condition of flattenGroups( groupsFrom( doc ) ) ) {
@@ -89,10 +103,17 @@ function usedInputs( docs ) {
 				used.city = true;
 			} else if ( condition.type === 'specific_customer' ) {
 				used.customer = true;
+			} else if ( condition.type === 'category_subtotal' ) {
+				for ( const id of condition.value?.categories || [] ) {
+					if ( ! used.categorySubtotals.includes( Number( id ) ) ) {
+						used.categorySubtotals.push( Number( id ) );
+					}
+				}
 			} else if ( condition.type === 'dimensional_weight' ) {
 				// Derived from volume, not a measurement of its own — it lights
 				// up the volume input rather than adding a fourth field.
 				used.volume = true;
+				used.dimensionalWeight = true;
 			}
 		}
 		const cost = doc.cost || {};
@@ -111,6 +132,74 @@ function usedInputs( docs ) {
 		}
 	}
 	return used;
+}
+
+const FIELD = { __next40pxDefaultSize: true, __nextHasNoMarginBottom: true };
+
+/** A test-cart quantity: never below 0, like the cart it stands in for. */
+function NumberField( { label, value, onChange, integer = false } ) {
+	return (
+		<TextControl
+			{ ...FIELD }
+			type="number"
+			min={ 0 }
+			step={ integer ? 1 : 'any' }
+			label={ label }
+			value={ value ?? '' }
+			onChange={ onChange }
+		/>
+	);
+}
+
+/**
+ * One amount per category a Category subtotal rule reads, labelled with the
+ * category's name. Stored on the cart as `category_subtotals`, an id → amount
+ * map, which the simulate endpoint turns into one cart line per category.
+ */
+function CategorySubtotalInputs( { ids, cart, setCart, symbol } ) {
+	const [ names, setNames ] = useState( {} );
+	const key = ids.join( ',' );
+
+	useEffect( () => {
+		if ( ! ids.length ) {
+			return;
+		}
+		api.resolveLookup( 'category', ids )
+			.then( ( response ) =>
+				setNames(
+					Object.fromEntries(
+						( response?.results || [] ).map( ( o ) => [ String( o.value ), o.label ] )
+					)
+				)
+			)
+			.catch( () => {} );
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [ key ] );
+
+	const amounts = cart.category_subtotals || {};
+	return ids.map( ( id ) => (
+		<NumberField
+			key={ id }
+			label={ sprintf(
+				/* translators: 1: category name, 2: currency symbol. */
+				__( '%1$s subtotal (%2$s)', 'wpactpro-shipping-rate-builder' ),
+				names[ String( id ) ] ||
+					sprintf(
+						/* translators: %d: category id. */
+						__( 'Category #%d', 'wpactpro-shipping-rate-builder' ),
+						id
+					),
+				symbol
+			) }
+			value={ amounts[ id ] ?? '' }
+			onChange={ ( next ) =>
+				setCart( ( c ) => ( {
+					...c,
+					category_subtotals: { ...( c.category_subtotals || {} ), [ id ]: next },
+				} ) )
+			}
+		/>
+	) );
 }
 
 // Survives unmounts so revisiting the tab paints the right fields immediately
@@ -201,302 +290,261 @@ export default function Simulator( { meta, cart, setCart, zoneId, setZoneId, dra
 		return structured ? rateSummary( doc, meta ) : '';
 	};
 
+	const set = ( key ) => ( next ) => setCart( ( c ) => ( { ...c, [ key ]: next } ) );
+
 	return (
-		<>
-			<div className="wpsr-card">
-				<div className="wpsr-card__title">{ __( 'Test cart', 'wpactpro-shipping-rate-builder' ) }</div>
-				<div className="wpsr-card__desc" style={ { marginBottom: '18px' } }>
-					{ __( 'Build a cart and see exactly how every rule evaluates — before your customers do.', 'wpactpro-shipping-rate-builder' ) }
+		<div className="wpsr-simulator">
+			<Card className="wpsr-card">
+				<CardHeader>
+					<div>
+						<h3 className="wpsr-heading">{ __( 'Test cart', 'wpactpro-shipping-rate-builder' ) }</h3>
+						<p className="wpsr-card-description">
+							{ __( 'Describe a cart, then run it through your saved rules to see which apply and what they charge.', 'wpactpro-shipping-rate-builder' ) }
+							{ ! loading && (
+								<>
+									{ ' ' }
+									{ __( 'Only the cart fields your rules actually use are shown.', 'wpactpro-shipping-rate-builder' ) }
+								</>
+							) }
+						</p>
+					</div>
+				</CardHeader>
+				<CardBody>
+					{ loading && (
+						<div className="wpsr-loading" aria-busy="true">
+							<Spinner />
+							{ __( 'Loading rules…', 'wpactpro-shipping-rate-builder' ) }
+						</div>
+					) }
 					{ ! loading && (
 						<>
-							{ ' ' }
-							{ __( 'Only the cart fields your rules actually use are shown.', 'wpactpro-shipping-rate-builder' ) }
-						</>
-					) }
-				</div>
-				{ loading && (
-					<div aria-busy="true">
-						<div className="wpsr-cartgrid">
-							{ [ 90, 110, 80, 170 ].map( ( width, n ) => (
-								<div key={ n } className="wpsr-fld">
-									<span className="wpsr-skel" style={ { width: '72px', height: '12px' } } />
-									<span className="wpsr-skel" style={ { width: `${ width }px`, height: '38px' } } />
-								</div>
-							) ) }
-						</div>
-						<span className="wpsr-skel" style={ { width: '150px', height: '38px', marginTop: '18px' } } />
-					</div>
-				) }
-				{ ! loading && (
-				<>
-				<div className="wpsr-cartgrid">
-					{ used.weight && (
-						<label className="wpsr-fld">
-							<span>{ `${ __( 'Weight', 'wpactpro-shipping-rate-builder' ) } (${ meta?.weight_unit || 'kg' })` }</span>
-							<input
-								type="number"
-								className="wpsr-input wpsr-input--num"
-								value={ cart.weight }
-								onChange={ ( e ) => setCart( ( c ) => ( { ...c, weight: e.target.value } ) ) }
-							/>
-						</label>
-					) }
-					<label className="wpsr-fld">
-						<span>{ `${ __( 'Subtotal', 'wpactpro-shipping-rate-builder' ) } (${ symbol })` }</span>
-						<input
-							type="number"
-							className="wpsr-input wpsr-input--num"
-							value={ cart.subtotal }
-							onChange={ ( e ) => setCart( ( c ) => ( { ...c, subtotal: e.target.value } ) ) }
-						/>
-					</label>
-					{ used.items && (
-						<label className="wpsr-fld">
-							<span>{ __( 'Item count', 'wpactpro-shipping-rate-builder' ) }</span>
-							<input
-								type="number"
-								className="wpsr-input wpsr-input--num"
-								value={ cart.items }
-								onChange={ ( e ) => setCart( ( c ) => ( { ...c, items: e.target.value } ) ) }
-							/>
-						</label>
-					) }
-					{ used.volume && (
-						<label className="wpsr-fld">
-							<span>{ `${ __( 'Cart volume', 'wpactpro-shipping-rate-builder' ) } (${ meta?.dimension_unit || 'cm' }³)` }</span>
-							<input
-								type="number"
-								className="wpsr-input wpsr-input--num"
-								value={ cart.volume }
-								onChange={ ( e ) => setCart( ( c ) => ( { ...c, volume: e.target.value } ) ) }
-							/>
-						</label>
-					) }
-					{ used.maxDimension && (
-						<label className="wpsr-fld">
-							<span>{ `${ __( 'Longest side in cart', 'wpactpro-shipping-rate-builder' ) } (${ meta?.dimension_unit || 'cm' })` }</span>
-							<input
-								type="number"
-								className="wpsr-input wpsr-input--num"
-								value={ cart.max_dimension }
-								onChange={ ( e ) => setCart( ( c ) => ( { ...c, max_dimension: e.target.value } ) ) }
-							/>
-						</label>
-					) }
-					{ used.customer && (
-						<label className="wpsr-fld">
-							<span>{ __( 'Customer ID', 'wpactpro-shipping-rate-builder' ) }</span>
-							<input
-								type="number"
-								className="wpsr-input wpsr-input--num"
-								value={ cart.customer_id }
-								onChange={ ( e ) => setCart( ( c ) => ( { ...c, customer_id: e.target.value } ) ) }
-							/>
-						</label>
-					) }
-					{ used.postcode && (
-						<label className="wpsr-fld">
-							<span>{ __( 'Destination country', 'wpactpro-shipping-rate-builder' ) }</span>
-							<select
-								className="wpsr-select"
-								value={ cart.country || meta?.base_country || '' }
-								onChange={ ( e ) => setCart( ( c ) => ( { ...c, country: e.target.value } ) ) }
-							>
-								{ ( meta?.countries || [] ).map( ( country ) => (
-									<option key={ country.code } value={ country.code }>
-										{ country.name }
-									</option>
-								) ) }
-							</select>
-						</label>
-					) }
-					{ used.postcode && (
-						<label className="wpsr-fld">
-							<span>{ __( 'Destination postcode', 'wpactpro-shipping-rate-builder' ) }</span>
-							<input
-								type="text"
-								className="wpsr-input"
-								value={ cart.postcode }
-								onChange={ ( e ) => setCart( ( c ) => ( { ...c, postcode: e.target.value } ) ) }
-							/>
-						</label>
-					) }
-					{ used.city && (
-						<label className="wpsr-fld">
-							<span>{ __( 'Destination city', 'wpactpro-shipping-rate-builder' ) }</span>
-							<input
-								type="text"
-								className="wpsr-input"
-								value={ cart.city }
-								onChange={ ( e ) => setCart( ( c ) => ( { ...c, city: e.target.value } ) ) }
-							/>
-						</label>
-					) }
-					<label className="wpsr-fld">
-						<span>{ __( 'Destination zone', 'wpactpro-shipping-rate-builder' ) }</span>
-						<select
-							className="wpsr-select"
-							value={ String( zoneId ) }
-							onChange={ ( e ) => setZoneId( Number( e.target.value ) ) }
-						>
-							{ ( meta?.zones || [] ).map( ( zone ) => (
-								<option key={ zone.id } value={ String( zone.id ) }>
-									{ zone.name }
-								</option>
-							) ) }
-						</select>
-					</label>
-				</div>
-				{ anyPicker && (
-					<div className="wpsr-cartgrid" style={ { marginTop: '14px' } }>
-						{ used.products && (
-							<div className="wpsr-fld wpsr-fld--picker">
-								<span>{ __( 'Products in the cart', 'wpactpro-shipping-rate-builder' ) }</span>
-								<ValuePicker
-									kind="product"
-									value={ cart.product_ids }
-									meta={ meta }
-									onChange={ ( product_ids ) => setCart( ( c ) => ( { ...c, product_ids } ) ) }
+							<div className="wpsr-cartgrid">
+								<NumberField
+									label={ `${ __( 'Subtotal', 'wpactpro-shipping-rate-builder' ) } (${ symbol })` }
+									value={ cart.subtotal }
+									onChange={ set( 'subtotal' ) }
+								/>
+								{ used.weight && (
+									<NumberField
+										label={ `${ __( 'Weight', 'wpactpro-shipping-rate-builder' ) } (${ meta?.weight_unit || 'kg' })` }
+										value={ cart.weight }
+										onChange={ set( 'weight' ) }
+									/>
+								) }
+								<CategorySubtotalInputs
+									ids={ used.categorySubtotals }
+									cart={ cart }
+									setCart={ setCart }
+									symbol={ symbol }
+								/>
+								{ used.items && (
+									<NumberField
+										integer
+										label={ __( 'Item count', 'wpactpro-shipping-rate-builder' ) }
+										value={ cart.items }
+										onChange={ set( 'items' ) }
+									/>
+								) }
+								{ used.volume && (
+									<NumberField
+										label={ `${ __( 'Cart volume', 'wpactpro-shipping-rate-builder' ) } (${ meta?.dimension_unit || 'cm' }³)` }
+										value={ cart.volume }
+										onChange={ set( 'volume' ) }
+									/>
+								) }
+								{ used.maxDimension && (
+									<NumberField
+										label={ `${ __( 'Longest side in cart', 'wpactpro-shipping-rate-builder' ) } (${ meta?.dimension_unit || 'cm' })` }
+										value={ cart.max_dimension }
+										onChange={ set( 'max_dimension' ) }
+									/>
+								) }
+								{ used.customer && (
+									<NumberField
+										integer
+										label={ __( 'Customer ID', 'wpactpro-shipping-rate-builder' ) }
+										value={ cart.customer_id }
+										onChange={ set( 'customer_id' ) }
+									/>
+								) }
+								{ used.postcode && (
+									<SelectControl
+										{ ...FIELD }
+										label={ __( 'Destination country', 'wpactpro-shipping-rate-builder' ) }
+										value={ cart.country || meta?.base_country || '' }
+										onChange={ set( 'country' ) }
+										options={ ( meta?.countries || [] ).map( ( country ) => ( { value: country.code, label: country.name } ) ) }
+									/>
+								) }
+								{ used.postcode && (
+									<TextControl
+										{ ...FIELD }
+										label={ __( 'Destination postcode', 'wpactpro-shipping-rate-builder' ) }
+										value={ cart.postcode }
+										onChange={ set( 'postcode' ) }
+									/>
+								) }
+								{ used.city && (
+									<TextControl
+										{ ...FIELD }
+										label={ __( 'Destination city', 'wpactpro-shipping-rate-builder' ) }
+										value={ cart.city }
+										onChange={ set( 'city' ) }
+									/>
+								) }
+								<SelectControl
+									{ ...FIELD }
+									label={ __( 'Destination zone', 'wpactpro-shipping-rate-builder' ) }
+									value={ String( zoneId ) }
+									onChange={ ( next ) => setZoneId( Number( next ) ) }
+									options={ ( meta?.zones || [] ).map( ( zone ) => ( { value: String( zone.id ), label: zone.name } ) ) }
 								/>
 							</div>
-						) }
-						{ used.categories && (
-							<div className="wpsr-fld wpsr-fld--picker">
-								<span>{ __( 'Categories in the cart', 'wpactpro-shipping-rate-builder' ) }</span>
-								<ValuePicker
-									kind="category"
-									value={ cart.category_ids }
-									meta={ meta }
-									onChange={ ( category_ids ) => setCart( ( c ) => ( { ...c, category_ids } ) ) }
-								/>
-							</div>
-						) }
-						{ used.classes && (
-							<div className="wpsr-fld wpsr-fld--picker">
-								<span>{ __( 'Shipping classes in the cart', 'wpactpro-shipping-rate-builder' ) }</span>
-								<ValuePicker
-									kind="shipping_class"
-									value={ cart.shipping_classes }
-									meta={ meta }
-									onChange={ ( shipping_classes ) => setCart( ( c ) => ( { ...c, shipping_classes } ) ) }
-								/>
-							</div>
-						) }
-					</div>
-				) }
-				{ ( used.volume || used.maxDimension ) && (
-					<label className="wpsr-checkline" style={ { marginTop: '14px' } }>
-						<input
-							type="checkbox"
-							checked={ ( cart.missing_dimensions || [] ).length > 0 }
-							onChange={ ( e ) =>
-								setCart( ( c ) => ( {
-									...c,
-									missing_dimensions: e.target.checked
-										? [ __( 'Test product', 'wpactpro-shipping-rate-builder' ) ]
-										: [],
-								} ) )
-							}
-						/>
-						{ __( 'Some items have no dimensions set', 'wpactpro-shipping-rate-builder' ) }
-					</label>
-				) }
-				<button
-					type="button"
-					className="wpsr-primary"
-					style={ { marginTop: '18px' } }
-					onClick={ run }
-					disabled={ running }
-				>
-					<FlaskConical size={ 16 } />
-					{ running
-						? __( 'Running…', 'wpactpro-shipping-rate-builder' )
-						: __( 'Run simulation', 'wpactpro-shipping-rate-builder' ) }
-				</button>
-				{ error && <div className="wpsr-err">{ error }</div> }
-				</>
-				) }
-			</div>
-
-			{ running && ! result && (
-				<div className="wpsr-card" aria-busy="true">
-					<span className="wpsr-skel" style={ { width: '110px', height: '15px', marginBottom: '16px' } } />
-					{ [ 1, 2, 3 ].map( ( n ) => (
-						<div key={ n } className="wpsr-trace">
-							<span className="wpsr-skel" style={ { width: '70%', height: '13px' } } />
-							<span className="wpsr-skel" style={ { width: '60%', height: '12px' } } />
-							<span className="wpsr-skel" style={ { width: '80%', height: '12px' } } />
-							<span className="wpsr-skel" style={ { width: '48px', height: '13px' } } />
-						</div>
-					) ) }
-				</div>
-			) }
-
-			{ result && (
-				<div className="wpsr-card">
-					<div className="wpsr-card__title" style={ { marginBottom: '14px' } }>
-						{ __( 'Trace results', 'wpactpro-shipping-rate-builder' ) }
-					</div>
-					{ result?.missing_dimensions?.length > 0 && (
-						<div className="wpsr-err">
-							{ sprintf(
-								/* translators: %s: comma-separated product names. */
-								_n(
-									'Dimensional rules were skipped: %s has no dimensions set.',
-									'Dimensional rules were skipped: %s have no dimensions set.',
-									result.missing_dimensions.length,
-									'wpactpro-shipping-rate-builder'
-								),
-								result.missing_dimensions.join( ', ' )
-							) }
-						</div>
-					) }
-					{ used.volume && ! meta?.settings?.dim_divisor && (
-						<div className="wpsr-err">
-							{ __(
-								'No dimensional weight divisor is set — dimensional weight rules cannot match until you set one under Settings → Units.',
-								'wpactpro-shipping-rate-builder'
-							) }
-						</div>
-					) }
-					<div className="wpsr-trace wpsr-trace--head">
-						<div>{ __( 'Rule', 'wpactpro-shipping-rate-builder' ) }</div>
-						<div>{ __( 'Status', 'wpactpro-shipping-rate-builder' ) }</div>
-						<div>{ __( 'Detail', 'wpactpro-shipping-rate-builder' ) }</div>
-						<div>{ __( 'Rate', 'wpactpro-shipping-rate-builder' ) }</div>
-					</div>
-					{ result.trace.map( ( row ) => {
-						const status = traceStatus( row, meta );
-						const StatusIcon = status.icon;
-						const formula = row.matched ? rateFormula( row.rule_id ) : '';
-						return (
-							<div key={ row.rule_id } className="wpsr-trace">
-								<div className="wpsr-trace__name">{ row.title }</div>
-								<div className={ `wpsr-trace__status is-${ status.tone }` }>
-									<StatusIcon size={ 13 } />
-									{ status.label }
-								</div>
-								<div className="wpsr-trace__detail">{ status.detail }</div>
-								<div className="wpsr-trace__rate">
-									{ row.matched
-										? `${ symbol }${ Number( row.cost ).toFixed( 2 ) }`
-										: '—' }
-									{ formula && (
-										<span className="wpsr-trace__formula">{ formula }</span>
+							{ anyPicker && (
+								<div className="wpsr-cartgrid wpsr-cartgrid--wide">
+									{ used.products && (
+										<ValuePicker
+											kind="product"
+											label={ __( 'Products in the cart', 'wpactpro-shipping-rate-builder' ) }
+											value={ cart.product_ids }
+											meta={ meta }
+											onChange={ set( 'product_ids' ) }
+										/>
+									) }
+									{ used.categories && (
+										<ValuePicker
+											kind="category"
+											label={ __( 'Categories in the cart', 'wpactpro-shipping-rate-builder' ) }
+											value={ cart.category_ids }
+											meta={ meta }
+											onChange={ set( 'category_ids' ) }
+										/>
+									) }
+									{ used.classes && (
+										<ValuePicker
+											kind="shipping_class"
+											label={ __( 'Shipping classes in the cart', 'wpactpro-shipping-rate-builder' ) }
+											value={ cart.shipping_classes }
+											meta={ meta }
+											onChange={ set( 'shipping_classes' ) }
+										/>
 									) }
 								</div>
+							) }
+							{ ( used.volume || used.maxDimension ) && (
+								<div className="wpsr-field">
+									<CheckboxControl
+										__nextHasNoMarginBottom
+										label={ __( 'Some items have no dimensions set', 'wpactpro-shipping-rate-builder' ) }
+										checked={ ( cart.missing_dimensions || [] ).length > 0 }
+										onChange={ ( checked ) =>
+											setCart( ( c ) => ( {
+												...c,
+												missing_dimensions: checked
+													? [ __( 'Test product', 'wpactpro-shipping-rate-builder' ) ]
+													: [],
+											} ) )
+										}
+									/>
+								</div>
+							) }
+							<div className="wpsr-toolbar">
+								<Button
+									__next40pxDefaultSize
+									variant="primary"
+									onClick={ run }
+									isBusy={ running }
+									disabled={ running }
+								>
+									{ running
+										? __( 'Running…', 'wpactpro-shipping-rate-builder' )
+										: __( 'Run simulation', 'wpactpro-shipping-rate-builder' ) }
+								</Button>
 							</div>
-						);
-					} ) }
-					<div className="wpsr-outcome">
-						<Flag size={ 16 } />
-						<span>
-							<strong>{ __( 'Resolved outcome:', 'wpactpro-shipping-rate-builder' ) }</strong>{ ' ' }
+							{ error && (
+								<Notice status="error" isDismissible={ false }>
+									{ error }
+								</Notice>
+							) }
+						</>
+					) }
+				</CardBody>
+			</Card>
+
+			{ result && (
+				<Card className="wpsr-card">
+					<CardHeader>
+						<h3 className="wpsr-heading">{ __( 'Results', 'wpactpro-shipping-rate-builder' ) }</h3>
+					</CardHeader>
+					<CardBody>
+						{ result?.missing_dimensions?.length > 0 && (
+							<Notice status="warning" isDismissible={ false }>
+								{ sprintf(
+									/* translators: %s: comma-separated product names. */
+									_n(
+										'Dimensional rules were skipped: %s has no dimensions set.',
+										'Dimensional rules were skipped: %s have no dimensions set.',
+										result.missing_dimensions.length,
+										'wpactpro-shipping-rate-builder'
+									),
+									result.missing_dimensions.join( ', ' )
+								) }
+							</Notice>
+						) }
+						{ used.dimensionalWeight && ! meta?.settings?.dim_divisor && (
+							<Notice status="warning" isDismissible={ false }>
+								{ __(
+									'Dimensional weight rules can’t apply until the divisor is set on the Settings tab.',
+									'wpactpro-shipping-rate-builder'
+								) }
+							</Notice>
+						) }
+						<Notice status={ result.outcome.rates.length ? 'success' : 'warning' } isDismissible={ false }>
+							<strong>{ __( 'At checkout:', 'wpactpro-shipping-rate-builder' ) }</strong>{ ' ' }
 							{ outcomeText( result.outcome ) }
-						</span>
-					</div>
-				</div>
+						</Notice>
+						<table className="wp-list-table widefat striped wpsr-trace">
+							<thead>
+								<tr>
+									<th scope="col">{ __( 'Rule', 'wpactpro-shipping-rate-builder' ) }</th>
+									<th scope="col">{ __( 'Result', 'wpactpro-shipping-rate-builder' ) }</th>
+									<th scope="col">{ __( 'Why', 'wpactpro-shipping-rate-builder' ) }</th>
+									<th scope="col">{ __( 'Rate', 'wpactpro-shipping-rate-builder' ) }</th>
+								</tr>
+							</thead>
+							<tbody>
+								{ result.trace.length === 0 && (
+									<tr>
+										<td colSpan={ 4 }>{ __( 'There are no rules to check yet.', 'wpactpro-shipping-rate-builder' ) }</td>
+									</tr>
+								) }
+								{ result.trace.map( ( row ) => {
+									const status = traceStatus( row, meta );
+									const formula = row.matched ? rateFormula( row.rule_id ) : '';
+									return (
+										<tr key={ row.rule_id }>
+											<td>{ row.title }</td>
+											<td className={ `wpsr-trace__status is-${ status.tone }` }>
+												<Icon icon={ status.icon } size={ 20 } />
+												{ status.label }
+											</td>
+											<td>{ status.detail }</td>
+											<td>
+												{ row.matched
+													? `${ symbol }${ Number( row.cost ).toFixed( 2 ) }`
+													: '—' }
+												{ formula && (
+													<span className="wpsr-trace__formula">{ formula }</span>
+												) }
+											</td>
+										</tr>
+									);
+								} ) }
+							</tbody>
+						</table>
+					</CardBody>
+				</Card>
 			) }
-		</>
+		</div>
 	);
 }

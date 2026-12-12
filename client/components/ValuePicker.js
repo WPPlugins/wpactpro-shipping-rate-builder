@@ -1,6 +1,8 @@
 import { __ } from '@wordpress/i18n';
 import { applyFilters } from '@wordpress/hooks';
+import { SelectControl, TextControl } from '@wordpress/components';
 import AsyncMultiSelect from './AsyncMultiSelect';
+import FieldError from './FieldError';
 import TokenSelect from './TokenSelect';
 
 const PLACEHOLDERS = {
@@ -18,9 +20,34 @@ const PLACEHOLDERS = {
  *        text | date | time → plain input (typed by kind)
  *        select | multiselect → schema-supplied options
  *        lookup → AsyncMultiSelect against a schema-supplied source
+ *        category_money → category picker + amount, value { categories, amount }
  * `between` operator → two bounded inputs.
+ *
+ * Numeric kinds never go below 0 and `integer` only takes whole numbers. The
+ * inputs' min and step keep the browser's spinner within that; validate.js
+ * and the server reject anything typed outside it on save.
  */
-export default function ValuePicker( { kind, operator, value, options, source, placeholder, help, onChange, meta, error } ) {
+
+/** Shared props for every text-like input, so they all match the rest of WordPress. */
+const FIELD = { __next40pxDefaultSize: true, __nextHasNoMarginBottom: true, hideLabelFromVision: true };
+
+function NumberInput( { label, value, onChange, kind, invalid } ) {
+	return (
+		<TextControl
+			{ ...FIELD }
+			type="number"
+			min={ 0 }
+			step={ kind === 'integer' ? 1 : 'any' }
+			inputMode={ kind === 'integer' ? 'numeric' : 'decimal' }
+			label={ label }
+			value={ value ?? '' }
+			aria-invalid={ invalid || undefined }
+			onChange={ onChange }
+		/>
+	);
+}
+
+export default function ValuePicker( { kind, operator, value, options, source, placeholder, help, onChange, meta, error, label } ) {
 	// Escape hatch: an add-on bundle can supply a renderer for a kind the
 	// built-in primitives cannot express. Registered via wp.hooks so a
 	// component can win over every built-in branch below, including the
@@ -49,53 +76,81 @@ export default function ValuePicker( { kind, operator, value, options, source, p
 		);
 	}
 
+	const valueLabel = label || __( 'Value', 'wpactpro-shipping-rate-builder' );
+
 	if ( [ 'product', 'category', 'shipping_class' ].includes( kind ) ) {
 		return (
-			<div>
+			<div className="wpsr-value">
 				<AsyncMultiSelect
 					kind={ kind }
 					values={ Array.isArray( value ) ? value : [] }
 					onChange={ onChange }
 					placeholder={ PLACEHOLDERS[ kind ]() }
+					label={ valueLabel }
+					hideLabel={ ! label }
 				/>
-				{ error && <div className="wpsr-err">{ error }</div> }
+				<FieldError>{ error }</FieldError>
+			</div>
+		);
+	}
+
+	if ( kind === 'category_money' ) {
+		// Two inputs, one value: the categories to total and the amount to
+		// compare against. Each half renders through this same component, so
+		// the amount gets the currency affix and the between pair for free.
+		const current = value && typeof value === 'object' && ! Array.isArray( value ) ? value : {};
+		return (
+			<div className="wpsr-value wpsr-value--stack">
+				<AsyncMultiSelect
+					kind="category"
+					values={ Array.isArray( current.categories ) ? current.categories : [] }
+					onChange={ ( categories ) => onChange( { ...current, categories } ) }
+					placeholder={ PLACEHOLDERS.category() }
+					label={ __( 'Categories', 'wpactpro-shipping-rate-builder' ) }
+					hideLabel
+				/>
+				<ValuePicker
+					kind="money"
+					operator={ operator }
+					value={ current.amount ?? '' }
+					meta={ meta }
+					onChange={ ( amount ) => onChange( { ...current, amount } ) }
+				/>
+				<FieldError>{ error }</FieldError>
 			</div>
 		);
 	}
 
 	if ( kind === 'lookup' && source ) {
 		return (
-			<div>
+			<div className="wpsr-value">
 				<AsyncMultiSelect
 					kind={ source }
 					values={ Array.isArray( value ) ? value : [] }
 					onChange={ onChange }
 					placeholder={ __( 'Search…', 'wpactpro-shipping-rate-builder' ) }
+					label={ valueLabel }
+					hideLabel={ ! label }
 				/>
-				{ error && <div className="wpsr-err">{ error }</div> }
+				<FieldError>{ error }</FieldError>
 			</div>
 		);
 	}
 
 	if ( kind === 'select' ) {
 		return (
-			<div className="wpsr-valwrap">
-				<select
-					className="wpsr-select"
-					aria-label={ __( 'Value', 'wpactpro-shipping-rate-builder' ) }
+			<div className="wpsr-value">
+				<SelectControl
+					{ ...FIELD }
+					label={ valueLabel }
 					value={ value ?? '' }
-					onChange={ ( e ) => onChange( e.target.value ) }
-				>
-					{ ! value && (
-						<option value="">
-							{ __( 'Select…', 'wpactpro-shipping-rate-builder' ) }
-						</option>
-					) }
-					{ ( options || [] ).map( ( o ) => (
-						<option key={ o.value } value={ o.value }>{ o.label }</option>
-					) ) }
-				</select>
-				{ error && <div className="wpsr-err">{ error }</div> }
+					onChange={ onChange }
+					options={ [
+						...( value ? [] : [ { value: '', label: __( 'Select…', 'wpactpro-shipping-rate-builder' ) } ] ),
+						...( options || [] ).map( ( o ) => ( { value: String( o.value ), label: o.label } ) ),
+					] }
+				/>
+				<FieldError>{ error }</FieldError>
 			</div>
 		);
 	}
@@ -104,13 +159,15 @@ export default function ValuePicker( { kind, operator, value, options, source, p
 		// Static options straight from the schema — no lookup, nothing to fetch.
 		// Same control as the entity pickers so a rule row reads consistently.
 		return (
-			<div>
+			<div className="wpsr-value">
 				<TokenSelect
 					values={ Array.isArray( value ) ? value : [] }
 					options={ options || [] }
 					onChange={ onChange }
+					label={ valueLabel }
+					hideLabel={ ! label }
 				/>
-				{ error && <div className="wpsr-err">{ error }</div> }
+				<FieldError>{ error }</FieldError>
 			</div>
 		);
 	}
@@ -120,23 +177,25 @@ export default function ValuePicker( { kind, operator, value, options, source, p
 		if ( operator === 'between' && kind !== 'text' ) {
 			const pair = Array.isArray( value ) ? value : [ '', '' ];
 			return (
-				<div className="wpsr-valwrap">
-					<input
-						type={ type }
-						className="wpsr-input"
-						aria-label={ __( 'From', 'wpactpro-shipping-rate-builder' ) }
-						value={ pair[ 0 ] ?? '' }
-						onChange={ ( e ) => onChange( [ e.target.value, pair[ 1 ] ?? '' ] ) }
-					/>
-					<span className="wpsr-valwrap__sep">–</span>
-					<input
-						type={ type }
-						className="wpsr-input"
-						aria-label={ __( 'To', 'wpactpro-shipping-rate-builder' ) }
-						value={ pair[ 1 ] ?? '' }
-						onChange={ ( e ) => onChange( [ pair[ 0 ] ?? '', e.target.value ] ) }
-					/>
-					{ error && <div className="wpsr-err">{ error }</div> }
+				<div className="wpsr-value">
+					<div className="wpsr-range">
+						<TextControl
+							{ ...FIELD }
+							type={ type }
+							label={ __( 'From', 'wpactpro-shipping-rate-builder' ) }
+							value={ pair[ 0 ] ?? '' }
+							onChange={ ( next ) => onChange( [ next, pair[ 1 ] ?? '' ] ) }
+						/>
+						<span className="wpsr-range__sep">{ __( 'and', 'wpactpro-shipping-rate-builder' ) }</span>
+						<TextControl
+							{ ...FIELD }
+							type={ type }
+							label={ __( 'To', 'wpactpro-shipping-rate-builder' ) }
+							value={ pair[ 1 ] ?? '' }
+							onChange={ ( next ) => onChange( [ pair[ 0 ] ?? '', next ] ) }
+						/>
+					</div>
+					<FieldError>{ error }</FieldError>
 				</div>
 			);
 		}
@@ -145,17 +204,17 @@ export default function ValuePicker( { kind, operator, value, options, source, p
 		// wildcards and ranges are accepted. Both hints come from the schema,
 		// so conditions that set neither render exactly as before.
 		return (
-			<div className="wpsr-valwrap wpsr-valwrap--stack">
-				<input
+			<div className="wpsr-value">
+				<TextControl
+					{ ...FIELD }
 					type={ type }
-					className="wpsr-input"
-					aria-label={ __( 'Value', 'wpactpro-shipping-rate-builder' ) }
+					label={ valueLabel }
 					placeholder={ placeholder || undefined }
+					help={ help || undefined }
 					value={ Array.isArray( value ) ? '' : value ?? '' }
-					onChange={ ( e ) => onChange( e.target.value ) }
+					onChange={ onChange }
 				/>
-				{ help && <div className="wpsr-hint">{ help }</div> }
-				{ error && <div className="wpsr-err">{ error }</div> }
+				<FieldError>{ error }</FieldError>
 			</div>
 		);
 	}
@@ -163,20 +222,14 @@ export default function ValuePicker( { kind, operator, value, options, source, p
 	const NUMERIC = [ 'money', 'weight', 'volume', 'dimension', 'integer', 'number' ];
 	if ( ! NUMERIC.includes( kind ) ) {
 		return (
-			<div className="wpsr-valwrap">
-				<input
-					type="text"
-					className="wpsr-input"
-					aria-label={ __( 'Value', 'wpactpro-shipping-rate-builder' ) }
-					disabled
-					value=""
-				/>
-				<div className="wpsr-err">
+			<div className="wpsr-value">
+				<TextControl { ...FIELD } label={ valueLabel } disabled value="" onChange={ () => {} } />
+				<FieldError>
 					{ __(
 						'This condition needs a newer version of the plugin.',
 						'wpactpro-shipping-rate-builder'
 					) }
-				</div>
+				</FieldError>
 			</div>
 		);
 	}
@@ -195,42 +248,55 @@ export default function ValuePicker( { kind, operator, value, options, source, p
 						? meta?.dimension_unit || 'cm'
 						: '';
 
+	// A currency symbol reads before the amount; measurement units after it.
+	const prefix = kind === 'money' ? unit : '';
+	const suffix = kind === 'money' ? '' : unit;
+
 	if ( operator === 'between' ) {
 		const pair = Array.isArray( value ) ? value : [ '', '' ];
 		return (
-			<div className="wpsr-valwrap">
-				<input
-					type="number"
-					className="wpsr-input wpsr-input--num"
-					aria-label={ __( 'From', 'wpactpro-shipping-rate-builder' ) }
-					value={ pair[ 0 ] ?? '' }
-					onChange={ ( e ) => onChange( [ e.target.value, pair[ 1 ] ?? '' ] ) }
-				/>
-				<span className="wpsr-valwrap__sep">–</span>
-				<input
-					type="number"
-					className="wpsr-input wpsr-input--num"
-					aria-label={ __( 'To', 'wpactpro-shipping-rate-builder' ) }
-					value={ pair[ 1 ] ?? '' }
-					onChange={ ( e ) => onChange( [ pair[ 0 ] ?? '', e.target.value ] ) }
-				/>
-				{ unit && <span className="wpsr-valwrap__unit">{ unit }</span> }
-				{ error && <div className="wpsr-err">{ error }</div> }
+			<div className="wpsr-value">
+				<div className="wpsr-range">
+					{ prefix && <span className="wpsr-unit">{ prefix }</span> }
+					<NumberInput
+						kind={ kind }
+						label={ __( 'From', 'wpactpro-shipping-rate-builder' ) }
+						value={ pair[ 0 ] }
+						invalid={ !! error }
+						onChange={ ( next ) => onChange( [ next, pair[ 1 ] ?? '' ] ) }
+					/>
+					<span className="wpsr-range__sep">{ __( 'and', 'wpactpro-shipping-rate-builder' ) }</span>
+					{ prefix && <span className="wpsr-unit">{ prefix }</span> }
+					<NumberInput
+						kind={ kind }
+						label={ __( 'To', 'wpactpro-shipping-rate-builder' ) }
+						value={ pair[ 1 ] }
+						invalid={ !! error }
+						onChange={ ( next ) => onChange( [ pair[ 0 ] ?? '', next ] ) }
+					/>
+						{ suffix && <span className="wpsr-unit">{ suffix }</span> }
+				</div>
+				{ help && <p className="wpsr-hint">{ help }</p> }
+				<FieldError>{ error }</FieldError>
 			</div>
 		);
 	}
 
 	return (
-		<div className="wpsr-valwrap">
-			<input
-				type="number"
-				className="wpsr-input wpsr-input--num"
-				aria-label={ __( 'Value', 'wpactpro-shipping-rate-builder' ) }
-				value={ Array.isArray( value ) ? '' : value ?? '' }
-				onChange={ ( e ) => onChange( e.target.value ) }
-			/>
-			{ unit && <span className="wpsr-valwrap__unit">{ unit }</span> }
-			{ error && <div className="wpsr-err">{ error }</div> }
+		<div className="wpsr-value">
+			<div className="wpsr-range">
+				{ prefix && <span className="wpsr-unit">{ prefix }</span> }
+				<NumberInput
+					kind={ kind }
+					label={ valueLabel }
+					value={ Array.isArray( value ) ? '' : value }
+					invalid={ !! error }
+					onChange={ onChange }
+				/>
+				{ suffix && <span className="wpsr-unit">{ suffix }</span> }
+			</div>
+			{ help && <p className="wpsr-hint">{ help }</p> }
+			<FieldError>{ error }</FieldError>
 		</div>
 	);
 }

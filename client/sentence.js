@@ -71,6 +71,38 @@ function conditionText( condition, meta ) {
 			);
 	}
 
+	// "the subtotal of the 2 selected categories is at least €1,500.00".
+	if ( kind === 'category_money' ) {
+		const value = condition.value || {};
+		const count = Array.isArray( value.categories ) ? value.categories.length : 0;
+		const op = OPERATOR_TEXT[ condition.operator ]
+			? OPERATOR_TEXT[ condition.operator ]()
+			: condition.operator;
+		const amount =
+			condition.operator === 'between' && Array.isArray( value.amount )
+				? sprintf(
+					/* translators: 1: lower bound, 2: upper bound. */
+					__( '%1$s and %2$s', 'wpactpro-shipping-rate-builder' ),
+					money( value.amount[ 0 ], meta ),
+					money( value.amount[ 1 ], meta )
+				)
+				: money( value.amount, meta );
+		return count <= 1
+			? sprintf(
+				/* translators: 1: comparison such as "is at least", 2: amount. */
+				__( 'the subtotal of the selected category %1$s %2$s', 'wpactpro-shipping-rate-builder' ),
+				op,
+				amount
+			)
+			: sprintf(
+				/* translators: 1: number of categories, 2: comparison such as "is at least", 3: amount. */
+				__( 'the subtotal of the %1$d selected categories %2$s %3$s', 'wpactpro-shipping-rate-builder' ),
+				count,
+				op,
+				amount
+			);
+	}
+
 	// Numeric conditions: "cart weight is over 20 kg". The label comes from the
 	// server schema, which is already translated in PHP.
 	const label = ( schema?.label || condition.type ).toLowerCase();

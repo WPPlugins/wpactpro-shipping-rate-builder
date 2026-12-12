@@ -48,6 +48,7 @@ if ( ! function_exists( 'wpactpro_sr_run_uninstall' ) ) {
 
 		delete_option( 'wpactpro_sr_settings' );
 		delete_option( 'wpactpro_sr_db_version' );
+		delete_option( 'wpactpro_sr_sample_seeded' );
 	}
 }
 

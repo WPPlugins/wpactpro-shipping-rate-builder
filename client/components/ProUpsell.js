@@ -1,4 +1,5 @@
 import { __ } from '@wordpress/i18n';
+import { ExternalLink, Notice } from '@wordpress/components';
 
 /**
  * Locked-feature strip shown under the condition list.
@@ -46,28 +47,18 @@ export default function ProUpsell( { features, group = 'conditions' } ) {
 			  };
 
 	return (
-		<div className="wpsr-proupsell">
-			<strong className="wpsr-proupsell__title">
-				{ copy.title }
-				<span className="wpsr-protag">{ __( 'Pro', 'wpactpro-shipping-rate-builder' ) }</span>
-			</strong>
-			<div className="wpsr-proupsell__chips">
-				{ shown.map( ( f ) => (
-					<span
-						key={ f.key }
-						className="wpsr-proupsell__chip"
-						title={ f.description }
-					>
-						{ f.label }
-					</span>
-				) ) }
-			</div>
-			<p className="wpsr-proupsell__copy">{ copy.blurb }</p>
-			<div className="wpsr-proupsell__cta">
-				<a href={ shown[ 0 ].upgrade_url } target="_blank" rel="noreferrer">
-					{ __( 'See what’s in Pro →', 'wpactpro-shipping-rate-builder' ) }
-				</a>
-			</div>
-		</div>
+		<Notice status="info" isDismissible={ false } className="wpsr-upsell">
+			<p>
+				<strong>{ copy.title }</strong> { copy.blurb }
+			</p>
+			<p>
+				{ shown.map( ( f ) => f.label ).join( ', ' ) }
+			</p>
+			<p>
+				<ExternalLink href={ shown[ 0 ].upgrade_url }>
+					{ __( 'See what’s in Pro', 'wpactpro-shipping-rate-builder' ) }
+				</ExternalLink>
+			</p>
+		</Notice>
 	);
 }

@@ -1,6 +1,16 @@
-import { useEffect, useRef, useState } from '@wordpress/element';
+import { useEffect, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
-import Toggle from '../components/Toggle';
+import {
+	Button,
+	Card,
+	CardBody,
+	CardHeader,
+	RadioControl,
+	TextControl,
+	ToggleControl,
+} from '@wordpress/components';
+import FieldError from '../components/FieldError';
+import { groupsFrom, flattenGroups } from '../conditionGroups';
 import * as api from '../api';
 import { bootMeta } from '../api';
 
@@ -19,7 +29,11 @@ const fallbackResolutionModes = () => [
 	},
 ];
 
-export default function Settings( { meta, notify, registerSave } ) {
+/** True when a rule document has a Dimensional weight condition. */
+const readsDimensionalWeight = ( doc ) =>
+	flattenGroups( groupsFrom( doc || {} ) ).some( ( c ) => c.type === 'dimensional_weight' );
+
+export default function Settings( { meta, notify, draft = null } ) {
 	const [ settings, setSettings ] = useState( {
 		resolution_mode: 'show_all',
 		delete_data: false,
@@ -28,143 +42,157 @@ export default function Settings( { meta, notify, registerSave } ) {
 		...( bootMeta().settings || {} ),
 	} );
 	const [ saving, setSaving ] = useState( false );
-	const saveRef = useRef();
+
+	/*
+	 * The divisor only matters to the Dimensional weight condition, so it is
+	 * only shown when a saved rule or the rule being edited uses that
+	 * condition, or a divisor is already set. Everyone else never has to learn
+	 * what it is.
+	 *
+	 * Decided when the screen opens and never withdrawn: deciding from the
+	 * live value would remove the field the moment the merchant cleared it to
+	 * type a new number.
+	 */
+	const hasDimensionalWeight = !! meta?.schemas?.dimensional_weight;
+	const [ showDivisor, setShowDivisor ] = useState(
+		() => hasDimensionalWeight && ( Number( settings.dim_divisor ) > 0 || readsDimensionalWeight( draft ) )
+	);
+	useEffect( () => {
+		if ( ! hasDimensionalWeight || showDivisor ) {
+			return;
+		}
+		api.getRules()
+			.then( ( rows ) => {
+				if ( ( rows || [] ).some( ( row ) => readsDimensionalWeight( row.document ) ) ) {
+					setShowDivisor( true );
+				}
+			} )
+			.catch( () => {} );
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [ hasDimensionalWeight ] );
+
+	const divisor = settings.dim_divisor;
+	const divisorError =
+		divisor !== '' && divisor !== null && divisor !== undefined && ! ( Number( divisor ) >= 0 )
+			? __( 'Enter a number of 0 or more.', 'wpactpro-shipping-rate-builder' )
+			: '';
 
 	const save = async () => {
+		if ( divisorError ) {
+			return;
+		}
 		setSaving( true );
 		try {
 			const next = await api.saveSettings( settings );
 			setSettings( next );
-			// Keep the boot payload in sync so the dashboard banner updates.
+			// Keep the boot payload in sync so the rules list and Simulator update.
 			if ( window.wpactproSR?.meta ) {
 				window.wpactproSR.meta.settings = next;
 			}
 			notify( __( 'Settings saved.', 'wpactpro-shipping-rate-builder' ) );
-			return true;
 		} catch ( err ) {
 			notify( err?.message || __( 'Settings couldn’t be saved.', 'wpactpro-shipping-rate-builder' ) );
-			return false;
 		} finally {
 			setSaving( false );
 		}
 	};
-	saveRef.current = save;
 
 	const resolutionModes =
 		Array.isArray( meta?.resolution_modes ) && meta.resolution_modes.length > 0
 			? meta.resolution_modes
 			: fallbackResolutionModes();
-
-	useEffect( () => {
-		registerSave( { saving, onSave: () => saveRef.current() } );
-		return () => registerSave( null );
-	}, [ saving, registerSave ] );
+	const selectedMode = resolutionModes.find( ( mode ) => mode.value === settings.resolution_mode );
 
 	return (
-		<>
-			<div className="wpsr-card">
-				<div className="wpsr-card__title" style={ { marginBottom: '10px' } }>
-					{ __( 'Rule evaluation', 'wpactpro-shipping-rate-builder' ) }
-				</div>
-				{ resolutionModes.map( ( mode ) => {
-					const selected = settings.resolution_mode === mode.value;
-					return (
-						<label key={ mode.value } className="wpsr-choicerow">
-							<input
-								type="radio"
-								name="wpsr-resolution"
-								checked={ selected }
-								onChange={ () =>
-									setSettings( ( s ) => ( { ...s, resolution_mode: mode.value } ) )
-								}
-							/>
-							<span className="wpsr-choicerow__text">
-								<span className="wpsr-choicerow__label">{ mode.label }</span>
-								<span className="wpsr-choicerow__desc">{ mode.desc }</span>
-							</span>
-						</label>
-					);
-				} ) }
-			</div>
-
-			<div className="wpsr-card wpsr-togglecard">
-				<div className="wpsr-togglecard__text">
-					<div className="wpsr-card__title">
-						{ __( 'Free-shipping progress bar', 'wpactpro-shipping-rate-builder' ) }
-					</div>
-					<div className="wpsr-card__desc">
-						{ __( 'Show a progress bar on cart and checkout when an active rule offers free shipping over an amount.', 'wpactpro-shipping-rate-builder' ) }
-					</div>
-				</div>
-				<Toggle
-					checked={ !! settings.progress_bar }
-					onChange={ ( progress_bar ) => setSettings( ( s ) => ( { ...s, progress_bar } ) ) }
-					label={ __( 'Free-shipping progress bar', 'wpactpro-shipping-rate-builder' ) }
-				/>
-			</div>
-
-			<div className="wpsr-card">
-				<div className="wpsr-card__title" style={ { marginBottom: '14px' } }>
-					{ __( 'Units', 'wpactpro-shipping-rate-builder' ) }
-				</div>
-				<div className="wpsr-units">
-					<div>
-						<div className="wpsr-field-label">{ __( 'Weight unit', 'wpactpro-shipping-rate-builder' ) }</div>
-						<div className="wpsr-units__value">
-							{ meta?.weight_unit || 'kg' }{ ' ' }
-							<span>{ __( '(from WooCommerce settings)', 'wpactpro-shipping-rate-builder' ) }</span>
-						</div>
-					</div>
-					<div>
-						<div className="wpsr-field-label">{ __( 'Currency', 'wpactpro-shipping-rate-builder' ) }</div>
-						<div className="wpsr-units__value">
-							{ meta?.currency?.code || 'USD' } ({ meta?.currency?.symbol || '$' }){ ' ' }
-							<span>{ __( '(from WooCommerce settings)', 'wpactpro-shipping-rate-builder' ) }</span>
-						</div>
-					</div>
-				</div>
-				<div className="wpsr-fld">
-					<span>
-						{ __( 'Dimensional weight divisor', 'wpactpro-shipping-rate-builder' ) }
-					</span>
-					<input
-						type="number"
-						className="wpsr-input wpsr-input--num"
-						value={ settings.dim_divisor || '' }
-						placeholder={ __( 'e.g. 5000', 'wpactpro-shipping-rate-builder' ) }
-						onChange={ ( e ) =>
-							setSettings( ( s ) => ( { ...s, dim_divisor: e.target.value } ) )
-						}
+		<div className="wpsr-settings">
+			<Card className="wpsr-card">
+				<CardHeader>
+					<h3 className="wpsr-heading">{ __( 'When several rules match', 'wpactpro-shipping-rate-builder' ) }</h3>
+				</CardHeader>
+				<CardBody>
+					<RadioControl
+						label={ __( 'When several rules match', 'wpactpro-shipping-rate-builder' ) }
+						hideLabelFromVision
+						help={ selectedMode?.desc }
+						selected={ settings.resolution_mode }
+						options={ resolutionModes.map( ( mode ) => ( { value: mode.value, label: mode.label } ) ) }
+						onChange={ ( resolution_mode ) => setSettings( ( s ) => ( { ...s, resolution_mode } ) ) }
 					/>
-					<span className="wpsr-card__desc">
-						{ __(
-							'From your courier contract — 5000 for cm/kg, 139 for in/lb. Leave blank if you do not price by dimensional weight.',
-							'wpactpro-shipping-rate-builder'
-						) }
-						{ ' ' }
-						{ __(
-							'Changing this changes what your existing dimensional weight rules match — carts that fired before may stop, and carts that never fired before may start.',
-							'wpactpro-shipping-rate-builder'
-						) }
-					</span>
-				</div>
-			</div>
+				</CardBody>
+			</Card>
 
-			<div className="wpsr-card wpsr-togglecard">
-				<div className="wpsr-togglecard__text">
-					<div className="wpsr-card__title">
-						{ __( 'Remove all plugin data when the plugin is deleted', 'wpactpro-shipping-rate-builder' ) }
-					</div>
-					<div className="wpsr-card__desc">
-						{ __( 'Off by default so your rules survive reinstalls.', 'wpactpro-shipping-rate-builder' ) }
-					</div>
-				</div>
-				<Toggle
-					checked={ !! settings.delete_data }
-					onChange={ ( delete_data ) => setSettings( ( s ) => ( { ...s, delete_data } ) ) }
-					label={ __( 'Remove all plugin data when the plugin is deleted', 'wpactpro-shipping-rate-builder' ) }
-				/>
+			<Card className="wpsr-card">
+				<CardHeader>
+					<h3 className="wpsr-heading">{ __( 'Cart and checkout', 'wpactpro-shipping-rate-builder' ) }</h3>
+				</CardHeader>
+				<CardBody>
+					<ToggleControl
+						__nextHasNoMarginBottom
+						label={ __( 'Show a free shipping progress bar', 'wpactpro-shipping-rate-builder' ) }
+						help={ __( 'On the cart and checkout, when an active rule offers free shipping over an amount.', 'wpactpro-shipping-rate-builder' ) }
+						checked={ !! settings.progress_bar }
+						onChange={ ( progress_bar ) => setSettings( ( s ) => ( { ...s, progress_bar } ) ) }
+					/>
+				</CardBody>
+			</Card>
+
+			{ showDivisor && (
+				<Card className="wpsr-card">
+					<CardHeader>
+						<h3 className="wpsr-heading">{ __( 'Dimensional weight', 'wpactpro-shipping-rate-builder' ) }</h3>
+					</CardHeader>
+					<CardBody>
+						<div className="wpsr-field-row wpsr-field-row--narrow">
+							<TextControl
+								__next40pxDefaultSize
+								__nextHasNoMarginBottom
+								type="number"
+								min={ 0 }
+								step="any"
+								label={ __( 'Divisor', 'wpactpro-shipping-rate-builder' ) }
+								placeholder={ __( 'e.g. 5000', 'wpactpro-shipping-rate-builder' ) }
+								value={ settings.dim_divisor || '' }
+								aria-invalid={ !! divisorError || undefined }
+								onChange={ ( dim_divisor ) => setSettings( ( s ) => ( { ...s, dim_divisor } ) ) }
+							/>
+						</div>
+						<FieldError>{ divisorError }</FieldError>
+						<p className="wpsr-hint">
+							{ __(
+								'Used by the Dimensional weight condition, which prices large, light parcels by their size. Copy this number from your courier’s rates — it is usually 5000 when you measure in cm and kg. Your Dimensional weight rules don’t apply until it is set.',
+								'wpactpro-shipping-rate-builder'
+							) }
+						</p>
+					</CardBody>
+				</Card>
+			) }
+
+			<Card className="wpsr-card">
+				<CardHeader>
+					<h3 className="wpsr-heading">{ __( 'Uninstalling', 'wpactpro-shipping-rate-builder' ) }</h3>
+				</CardHeader>
+				<CardBody>
+					<ToggleControl
+						__nextHasNoMarginBottom
+						label={ __( 'Remove all plugin data when the plugin is deleted', 'wpactpro-shipping-rate-builder' ) }
+						help={ __( 'Off by default so your rules survive reinstalls.', 'wpactpro-shipping-rate-builder' ) }
+						checked={ !! settings.delete_data }
+						onChange={ ( delete_data ) => setSettings( ( s ) => ( { ...s, delete_data } ) ) }
+					/>
+				</CardBody>
+			</Card>
+
+			<div className="wpsr-toolbar wpsr-toolbar--end">
+				<Button
+					__next40pxDefaultSize
+					variant="primary"
+					onClick={ save }
+					isBusy={ saving }
+					disabled={ saving || !! divisorError }
+				>
+					{ saving ? __( 'Saving…', 'wpactpro-shipping-rate-builder' ) : __( 'Save settings', 'wpactpro-shipping-rate-builder' ) }
+				</Button>
 			</div>
-		</>
+		</div>
 	);
 }

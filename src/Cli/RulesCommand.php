@@ -67,7 +67,17 @@ final class RulesCommand {
 		if ( ! is_array( $doc['cost'] ?? null ) ) {
 			\WP_CLI::error( __( 'Document must include a cost object, e.g. {"type":"flat","amount":10}.', 'wpactpro-shipping-rate-builder' ) );
 		}
-		$id = $this->container->get( 'repository' )->insert( $doc );
+
+		// The same checks the REST API runs, so the CLI cannot store a rule
+		// the builder would refuse (a negative weight, an empty category list).
+		$result = $this->container->get( 'sanitizer' )->sanitize( $doc );
+		if ( array() !== $result['errors'] ) {
+			foreach ( $result['errors'] as $path => $message ) {
+				\WP_CLI::warning( $path . ': ' . $message );
+			}
+			\WP_CLI::error( __( 'The rule was not created.', 'wpactpro-shipping-rate-builder' ) );
+		}
+		$id = $this->container->get( 'repository' )->insert( $result['document'] );
 		\WP_CLI::success( sprintf( /* translators: %d: rule id. */ __( 'Rule %d created.', 'wpactpro-shipping-rate-builder' ), $id ) );
 	}
 

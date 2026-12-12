@@ -54,6 +54,7 @@ final class ProFeatures {
 		$features = array(
 			// Conditions — new ways to target a rule.
 			self::condition( 'customer_role', __( 'Customer role', 'wpactpro-shipping-rate-builder' ), __( 'Different rates for wholesale or B2B buyers.', 'wpactpro-shipping-rate-builder' ) ),
+			self::condition( 'category_subtotal', __( 'Category subtotal', 'wpactpro-shipping-rate-builder' ), __( 'A threshold on part of the cart — e.g. free shipping once one category reaches an amount.', 'wpactpro-shipping-rate-builder' ) ),
 			self::condition( 'specific_customer', __( 'Specific customer', 'wpactpro-shipping-rate-builder' ), __( 'One named account’s own negotiated rate.', 'wpactpro-shipping-rate-builder' ) ),
 			self::condition( 'postcode_matches', __( 'Destination postcode', 'wpactpro-shipping-rate-builder' ), __( 'Charge differently inside one zone — wildcards and ranges.', 'wpactpro-shipping-rate-builder' ) ),
 			self::condition( 'city_matches', __( 'Destination city', 'wpactpro-shipping-rate-builder' ), __( 'Target a city without building a second zone.', 'wpactpro-shipping-rate-builder' ) ),

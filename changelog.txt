@@ -1,5 +1,30 @@
 *** Advanced Shipping Rate Builder ***
 
+2026-12-12 - version 1.10.1
+* Tweak - Tested with WordPress 7.2 and WooCommerce 11.3.2.
+
+2026-12-08 - version 1.10.0
+* Add - Category subtotal condition (Pro): compare the subtotal of just the products in chosen categories. The Simulator asks for each category's amount when a rule reads one.
+* Add - A switched-off sample rule on first activation, not added again once deleted.
+* Add - Documentation and Support links on the Plugins screen row, and a "Need help?" footer in the app.
+* Tweak - The app opens on the Rules tab, and clicking a rule's name opens it for editing.
+* Dev - Removed the plugin's own redirect to the settings screen after activation.
+* Tweak - Settings moved to WooCommerce > Settings > Shipping > Rate builder. Old addresses redirect there.
+* Tweak - Admin screens rebuilt with WordPress components (TabPanel, Card, form controls, DropdownMenu, list table) in place of custom styles.
+* Tweak - Rules list is a WordPress list table with an on/off toggle per rule, using a status-only REST route so it works for rules saved before the new validation; those rules are flagged "Needs review".
+* Tweak - Checkout preview shows only beside the rule builder, not on the Simulator tab.
+* Tweak - Settings no longer lists the read-only weight unit and currency; the dimensional weight divisor appears only when a rule uses it, with plain help text.
+* Tweak - The WP-CLI rules create command validates documents like the REST API.
+* Fix - Rule values that no cart can have (negative, blank, fractional item counts, reversed ranges, empty selections) are rejected on save in the browser and by the REST API.
+* Fix - WooCommerce 11.3 block checkout "Your cart changed during checkout": the decisions log no longer rewrites the customer session when a recalculated decision is unchanged.
+* Fix - Shadow rules are labelled Shadow in the rules list and cannot be flipped to charging from there.
+* Fix - Sub-tab bar no longer shows a scrollbar.
+* Fix - Block checkout: the free-shipping progress bar takes a full-width row above the form instead of a narrow column inside the two-column layout.
+* Dev - Removed the logo and version badge beside the heading, the unused rate description field and the lucide-react dependency.
+* Update - Freemius SDK 2.13.5
+* Update - Tested with WooCommerce 11.3.1
+* Update - Tested with WordPress 7.2
+
 2026-09-12 - version 1.9.1
 * Update readme.txt.
 

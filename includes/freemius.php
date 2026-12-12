@@ -75,11 +75,8 @@ if ( !function_exists( 'wpactpro_sr_fs' ) && '' !== WPACTPRO_SR_FS_PUBLIC_KEY &&
                     'is_require_payment' => false,
                 ),
                 'menu'             => array(
-                    'slug'    => 'wpactpro-shipping-rate-builder',
-                    'support' => false,
-                    'parent'  => array(
-                        'slug' => 'woocommerce',
-                    ),
+                    'first-path' => 'admin.php?page=wc-settings&tab=shipping&section=wpactpro-shipping-rate-builder',
+                    'support'    => false,
                 ),
                 'is_live'          => true,
             ) );

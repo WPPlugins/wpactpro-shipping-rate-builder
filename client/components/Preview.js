@@ -1,10 +1,12 @@
 import { __, _n, sprintf } from '@wordpress/i18n';
-import { Eye, Lock } from 'lucide-react';
+import { Card, CardBody, CardHeader } from '@wordpress/components';
 import { evaluateDraft } from '../evaluate';
 
 /**
- * Sticky checkout mock (v2 design): evaluates the rule being edited against
- * the Simulator's test cart and renders it the way a customer would see it.
+ * Shown beside the rule builder only: evaluates the rule being edited, as it
+ * is typed, against the Simulator's test cart, and says what the customer
+ * would see at checkout. The Simulator tab runs saved rules on the server;
+ * this panel answers the quicker question of whether the draft would match.
  */
 export default function Preview( { doc, cart, meta } ) {
 	const symbol = meta?.currency?.symbol || '$';
@@ -69,79 +71,45 @@ export default function Preview( { doc, cart, meta } ) {
 	const hideOthers = matched && !! doc?.behavior?.hide_others;
 
 	return (
-		<div className="wpsr-side">
-			<div className="wpsr-preview">
-				<div className="wpsr-preview__head">
-					<Eye size={ 17 } />
-					<span className="wpsr-preview__title">
-						{ __( 'Live preview', 'wpactpro-shipping-rate-builder' ) }
-					</span>
-					<span className="wpsr-preview__chip">
-						{ __( 'Checkout', 'wpactpro-shipping-rate-builder' ) }
-					</span>
-				</div>
-				<div className="wpsr-preview__body">
-					<div className="wpsr-preview__overline">
-						{ __( 'Shipping method', 'wpactpro-shipping-rate-builder' ) }
-					</div>
-
-					{ ! doc && (
-						<div className="wpsr-preview__empty">
-							{ __( 'Open a rule in the builder to preview it here.', 'wpactpro-shipping-rate-builder' ) }
-						</div>
-					) }
-
-					{ doc && (
-						<div
-							className={ `wpsr-preview__method ${ matched ? 'is-match' : 'is-miss' }` }
-						>
-							<span className="wpsr-preview__radio">
-								<span className="wpsr-preview__radio-dot" />
-							</span>
-							<div className="wpsr-preview__method-main">
-								<div className="wpsr-preview__method-row">
-									<span>{ label }</span>
-									<span className="wpsr-preview__rate">{ rate }</span>
-								</div>
-								<div
-									className={ `wpsr-preview__note ${ matched ? 'is-match' : 'is-miss' }` }
-								>
-									{ note }
-								</div>
-							</div>
-						</div>
-					) }
-
-					{ hideOthers ? (
-						<div className="wpsr-preview__hidden-note">
-							{ __( 'Other shipping methods are hidden by this rule.', 'wpactpro-shipping-rate-builder' ) }
-						</div>
-					) : (
-						<div className="wpsr-preview__dim">
-							<span className="wpsr-preview__radio wpsr-preview__radio--off" />
-							<div className="wpsr-preview__method-row">
-								<span>{ __( 'Other shipping methods', 'wpactpro-shipping-rate-builder' ) }</span>
-								<span>…</span>
-							</div>
-						</div>
-					) }
-
-					<div className="wpsr-preview__subtotal">
-						<span>{ __( 'Cart subtotal', 'wpactpro-shipping-rate-builder' ) }</span>
-						<span className="wpsr-preview__subtotal-val">
-							{ symbol }
-							{ Number( cart?.subtotal || 0 ).toFixed( 2 ) }
-						</span>
-					</div>
-					<div className="wpsr-preview__placeorder" aria-hidden="true">
-						<Lock size={ 16 } />
-						{ __( 'Place order', 'wpactpro-shipping-rate-builder' ) }
-					</div>
-				</div>
-			</div>
-			<div className="wpsr-preview__footnote">
-				{ __( 'Preview evaluates the rule being edited against the Simulator’s test cart.', 'wpactpro-shipping-rate-builder' ) }
-			</div>
-		</div>
+		<Card className="wpsr-preview" size="small">
+			<CardHeader>
+				<h3 className="wpsr-heading">{ __( 'Checkout preview', 'wpactpro-shipping-rate-builder' ) }</h3>
+			</CardHeader>
+			<CardBody>
+				{ ! doc && (
+					<p>{ __( 'Open a rule to preview it here.', 'wpactpro-shipping-rate-builder' ) }</p>
+				) }
+				{ doc && (
+					<>
+						<table className="wpsr-preview__table">
+							<tbody>
+								<tr className={ matched ? 'is-match' : 'is-miss' }>
+									<th scope="row">{ label }</th>
+									<td>{ rate }</td>
+								</tr>
+								<tr>
+									<th scope="row" colSpan={ 2 } className="wpsr-preview__others">
+										{ hideOthers
+											? __( 'Other shipping methods are hidden by this rule.', 'wpactpro-shipping-rate-builder' )
+											: __( 'Other shipping methods are shown as usual.', 'wpactpro-shipping-rate-builder' ) }
+									</th>
+								</tr>
+								<tr>
+									<th scope="row">{ __( 'Cart subtotal', 'wpactpro-shipping-rate-builder' ) }</th>
+									<td className="wpsr-preview__subtotal">
+										{ symbol }
+										{ Number( cart?.subtotal || 0 ).toFixed( 2 ) }
+									</td>
+								</tr>
+							</tbody>
+						</table>
+						<p className={ `wpsr-preview__note ${ matched ? 'is-match' : 'is-miss' }` }>{ note }</p>
+					</>
+				) }
+				<p className="wpsr-hint">
+					{ __( 'Uses the test cart from the Simulator tab. Unsaved changes are included.', 'wpactpro-shipping-rate-builder' ) }
+				</p>
+			</CardBody>
+		</Card>
 	);
 }

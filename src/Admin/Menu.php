@@ -6,24 +6,35 @@ use WPActpro\ShippingRules\Rest\MetaController;
 use WPActpro\ShippingRules\Settings\Sanitizer;
 
 /**
- * WooCommerce submenu + assets, loaded ONLY on our screen (doc 13 asset policy).
- * Boot payload mirrors GET /meta so first paint is data-complete (doc 11).
+ * The plugin's screen: a section of WooCommerce → Settings → Shipping, next to
+ * Shipping zones and Classes, plus its assets, loaded ONLY on that section
+ * (doc 13 asset policy). Boot payload mirrors GET /meta so first paint is
+ * data-complete (doc 11).
+ *
+ * A Shipping section rather than a menu item or a Settings tab of its own:
+ * merchants already manage shipping there, and the WooCommerce Marketplace
+ * asks extensions to put settings where the matching WooCommerce settings
+ * live rather than adding to the admin menu.
  */
 final class Menu {
 	/**
-	 * The admin page slug — the `page=` value in the screen's URL.
+	 * The section id — the `section=` value in the screen's URL.
 	 *
-	 * A constant, and the only literal copy of it. When the marketplace edition
-	 * was still generated from this tree, the slug was rewritten at build time:
-	 * the menu registration was rewritten, a second copy embedded in
-	 * `'admin.php?page=…'` was not, and activating that build redirected to a
-	 * menu which did not exist. That edition is now its own plugin and nothing
-	 * here rewrites anything, so the failure cannot recur — but one identifier
-	 * still deserves one home.
+	 * A constant, and the only literal copy of it. The two editions carry
+	 * different slugs, and when one was still generated from the other the slug
+	 * was rewritten at build time: the menu registration was rewritten, a second
+	 * copy embedded in `'admin.php?page=…'` was not, and activating the plugin
+	 * redirected to a menu that did not exist. One identifier, one home.
 	 *
-	 * Build the URL from this constant; never re-type the slug.
+	 * Build the URL with url(); never re-type the slug.
 	 */
 	public const SLUG = 'wpactpro-shipping-rate-builder';
+
+	/** The WooCommerce settings tab the section lives under. */
+	private const TAB = 'shipping';
+
+	/** The custom settings field type that renders the app's mount point. */
+	private const FIELD_TYPE = 'wpactpro_sr_app';
 
 	private Registry $conditions;
 
@@ -32,26 +43,69 @@ final class Menu {
 	/** @var array<string, \WPActpro\ShippingRules\Contracts\ResolutionMode> */
 	private array $resolution_modes;
 
-	private string $hook_suffix = '';
-
 	public function __construct( Registry $conditions, Sanitizer $sanitizer, array $resolution_modes ) {
 		$this->conditions       = $conditions;
 		$this->sanitizer        = $sanitizer;
 		$this->resolution_modes = $resolution_modes;
 	}
 
+	/** The screen's URL: WooCommerce → Settings → Shipping → Rate builder. */
+	public static function url(): string {
+		return admin_url( 'admin.php?page=wc-settings&tab=' . self::TAB . '&section=' . self::SLUG );
+	}
+
 	public function register(): void {
-		add_action( 'admin_menu', array( $this, 'add_menu' ) );
+		add_filter( 'woocommerce_get_sections_' . self::TAB, array( $this, 'add_section' ) );
+		add_filter( 'woocommerce_get_settings_' . self::TAB, array( $this, 'section_settings' ), 10, 2 );
+		add_action( 'woocommerce_admin_field_' . self::FIELD_TYPE, array( $this, 'render' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue' ) );
 		add_filter( 'plugin_action_links_' . plugin_basename( WPACTPRO_SR_FILE ), array( $this, 'action_links' ) );
+		add_filter( 'plugin_row_meta', array( $this, 'row_meta' ), 10, 2 );
+		add_action( 'admin_page_access_denied', array( $this, 'redirect_legacy_url' ) );
+		add_action( 'load-woocommerce_page_wc-settings', array( $this, 'redirect_legacy_tab' ) );
+	}
+
+	/**
+	 * Send the 1.9.2 address, a WooCommerce → Settings tab of its own, to the
+	 * Shipping section that replaced it.
+	 */
+	public function redirect_legacy_tab(): void {
+		// Read-only routing check; nothing is saved.
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$tab = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : '';
+
+		if ( self::SLUG !== $tab ) {
+			return;
+		}
+
+		wp_safe_redirect( self::url() );
+		exit;
+	}
+
+	/**
+	 * Send the screen's pre-1.9.2 address to its new home.
+	 *
+	 * Until 1.9.2 the screen was a WooCommerce submenu at
+	 * admin.php?page=wpactpro-shipping-rate-builder. That page is no longer
+	 * registered, so WordPress would answer a bookmark of it with "Sorry, you
+	 * are not allowed to access this page". admin_page_access_denied fires just
+	 * before that error, and only for an unregistered or forbidden page.
+	 */
+	public function redirect_legacy_url(): void {
+		// Read-only routing check; nothing is saved.
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
+
+		if ( self::SLUG !== $page || ! current_user_can( 'manage_woocommerce' ) ) {
+			return;
+		}
+
+		wp_safe_redirect( self::url() );
+		exit;
 	}
 
 	/**
 	 * Add a Settings link to this plugin's row on the Plugins screen.
-	 *
-	 * Freemius adds its own row links (Change License, Opt Out), which makes the
-	 * absence of a Settings link easy to miss in review — the row looks populated
-	 * without ever offering the one link a merchant is looking for.
 	 *
 	 * Prepended rather than appended so it sits ahead of Deactivate, matching
 	 * where WordPress core puts it everywhere else.
@@ -60,12 +114,9 @@ final class Menu {
 	 * @return array<int|string, string>
 	 */
 	public function action_links( array $links ): array {
-		// Menu::SLUG rather than a re-typed literal — see the constant's note.
-		$url = admin_url( 'admin.php?page=' . self::SLUG );
-
 		array_unshift(
 			$links,
-			'<a href="' . esc_url( $url ) . '">' . esc_html__( 'Settings', 'wpactpro-shipping-rate-builder' ) . '</a>'
+			'<a href="' . esc_url( self::url() ) . '">' . esc_html__( 'Settings', 'wpactpro-shipping-rate-builder' ) . '</a>'
 		);
 
 		/**
@@ -77,30 +128,78 @@ final class Menu {
 		return (array) apply_filters( 'wpactpro_sr_plugin_action_links', $links );
 	}
 
-	public function add_menu(): void {
-		$this->hook_suffix = (string) add_submenu_page(
-			'woocommerce',
-			__( 'Shipping Rate Builder', 'wpactpro-shipping-rate-builder' ),
-			__( 'Shipping Rate Builder', 'wpactpro-shipping-rate-builder' ),
-			'manage_woocommerce',
-			self::SLUG,
-			array( $this, 'render' )
-		);
+	/**
+	 * Add Documentation and Support links under the plugin's description on the
+	 * Plugins screen — the secondary actions next to the Settings link.
+	 *
+	 * @param array<int|string, string> $links Row meta links as HTML.
+	 * @param string                    $file  Plugin basename of the row.
+	 * @return array<int|string, string>
+	 */
+	public function row_meta( array $links, string $file ): array {
+		if ( plugin_basename( WPACTPRO_SR_FILE ) !== $file ) {
+			return $links;
+		}
+
+		$links['docs']    = '<a href="' . esc_url( Links::DOCS_URL ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Documentation', 'wpactpro-shipping-rate-builder' ) . '</a>';
+		$links['support'] = '<a href="' . esc_url( Links::SUPPORT_URL ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Support', 'wpactpro-shipping-rate-builder' ) . '</a>';
+
+		return $links;
+	}
+
+	/**
+	 * List the screen under Shipping, after WooCommerce's own sections.
+	 *
+	 * @param array<string, string> $sections Shipping sections, id => label.
+	 * @return array<string, string>
+	 */
+	public function add_section( array $sections ): array {
+		$sections[ self::SLUG ] = __( 'Rate builder', 'wpactpro-shipping-rate-builder' );
+		return $sections;
+	}
+
+	/**
+	 * The section's "settings": one field of a custom type, which WooCommerce
+	 * renders through the woocommerce_admin_field_{type} action. It has no id,
+	 * so WooCommerce's form save never reads or writes an option for it.
+	 *
+	 * @param array<int, array<string, mixed>> $settings        Settings for the current section.
+	 * @param string                           $current_section The section being shown.
+	 * @return array<int, array<string, mixed>>
+	 */
+	public function section_settings( $settings, $current_section = '' ) {
+		if ( self::SLUG !== $current_section ) {
+			return $settings;
+		}
+
+		return array( array( 'type' => self::FIELD_TYPE ) );
+	}
+
+	/** True on WooCommerce → Settings → Shipping → Rate builder. */
+	private static function is_screen( string $hook_suffix ): bool {
+		// Read-only routing check on a core admin screen; nothing is saved.
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended
+		$tab     = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : '';
+		$section = isset( $_GET['section'] ) ? sanitize_key( wp_unslash( $_GET['section'] ) ) : '';
+		// phpcs:enable WordPress.Security.NonceVerification.Recommended
+
+		return 'woocommerce_page_wc-settings' === $hook_suffix && self::TAB === $tab && self::SLUG === $section;
 	}
 
 	public function render(): void {
-		// Same shell as the Estimated Delivery Date plugin: a real .wrap > h1
-		// gives WordPress a title anchor and standard admin margins, and the
-		// wp-header-end marker relocates other plugins' notices above the app.
-		echo '<div class="wrap wpsr-wrap">';
-		echo '<h1 class="screen-reader-text">' . esc_html__( 'Shipping Rate Builder', 'wpactpro-shipping-rate-builder' ) . '</h1>';
-		echo '<hr class="wp-header-end">';
-		echo '<div id="wpactpro-sr-admin"></div>';
-		echo '</div>';
+		// The app saves through the REST API with its own Save buttons, so
+		// WooCommerce's form-post Save button would do nothing here.
+		$GLOBALS['hide_save_button'] = true; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- WooCommerce's documented switch for its settings Save button.
+
+		// wc-settings-prevent-change-event opts the app out of WooCommerce's
+		// "unsaved changes" prompt, which watches every input on a settings
+		// screen. It would fire after any edit, even one the app had already
+		// saved. The app guards its own unsaved rule drafts.
+		echo '<div class="wpsr-wrap wc-settings-prevent-change-event"><div id="wpactpro-sr-admin"></div></div>';
 	}
 
 	public function enqueue( string $hook_suffix ): void {
-		if ( '' === $this->hook_suffix || $hook_suffix !== $this->hook_suffix ) {
+		if ( ! self::is_screen( $hook_suffix ) ) {
 			return;
 		}
 		$asset_file = WPACTPRO_SR_DIR . 'build/index.asset.php';
@@ -142,6 +241,8 @@ final class Menu {
 					'root'    => esc_url_raw( rest_url( 'wpactpro-shipping-rate-builder/v1' ) ),
 					'nonce'   => wp_create_nonce( 'wp_rest' ),
 					'version' => WPACTPRO_SR_VERSION,
+					'docs'    => Links::DOCS_URL,
+					'support' => Links::SUPPORT_URL,
 					'meta'    => MetaController::payload( $this->conditions, $this->sanitizer, $this->resolution_modes ),
 				)
 			) . ';',

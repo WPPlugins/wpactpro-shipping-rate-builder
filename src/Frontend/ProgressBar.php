@@ -199,6 +199,9 @@ final class ProgressBar {
 			'wpactpro-sr-progress',
 			'.wpactpro-sr-progress{box-sizing:border-box;margin:0 0 1.5em;padding:14px 18px;border-radius:12px;background:rgba(128,128,128,.09);font-size:.95em;line-height:1.5;color:inherit}'
 			. '.wpactpro-sr-progress:empty{display:none}'
+			// Block checkout renders the bar inside its two-column flex layout;
+			// a full-width flex basis keeps it on its own row above both columns.
+			. '.wc-block-components-sidebar-layout>.wpactpro-sr-progress{flex:0 0 100%;max-width:100%}'
 			. '.wpactpro-sr-progress__text{display:block;font-weight:500}'
 			. '.wpactpro-sr-progress__text .woocommerce-Price-amount{font-weight:700}'
 			. '.wpactpro-sr-progress__track{display:block;height:8px;margin-top:10px;border-radius:999px;background:rgba(128,128,128,.22);overflow:hidden}'

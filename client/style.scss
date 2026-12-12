@@ -1,1641 +1,548 @@
-/* Shipping Rules — admin UI. Port of the "Shipping Rules v2" design: branded
-   purple header with global save, four icon tabs (Builder is a tab), card-style
-   rules list, numbered WHERE/WHEN/THEN/SHOW AS builder, cost-type tiles, trace
-   simulator, and a sticky live checkout preview column. */
+/*
+ * Rate builder admin screen.
+ *
+ * Everything you can see — tabs, cards, fields, buttons, toggles, menus,
+ * notices, tables — is a WordPress component or a core admin class, styled by
+ * WordPress itself. This file only arranges them: spacing, columns and rows.
+ * It sets no colours, fonts or backgrounds of its own, apart from WordPress's
+ * own alert and success colours for field errors and simulation results.
+ */
 
-#wpactpro-sr-admin {
-	--wpsr-accent: #7f54b3;
-	--wpsr-accent-dark: #6a4595;
-	--wpsr-gradient: linear-gradient(140deg, #8a5fc0, #6a4595);
-	--wpsr-tint: #f3eefb;
-	--wpsr-tint-border: #e2d6f5;
-	--wpsr-ink: #1d2327;
-	--wpsr-muted: #787c82;
-	--wpsr-sub: #50575e;
-	--wpsr-faint: #9a9aa0;
-	--wpsr-border: #dcdcde;
-	--wpsr-border-2: #c3c4c7;
-	--wpsr-line: #f0f0f1;
-	--wpsr-row-line: #f6f6f7;
-	--wpsr-good: #00854a;
-	--wpsr-bad: #b32d2e;
-	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-	color: var(--wpsr-ink);
-	-webkit-font-smoothing: antialiased;
-
-	* {
-		box-sizing: border-box;
-	}
-
-	input[type="radio"],
-	input[type="checkbox"] {
-		accent-color: var(--wpsr-accent);
-		width: 15px;
-		height: 15px;
-		margin: 0;
-	}
-}
-
-@keyframes wpsr-spin {
-	to {
-		transform: rotate(360deg);
-	}
-}
+$gap: 16px;
+$wp-alert-red: #cc1818;
+$wp-success-green: #1e7e34;
+$wp-gray-700: #757575;
+$wp-gray-300: #ddd;
+$wp-gray-100: #f0f0f0;
 
 .wpsr-app {
-	margin: 20px 20px 60px 0;
+	max-width: 1200px;
+	margin-top: 8px;
 }
 
-/* ---- Header ---- */
-.wpsr-header {
-	display: flex;
-	align-items: center;
-	gap: 16px;
-	margin-bottom: 22px;
-	flex-wrap: wrap;
+.wpsr-title {
+	margin-bottom: 4px;
 }
 
-.wpsr-logo {
-	width: 46px;
-	height: 46px;
-	border-radius: 11px;
-	flex: none;
-	background: var(--wpsr-gradient);
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	color: #fff;
-	box-shadow: 0 4px 12px rgba(106, 69, 149, 0.35);
+.wpsr-intro {
+	margin-top: 0;
 }
 
-.wpsr-htext {
-	min-width: 0;
-}
-
-.wpsr-title-row {
-	display: flex;
-	align-items: center;
-	gap: 10px;
-	flex-wrap: wrap;
-
-	h1 {
-		margin: 0;
-		font-size: 23px;
-		font-weight: 700;
-		letter-spacing: -0.4px;
-		color: var(--wpsr-ink);
-		padding: 0;
-	}
-}
-
-.wpsr-badge-ver {
-	font-size: 11px;
-	font-weight: 600;
-	color: var(--wpsr-sub);
-	background: #e9e9ea;
-	border-radius: 5px;
-	padding: 3px 7px;
-}
-
-.wpsr-subtitle {
-	font-size: 13px;
-	color: var(--wpsr-muted);
-	margin-top: 3px;
-}
-
-.wpsr-header-actions {
-	margin-left: auto;
-	display: flex;
-	align-items: center;
-	gap: 14px;
-}
-
-.wpsr-doc-link {
-	display: inline-flex;
-	align-items: center;
-	gap: 6px;
-	font-size: 13.5px;
-	color: var(--wpsr-sub);
-	text-decoration: none;
-	font-weight: 500;
-}
-
-.wpsr-save-btn {
-	display: inline-flex;
-	align-items: center;
-	gap: 8px;
-	height: 40px;
-	padding: 0 18px;
-	border: none;
-	border-radius: 7px;
-	color: #fff;
-	font-size: 13.5px;
-	font-weight: 600;
-	cursor: pointer;
-	background: var(--wpsr-accent);
-	box-shadow: 0 2px 6px rgba(106, 69, 149, 0.3);
-
-	&.is-saved {
-		background: var(--wpsr-good);
-	}
-
-	&:disabled {
-		opacity: 0.7;
-		cursor: default;
-	}
-}
-
-.wpsr-spin {
-	width: 14px;
-	height: 14px;
-	border: 2px solid rgba(255, 255, 255, 0.4);
-	border-top-color: #fff;
-	border-radius: 50%;
-	animation: wpsr-spin 0.7s linear infinite;
-}
-
-/* ---- Tabs ---- */
-.wpsr-tabs {
-	display: flex;
-	gap: 4px;
-	border-bottom: 1px solid var(--wpsr-border);
-	margin-bottom: 24px;
-	overflow-x: auto;
-}
-
+/* The tab content gets room to breathe below WordPress's tab bar. */
 .wpsr-tab {
-	display: flex;
-	align-items: center;
-	gap: 7px;
-	padding: 11px 15px 13px;
-	border: none;
-	background: transparent;
-	font-size: 13.5px;
-	font-weight: 600;
-	cursor: pointer;
-	white-space: nowrap;
-	color: var(--wpsr-muted);
-	border-bottom: 2.5px solid transparent;
-	margin-bottom: -1px;
-
-	&.is-active {
-		color: var(--wpsr-accent-dark);
-		border-bottom-color: var(--wpsr-accent);
-	}
+	padding-top: $gap * 1.5;
 }
 
-/* ---- Layout: main + sticky preview ---- */
-.wpsr-layout {
-	display: grid;
-	grid-template-columns: minmax(0, 1fr) 372px;
-	gap: 30px;
-	align-items: start;
-
-	@media (max-width: 1240px) {
-		grid-template-columns: minmax(0, 1fr);
-	}
-}
-
-.wpsr-main {
-	min-width: 0;
-}
-
-.wpsr-side {
-	position: sticky;
-	top: 46px;
-
-	@media (max-width: 1240px) {
-		position: static;
-	}
-}
-
-/* ---- Live preview ---- */
-.wpsr-preview {
-	background: #fff;
-	border: 1px solid var(--wpsr-border);
-	border-radius: 12px;
-	overflow: hidden;
-	box-shadow: 0 8px 28px rgba(31, 41, 55, 0.07);
-}
-
-.wpsr-preview__head {
-	padding: 14px 18px;
-	border-bottom: 1px solid var(--wpsr-line);
-	display: flex;
-	align-items: center;
-	gap: 9px;
-	color: var(--wpsr-accent-dark);
-}
-
-.wpsr-preview__title {
-	font-size: 13.5px;
-	font-weight: 700;
-	color: var(--wpsr-ink);
-}
-
-.wpsr-preview__chip {
-	margin-left: auto;
-	font-size: 11px;
-	font-weight: 600;
-	color: var(--wpsr-sub);
-	background: var(--wpsr-line);
-	border-radius: 5px;
-	padding: 3px 8px;
-}
-
-.wpsr-preview__body {
-	padding: 18px;
-}
-
-.wpsr-preview__overline {
-	font-size: 11px;
-	font-weight: 700;
-	color: var(--wpsr-muted);
-	letter-spacing: 0.4px;
-	text-transform: uppercase;
-	margin-bottom: 12px;
-}
-
-.wpsr-preview__empty {
-	font-size: 12.5px;
-	color: var(--wpsr-faint);
-	padding: 13px 15px;
-	border: 1px dashed var(--wpsr-border);
-	border-radius: 10px;
-	line-height: 1.5;
-}
-
-.wpsr-preview__method {
-	display: flex;
-	gap: 11px;
-	align-items: flex-start;
-	padding: 13px 15px;
-	border-radius: 10px;
-
-	&.is-match {
-		border: 1px solid #e7ddf7;
-		background: #faf8fd;
-	}
-
-	&.is-miss {
-		border: 1px solid #f0dcdc;
-		background: #fdf8f8;
-	}
-}
-
-.wpsr-preview__radio {
-	width: 17px;
-	height: 17px;
-	border-radius: 50%;
-	border: 2px solid var(--wpsr-accent);
-	flex: none;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	margin-top: 1px;
-
-	&--off {
-		border-color: var(--wpsr-border-2);
-	}
-}
-
-.wpsr-preview__radio-dot {
-	width: 8px;
-	height: 8px;
-	border-radius: 50%;
-	background: var(--wpsr-accent);
-}
-
-.wpsr-preview__method-main {
-	flex: 1;
-	min-width: 0;
-}
-
-.wpsr-preview__method-row {
-	flex: 1;
-	display: flex;
-	justify-content: space-between;
-	gap: 8px;
-	font-size: 13.5px;
-	font-weight: 600;
-}
-
-.wpsr-preview__rate {
-	color: var(--wpsr-accent-dark);
-}
-
-.wpsr-preview__note {
-	font-size: 11.5px;
-	font-weight: 600;
-	margin-top: 5px;
-
-	&.is-match {
-		color: var(--wpsr-good);
-	}
-
-	&.is-miss {
-		color: var(--wpsr-bad);
-	}
-}
-
-.wpsr-preview__dim {
-	margin-top: 10px;
-	display: flex;
-	gap: 11px;
-	align-items: center;
-	padding: 12px 15px;
-	border: 1px solid var(--wpsr-line);
-	border-radius: 10px;
-	opacity: 0.55;
-	font-size: 13.5px;
-}
-
-.wpsr-preview__hidden-note {
-	margin-top: 10px;
-	font-size: 11.5px;
-	color: var(--wpsr-faint);
-	padding: 10px 15px;
-	border: 1px dashed var(--wpsr-border);
-	border-radius: 10px;
-}
-
-.wpsr-preview__subtotal {
-	margin-top: 16px;
-	padding-top: 14px;
-	border-top: 1px solid var(--wpsr-line);
-	display: flex;
-	justify-content: space-between;
-	font-size: 13px;
-	color: var(--wpsr-muted);
-}
-
-.wpsr-preview__subtotal-val {
-	font-weight: 700;
-	color: var(--wpsr-ink);
-}
-
-.wpsr-preview__placeorder {
-	margin-top: 14px;
-	width: 100%;
-	height: 46px;
-	border-radius: 9px;
-	background: var(--wpsr-ink);
-	color: #fff;
+.wpsr-heading {
+	margin: 0;
 	font-size: 14px;
-	font-weight: 600;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	gap: 8px;
 }
 
-.wpsr-preview__footnote {
-	font-size: 11.5px;
-	color: var(--wpsr-faint);
-	text-align: center;
-	margin-top: 11px;
-	line-height: 1.5;
-	padding: 0 12px;
+.wpsr-card-description {
+	margin: 4px 0 0;
+	color: $wp-gray-700;
 }
 
-/* ---- Cards ---- */
-.wpsr-card {
-	background: #fff;
-	border: 1px solid var(--wpsr-border);
-	border-radius: 10px;
-	padding: 22px 24px;
-	margin-bottom: 20px;
+.wpsr-card + .wpsr-card {
+	margin-top: $gap;
 }
 
-.wpsr-card__title {
-	font-size: 15px;
-	font-weight: 600;
+.wpsr-builder > .components-notice {
+	margin: 0 0 $gap;
 }
 
-.wpsr-card__desc {
-	font-size: 13px;
-	color: var(--wpsr-muted);
-	margin-top: 3px;
-	line-height: 1.5;
+.wpsr-field {
+	margin-top: $gap;
 }
 
-.wpsr-field-label {
-	font-size: 13px;
-	font-weight: 600;
-	margin-bottom: 8px;
-}
-
-/* ---- Controls ---- */
-.wpsr-select,
-.wpsr-input {
-	height: 38px;
-	border: 1px solid var(--wpsr-border-2);
-	border-radius: 7px;
-	padding: 0 12px;
-	font-size: 13.5px;
-	background: #fff;
-	color: var(--wpsr-ink);
-}
-
-.wpsr-select {
-	cursor: pointer;
-	min-width: 150px;
-}
-
-.wpsr-select--op {
-	min-width: 140px;
-}
-
-.wpsr-input--search {
-	width: 240px;
-}
-
-.wpsr-input--num {
-	width: 110px;
-}
-
-.wpsr-input--label {
-	width: 100%;
-	max-width: 360px;
-	height: 40px;
-}
-
-.wpsr-err {
-	color: #d63638;
-	font-size: 12px;
-	margin-top: 6px;
-}
-
+/* Matches the help text WordPress prints under its own controls. */
 .wpsr-hint {
-	color: var(--wpsr-muted);
+	margin: 8px 0 0;
 	font-size: 12px;
-	margin: 0 0 10px;
+	font-style: normal;
+	color: $wp-gray-700;
 }
 
-/* Gradient primary button (Add rule / Run simulation) */
-.wpsr-primary {
-	display: inline-flex;
-	align-items: center;
-	gap: 7px;
-	height: 38px;
-	padding: 0 15px;
-	border: none;
-	border-radius: 7px;
-	background: var(--wpsr-gradient);
-	color: #fff;
-	font-size: 13.5px;
-	font-weight: 600;
-	cursor: pointer;
-
-	&:disabled {
-		opacity: 0.6;
-		cursor: default;
-	}
+.wpsr-field-error {
+	color: $wp-alert-red;
 }
 
-/* Tinted secondary button (AND condition / Add tier) */
-.wpsr-addbtn {
-	display: inline-flex;
-	align-items: center;
-	gap: 7px;
-	font-size: 13.5px;
-	font-weight: 600;
-	color: var(--wpsr-accent-dark);
-	background: var(--wpsr-tint);
-	border: 1px solid var(--wpsr-tint-border);
-	border-radius: 7px;
-	padding: 9px 14px;
-	cursor: pointer;
-
-	&--sm {
-		font-size: 13px;
-		padding: 8px 13px;
-	}
-}
-
-.wpsr-icon-btn {
-	width: 38px;
-	height: 38px;
-	border: 1px solid var(--wpsr-border);
-	border-radius: 7px;
-	background: #fff;
-	cursor: pointer;
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	flex: none;
-	color: var(--wpsr-sub);
-
-	&--danger {
-		color: var(--wpsr-bad);
-	}
-}
-
-/* Purple pill switch */
-.wpsr-switch {
-	width: 44px;
-	height: 24px;
-	border: none;
-	border-radius: 999px;
-	background: var(--wpsr-border-2);
-	position: relative;
-	cursor: pointer;
-	transition: background 0.15s;
-	flex: none;
-	padding: 0;
-
-	&.is-on {
-		background: var(--wpsr-accent);
-	}
-}
-
-.wpsr-switch__knob {
-	position: absolute;
-	top: 3px;
-	left: 3px;
-	width: 18px;
-	height: 18px;
-	border-radius: 50%;
-	background: #fff;
-	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
-	transition: transform 0.15s;
-
-	.wpsr-switch.is-on & {
-		transform: translateX(20px);
-	}
-}
-
-.wpsr-checkline {
-	display: inline-flex;
-	align-items: center;
-	gap: 9px;
-	font-size: 13.5px;
-	cursor: pointer;
-}
-
-/*
- * The rule's behaviour checkboxes. Stacked rather than inline: the labels are
- * full sentences, and side by side they ran together with no gap between the
- * end of one and the checkbox of the next.
- */
-.wpsr-behaviours {
-	display: flex;
-	flex-direction: column;
-	align-items: flex-start;
-	gap: 10px;
-	margin-top: 4px;
-}
-
-.wpsr-radioline {
-	display: inline-flex;
-	align-items: center;
-	gap: 7px;
-	font-size: 13.5px;
-	cursor: pointer;
-}
-
-.wpsr-radios {
+.wpsr-loading {
 	display: flex;
 	align-items: center;
-	gap: 18px;
-	flex-wrap: wrap;
+	gap: 8px;
+	padding: $gap 0;
 }
 
-.wpsr-zonelist {
+.wpsr-toolbar {
 	display: flex;
-	flex-wrap: wrap;
-	gap: 10px 22px;
-	margin-top: 14px;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	margin-bottom: $gap;
+
+	&--end {
+		justify-content: flex-end;
+		margin: $gap 0 0;
+	}
 }
 
-/* ---- Rules list card ---- */
-.wpsr-listcard {
-	background: #fff;
-	border: 1px solid var(--wpsr-border);
-	border-radius: 10px;
-	margin-bottom: 20px;
+.wpsr-help {
+	margin-top: $gap * 2;
 }
+
+/* The block editor positions SnackbarList; on this screen it floats. */
+.wpsr-snackbars {
+	position: fixed;
+	bottom: 24px;
+	left: 184px;
+	z-index: 100000;
+	width: auto;
+
+	.folded & {
+		left: 60px;
+	}
+
+	@media (max-width: 782px) {
+		left: 16px;
+		right: 16px;
+	}
+}
+
+/* ---- Rules list ---- */
 
 .wpsr-listbar {
 	display: flex;
-	align-items: center;
-	gap: 12px;
-	padding: 16px 20px;
-	border-bottom: 1px solid var(--wpsr-line);
 	flex-wrap: wrap;
-
-	.wpsr-primary {
-		margin-left: auto;
-	}
-}
-
-.wpsr-listempty {
-	padding: 28px 20px;
-	font-size: 13px;
-	color: var(--wpsr-muted);
-}
-
-.wpsr-rrow {
-	display: flex;
-	align-items: center;
-	gap: 14px;
-	padding: 15px 20px;
-	border-bottom: 1px solid var(--wpsr-row-line);
-
-	&:last-of-type {
-		border-bottom: none;
-	}
-
-	&.is-dragging {
-		opacity: 0.45;
-	}
-
-	&.is-drop-target {
-		box-shadow: inset 0 2.5px 0 var(--wpsr-accent);
-		background: #faf8fd;
-	}
-}
-
-.wpsr-grip {
-	color: var(--wpsr-border-2);
-	cursor: grab;
-	flex: none;
-}
-
-.wpsr-rmain {
-	min-width: 0;
-	flex: 1;
-}
-
-.wpsr-rtop {
-	display: flex;
 	align-items: center;
 	gap: 8px;
-	flex-wrap: wrap;
-}
-
-.wpsr-rname {
-	font-size: 14px;
-	font-weight: 600;
-}
-
-.wpsr-tag {
-	font-size: 10.5px;
-	font-weight: 700;
-	letter-spacing: 0.3px;
-	text-transform: uppercase;
-	color: var(--wpsr-muted);
-	background: var(--wpsr-line);
-	border-radius: 4px;
-	padding: 2px 6px;
-
-	&--warn {
-		color: #996800;
-		background: #fcf9e8;
-	}
-}
-
-.wpsr-rsummary {
-	font-size: 12.5px;
-	color: var(--wpsr-muted);
-	margin-top: 3px;
-}
-
-/*
- * The unreachable-rule explanation, under the rule's summary. Warning-toned
- * rather than error-toned: the rule is not broken and nothing needs fixing
- * urgently — it simply cannot win where it sits, and the merchant may decide
- * that is fine.
- */
-/*
- * Shadow rules. Toned apart from the plain Inactive tag on purpose: a shadow
- * rule IS running and IS being recorded, it simply is not charging anyone, and
- * a merchant reading the list needs those two states to look different.
- */
-.wpsr-tag--shadow {
-	background: #ede9fe;
-	color: #5b21b6;
-}
-
-.wpsr-rwarn {
-	font-size: 12.5px;
-	color: #8a6d00;
-	background: #fff8e1;
-	border-radius: 3px;
-	padding: 4px 8px;
-	margin-top: 5px;
-}
-
-.wpsr-rzone {
-	font-size: 12.5px;
-	color: var(--wpsr-sub);
-	width: 130px;
-	flex: none;
-
-	@media (max-width: 900px) {
-		display: none;
-	}
-}
-
-.wpsr-rrate {
-	font-size: 13px;
-	font-weight: 700;
-	width: 90px;
-	flex: none;
-	text-align: right;
-}
-
-.wpsr-rmenu {
-	position: relative;
-	flex: none;
-}
-
-.wpsr-kebab {
-	width: 32px;
-	height: 32px;
-	border: none;
-	background: transparent;
-	color: var(--wpsr-muted);
-	cursor: pointer;
-	border-radius: 6px;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-
-	&:hover {
-		background: var(--wpsr-line);
-	}
-}
-
-.wpsr-menu-overlay {
-	position: fixed;
-	inset: 0;
-	z-index: 19;
-}
-
-.wpsr-menu {
-	position: absolute;
-	right: 0;
-	top: 34px;
-	background: #fff;
-	border: 1px solid var(--wpsr-border);
-	border-radius: 8px;
-	box-shadow: 0 4px 14px rgba(0, 0, 0, 0.13);
-	z-index: 20;
-	min-width: 150px;
-	overflow: hidden;
-	padding: 4px;
-}
-
-.wpsr-menu__item {
-	display: block;
-	width: 100%;
-	text-align: left;
-	padding: 8px 12px;
-	font-size: 13px;
-	border: none;
-	background: transparent;
-	border-radius: 5px;
-	cursor: pointer;
-	color: var(--wpsr-ink);
-
-	&:hover:not(:disabled) {
-		background: #f6f1fc;
-	}
-
-	&:disabled {
-		opacity: 0.5;
-		cursor: default;
-	}
-
-	&--danger {
-		color: var(--wpsr-bad);
-
-		&:hover:not(:disabled) {
-			background: #fcf0f1;
-		}
-	}
-}
-
-.wpsr-listfoot {
-	padding: 11px 20px;
-	font-size: 11.5px;
-	color: var(--wpsr-faint);
-	border-top: 1px solid var(--wpsr-line);
-	display: flex;
-	align-items: center;
-	gap: 5px;
-}
-
-.wpsr-dot {
-	display: inline-block;
-	width: 8px;
-	height: 8px;
-	border-radius: 50%;
-	flex: none;
-
-	&--active {
-		background: var(--wpsr-good);
-	}
-
-	&--inactive {
-		background: var(--wpsr-border-2);
-	}
-
-	&--attention {
-		background: #996800;
-	}
-}
-
-/* ---- Builder ---- */
-.wpsr-backlink {
-	background: none;
-	border: none;
-	padding: 0;
 	margin-bottom: 12px;
-	color: var(--wpsr-accent-dark);
-	font-size: 13px;
-	font-weight: 600;
-	cursor: pointer;
 
-	&:hover {
-		text-decoration: underline;
+	&__search {
+		flex: 1 1 240px;
+		max-width: 320px;
 	}
-}
 
-.wpsr-namecard {
-	padding: 18px 24px;
-}
-
-.wpsr-namecard__top {
-	display: flex;
-	align-items: center;
-	gap: 16px;
-	flex-wrap: wrap;
-}
-
-.wpsr-nameinput {
-	flex: 1;
-	min-width: 220px;
-	font-size: 17px;
-	font-weight: 700;
-	border: 1px solid transparent;
-	border-radius: 7px;
-	padding: 8px 10px;
-	background: transparent;
-	color: var(--wpsr-ink);
-
-	&:hover,
-	&:focus {
-		border-color: var(--wpsr-border-2);
-	}
-}
-
-.wpsr-activetog {
-	display: flex;
-	align-items: center;
-	gap: 9px;
-	font-size: 13px;
-	font-weight: 600;
-	color: var(--wpsr-muted);
-}
-
-.wpsr-namecard__sentence {
-	font-size: 12.5px;
-	color: var(--wpsr-accent-dark);
-	margin-top: 8px;
-	padding: 0 10px;
-	line-height: 1.5;
-}
-
-.wpsr-sechead {
-	display: flex;
-	align-items: center;
-	gap: 10px;
-	margin-bottom: 16px;
-	flex-wrap: wrap;
-}
-
-.wpsr-secnum {
-	width: 24px;
-	height: 24px;
-	border-radius: 50%;
-	background: var(--wpsr-tint);
-	color: var(--wpsr-accent-dark);
-	font-size: 12px;
-	font-weight: 800;
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	flex: none;
-}
-
-.wpsr-secword {
-	font-size: 12px;
-	font-weight: 800;
-	letter-spacing: 0.8px;
-	color: var(--wpsr-accent-dark);
-}
-
-.wpsr-secdesc {
-	font-size: 12.5px;
-	color: var(--wpsr-faint);
-}
-
-.wpsr-conds {
-	display: flex;
-	flex-direction: column;
-	gap: 10px;
-	margin-bottom: 14px;
-
-	&:empty {
+	.components-base-control {
 		margin-bottom: 0;
 	}
 }
 
-/* One condition group, rendered as its own card within WHEN */
-.wpsr-group {
-	background: var(--wpsr-tint);
-	border: 1px solid var(--wpsr-tint-border);
-	border-radius: 8px;
-	padding: 14px;
-	margin-bottom: 14px;
+.wpsr-rules {
 
-	.wpsr-conds {
-		margin-bottom: 12px;
+	td,
+	th {
+		vertical-align: middle;
+	}
+
+	&__sort {
+		width: 24px;
+	}
+
+	&__handle {
+		display: inline-flex;
+		cursor: move;
+	}
+
+	&__zones,
+	&__rate {
+		width: 18%;
+	}
+
+	&__enabled {
+		width: 80px;
+	}
+
+	&__actions {
+		width: 48px;
+		text-align: right;
+	}
+
+	tr.is-dragging {
+		opacity: 0.5;
+	}
+
+	tr.is-drop-target {
+		box-shadow: inset 0 2px 0 var(--wp-admin-theme-color, #2271b1);
+	}
+
+	/* Phones: each rule stacks, the way WordPress list tables collapse. */
+	@media (max-width: 782px) {
+
+		thead {
+			display: none;
+		}
+
+		&.wp-list-table tbody tr {
+			display: grid;
+			grid-template-columns: 24px minmax(0, 1fr) auto auto;
+			grid-template-areas:
+				"sort name enabled actions"
+				"sort zones zones zones"
+				"sort rate rate rate";
+			align-items: center;
+		}
+
+		&.wp-list-table tbody tr td {
+			display: block;
+			width: auto !important;
+			padding: 4px 8px;
+		}
+
+		&.wp-list-table tbody tr td[colspan] {
+			grid-column: 1 / -1;
+		}
+
+		.wpsr-rules__sort {
+			grid-area: sort;
+		}
+
+		.wpsr-rules__name {
+			grid-area: name;
+		}
+
+		.wpsr-rules__enabled {
+			grid-area: enabled;
+		}
+
+		.wpsr-rules__actions {
+			grid-area: actions;
+		}
+
+		.wpsr-rules__zones {
+			grid-area: zones;
+		}
+
+		.wpsr-rules__rate {
+			grid-area: rate;
+		}
 	}
 }
 
-/* Corner control for removing a whole group (only shown when 2+ exist) */
-.wpsr-group__head {
-	display: flex;
-	justify-content: flex-end;
-	margin: -4px -4px 8px auto;
+.wpsr-rule-title.components-button.is-link {
+	font-weight: 600;
+	text-decoration: none;
 }
 
-/* OR divider between condition group cards */
-.wpsr-group-or {
-	display: flex;
-	align-items: center;
-	gap: 10px;
-	margin: -4px 0 14px;
-
-	&::before,
-	&::after {
-		content: '';
-		flex: 1;
-		height: 1px;
-		background: var(--wpsr-border);
-	}
-
-	span {
-		font-size: 11px;
-		font-weight: 800;
-		letter-spacing: 0.6px;
-		color: var(--wpsr-accent-dark);
-	}
+.wpsr-rule-summary,
+.wpsr-rule-warning {
+	margin: 4px 0 0;
 }
 
-.wpsr-condrow {
+.wpsr-rule-warning {
+	color: $wp-alert-red;
+}
+
+.wpsr-listfoot {
+	margin-top: 12px;
+}
+
+/* ---- Goal picker ---- */
+
+/* WordPress before 6.4 has no Modal size prop. */
+.wpsr-goal-modal {
+	max-width: 840px;
+}
+
+.wpsr-goals {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+	gap: 12px;
+}
+
+/* A WordPress Button laid out as a tile. */
+.wpsr-goal.components-button {
 	display: flex;
-	/*
-	 * Top, not centre. The value column can be taller than one control — a
-	 * condition with help text under its input — and centring made the
-	 * condition select and the delete button sink below the input they belong
-	 * to, by however many lines the help wrapped to.
-	 */
+	gap: 12px;
 	align-items: flex-start;
-	gap: 10px;
-	flex-wrap: wrap;
-}
+	height: auto;
+	min-height: 72px;
+	padding: 16px;
+	border: 1px solid $wp-gray-300;
+	border-radius: 4px;
+	text-align: left;
+	white-space: normal;
+	color: inherit;
 
-.wpsr-condrow__value {
-	flex: 1;
-	min-width: 150px;
-}
-
-.wpsr-valwrap {
-	display: flex;
-	align-items: center;
-	gap: 8px;
-	flex-wrap: wrap;
-
-	.wpsr-input {
-		flex: 1;
-		min-width: 110px;
+	&:hover,
+	&:focus-visible {
+		border-color: var(--wp-admin-theme-color, #2271b1);
+		color: inherit;
 	}
 }
 
-/*
- * A free-typed condition (destination postcode, destination city) renders a
- * syntax hint under its input. The base valwrap is a centred flex row, so the
- * hint needs a full-width break to sit under the field instead of beside it.
- * Only conditions whose schema supplies `help` get this class.
- */
-.wpsr-valwrap--stack {
-	.wpsr-hint {
-		flex: 0 0 100%;
-		margin: 0;
-	}
-}
-
-.wpsr-valwrap__sep,
-.wpsr-valwrap__unit {
-	font-size: 13px;
-	color: var(--wpsr-muted);
+.wpsr-goal__icon {
+	display: inline-flex;
 	flex: none;
-}
-
-/* Cost-type tiles */
-.wpsr-tiles {
-	display: flex;
-	gap: 10px;
-	flex-wrap: wrap;
-	margin-bottom: 16px;
-}
-
-.wpsr-tile {
-	display: flex;
-	flex-direction: column;
 	align-items: center;
 	justify-content: center;
-	gap: 6px;
-	width: 86px;
-	height: 64px;
-	border-radius: 9px;
-	cursor: pointer;
-	border: 1.5px solid #e1e1e3;
-	background: #fff;
-	color: var(--wpsr-muted);
+	width: 40px;
+	height: 40px;
+	border-radius: 4px;
+	background: $wp-gray-100;
+	color: var(--wp-admin-theme-color, #2271b1);
 
-	span {
-		font-size: 11.5px;
-		font-weight: 600;
-	}
-
-	&.is-selected {
-		border-color: var(--wpsr-accent);
-		background: var(--wpsr-tint);
-		color: var(--wpsr-accent-dark);
+	svg {
+		fill: currentcolor;
 	}
 }
 
-.wpsr-amount {
+.wpsr-goal__text {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.wpsr-goal__title {
+	font-weight: 600;
+}
+
+.wpsr-goal__desc {
+	font-weight: 400;
+	color: $wp-gray-700;
+	line-height: 1.5;
+}
+
+/* ---- Rule builder ---- */
+
+.wpsr-columns {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 300px;
+	gap: $gap;
+	align-items: start;
+
+	&__side {
+		position: sticky;
+		top: 46px;
+	}
+
+	@media (max-width: 1100px) {
+		grid-template-columns: minmax(0, 1fr);
+
+		&__side {
+			position: static;
+		}
+	}
+}
+
+.wpsr-sentence {
+	margin: $gap 0 0;
+}
+
+.wpsr-zones {
+	margin-top: 12px;
+	padding-left: 24px;
+}
+
+.wpsr-group {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 12px;
+
+	&.is-grouped {
+		padding: 12px;
+		border: 1px solid $wp-gray-300;
+		border-radius: 2px;
+	}
+
+	&__head {
+		align-self: flex-end;
+	}
+}
+
+.wpsr-or {
+	margin: 12px 0;
+	font-weight: 600;
+	text-transform: uppercase;
+}
+
+.wpsr-condition {
+	width: 100%;
+
+	&__row {
+		display: grid;
+		grid-template-columns:
+			minmax(160px, 1.2fr) minmax(130px, 0.8fr)
+			minmax(200px, 2fr) auto;
+		gap: 8px;
+		align-items: start;
+
+		@media (max-width: 782px) {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+}
+
+.wpsr-value--stack {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.wpsr-range {
 	display: flex;
 	align-items: center;
 	gap: 8px;
 
-	&__input {
-		height: 40px;
-		font-size: 15px;
-		font-weight: 700;
-		width: 130px;
+	> .components-base-control {
+		flex: 1 1 0;
+		min-width: 0;
 	}
 
-	&__affix {
-		font-size: 14px;
-		color: var(--wpsr-muted);
+	&__sep {
+		flex: none;
 	}
 }
 
-.wpsr-freeline {
-	display: flex;
-	align-items: center;
-	gap: 9px;
-	margin-top: 18px;
-	flex-wrap: wrap;
+.wpsr-unit {
+	flex: none;
+	white-space: nowrap;
+}
 
-	&__input {
-		height: 34px;
-		width: 100px;
+/* WordPress < 7.1 prints a "Separate with commas" tip; these are picked. */
+.wpsr-tokens .components-form-token-field__help {
+	display: none;
+}
 
-		&:disabled {
-			background: var(--wpsr-line);
-			color: var(--wpsr-faint);
-		}
+/* Stacked checkboxes, as WordPress spaces them on its own settings screens. */
+.wpsr-app .components-checkbox-control + .components-checkbox-control {
+	margin-top: 8px;
+}
+
+/* FormTokenField always prints a label; a condition row reads as one. */
+.wpsr-tokens--label-hidden .components-form-token-field__label {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip: rect(1px, 1px, 1px, 1px);
+	white-space: nowrap;
+}
+
+.wpsr-field-row {
+	display: grid;
+	grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+	gap: 8px;
+	max-width: 560px;
+
+	&--narrow {
+		grid-template-columns: minmax(0, 220px);
+		margin-top: 8px;
 	}
 }
 
 .wpsr-tiers {
-	margin-top: 16px;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 12px;
+	margin-top: $gap;
 }
 
 .wpsr-tier {
-	margin-top: 12px;
-}
+	width: 100%;
 
-.wpsr-tierhint {
-	font-size: 12px;
-	color: var(--wpsr-accent-dark);
-	margin-top: 5px;
-}
+	&__row {
+		display: grid;
+		grid-template-columns: minmax(140px, 1.4fr) repeat(3, minmax(80px, 1fr)) auto auto;
+		gap: 8px;
+		align-items: end;
 
-.wpsr-tierrow {
-	display: flex;
-	align-items: center;
-	gap: 9px;
-	flex-wrap: wrap;
-
-	.wpsr-select {
-		min-width: 170px;
+		@media (max-width: 782px) {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
 	}
 
-	.wpsr-input--num {
-		width: 90px;
-		height: 36px;
-	}
-
-	+ .wpsr-addbtn {
-		margin-top: 12px;
+	&__toggle {
+		padding-bottom: 10px;
 	}
 }
 
-.wpsr-tierrow__word {
-	font-size: 13px;
-	color: var(--wpsr-muted);
+.wpsr-upsell {
+	margin: $gap 0 0;
 }
 
-.wpsr-tiers .wpsr-addbtn {
-	margin-top: 12px;
-}
+/* ---- Checkout preview ---- */
 
-/* Labeled field (design's stacked label + control) */
-.wpsr-fld {
-	display: flex;
-	flex-direction: column;
-	gap: 5px;
-	font-size: 12px;
-	font-weight: 600;
-	color: var(--wpsr-muted);
-	margin-bottom: 14px;
+.wpsr-preview__table {
+	width: 100%;
+	border-collapse: collapse;
 
-	> span {
-		display: block;
-	}
-
-	.wpsr-input,
-	.wpsr-select {
+	th,
+	td {
+		padding: 6px 0;
+		text-align: left;
 		font-weight: 400;
-		color: var(--wpsr-ink);
+	}
+
+	td {
+		text-align: right;
+		white-space: nowrap;
+	}
+
+	tr.is-match th {
+		font-weight: 600;
+	}
+}
+
+.wpsr-preview__others {
+	color: $wp-gray-700;
+}
+
+.wpsr-preview__note {
+
+	&.is-match {
+		color: $wp-success-green;
+	}
+
+	&.is-miss {
+		color: $wp-alert-red;
 	}
 }
 
 /* ---- Simulator ---- */
+
 .wpsr-cartgrid {
-	display: flex;
-	gap: 16px;
-	flex-wrap: wrap;
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+	gap: $gap;
+	margin-bottom: $gap;
 
-	.wpsr-fld {
-		margin-bottom: 0;
+	&--wide {
+		grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
 	}
+}
 
-	.wpsr-fld--picker {
-		flex: 1;
-		min-width: 240px;
-		max-width: 420px;
-	}
-
-	.wpsr-select {
-		min-width: 170px;
-	}
+.wpsr-simulator .components-notice {
+	margin: 0 0 $gap;
 }
 
 .wpsr-trace {
-	display: grid;
-	grid-template-columns: 1.4fr 0.7fr 1.6fr 0.6fr;
-	gap: 10px 14px;
-	align-items: center;
-	padding: 12px 0;
-	border-bottom: 1px solid var(--wpsr-row-line);
 
-	&--head {
-		font-size: 12px;
-		font-weight: 600;
-		color: var(--wpsr-muted);
-		text-transform: uppercase;
-		letter-spacing: 0.4px;
-		padding: 0 0 10px;
-		border-bottom: 1px solid var(--wpsr-line);
-	}
-}
+	&__status {
+		white-space: nowrap;
 
-.wpsr-trace__name {
-	font-size: 13.5px;
-	font-weight: 600;
-}
+		svg {
+			vertical-align: middle;
+			fill: currentcolor;
+		}
 
-.wpsr-trace__status {
-	display: flex;
-	align-items: center;
-	gap: 5px;
-	font-size: 12px;
-	font-weight: 700;
+		&.is-match {
+			color: $wp-success-green;
+		}
 
-	&.is-match {
-		color: var(--wpsr-good);
+		&.is-miss {
+			color: $wp-alert-red;
+		}
+
+		&.is-skip {
+			color: $wp-gray-700;
+		}
 	}
 
-	&.is-miss {
-		color: var(--wpsr-bad);
-	}
-
-	&.is-skip {
-		color: var(--wpsr-faint);
-	}
-}
-
-.wpsr-trace__detail {
-	font-size: 12.5px;
-	color: var(--wpsr-muted);
-}
-
-.wpsr-trace__rate {
-	font-size: 13px;
-	font-weight: 700;
-}
-
-.wpsr-simload {
-	display: flex;
-	align-items: center;
-	gap: 8px;
-	font-size: 13px;
-	color: var(--wpsr-muted);
-	padding: 8px 0 4px;
-
-	.components-spinner {
-		margin: 0;
-	}
-}
-
-/* Skeleton loading blocks (doc 11: skeleton rows, never spinners-over-blank) */
-@keyframes wpsr-pulse {
-	0%,
-	100% {
-		opacity: 1;
-	}
-
-	50% {
-		opacity: 0.45;
-	}
-}
-
-.wpsr-skel {
-	display: block;
-	background: var(--wpsr-line);
-	border-radius: 5px;
-	animation: wpsr-pulse 1.2s ease-in-out infinite;
-	flex: none;
-}
-
-.wpsr-trace__formula {
-	display: block;
-	font-size: 11.5px;
-	font-weight: 500;
-	color: var(--wpsr-faint);
-	margin-top: 2px;
-}
-
-.wpsr-outcome {
-	display: flex;
-	align-items: center;
-	gap: 9px;
-	margin-top: 16px;
-	padding: 13px 15px;
-	background: #f6f1fc;
-	border: 1px solid #e7ddf7;
-	border-radius: 8px;
-	font-size: 13px;
-	color: #3c2f52;
-
-	svg {
-		color: var(--wpsr-accent-dark);
-		flex: none;
-	}
-}
-
-/* ---- Settings ---- */
-.wpsr-choicerow {
-	display: flex;
-	align-items: flex-start;
-	gap: 11px;
-	padding: 11px 0;
-	border-top: 1px solid var(--wpsr-line);
-	cursor: pointer;
-
-	input[type="radio"] {
-		margin-top: 2px;
-		flex: none;
-	}
-}
-
-.wpsr-choicerow__text {
-	display: block;
-}
-
-.wpsr-choicerow__label {
-	display: block;
-	font-size: 14px;
-	font-weight: 600;
-}
-
-.wpsr-choicerow__desc {
-	display: block;
-	font-size: 12.5px;
-	color: var(--wpsr-muted);
-	margin-top: 2px;
-}
-
-.wpsr-togglecard {
-	display: flex;
-	align-items: center;
-	gap: 18px;
-	padding: 20px 24px;
-}
-
-.wpsr-togglecard__text {
-	flex: 1;
-	min-width: 0;
-}
-
-.wpsr-units {
-	display: flex;
-	gap: 28px;
-	flex-wrap: wrap;
-}
-
-.wpsr-units__value {
-	font-size: 14px;
-	color: var(--wpsr-sub);
-
-	span {
-		font-size: 12px;
-		color: var(--wpsr-faint);
-	}
-}
-
-/* ---- Goal grid ---- */
-.wpsr-goals {
-	display: grid;
-	grid-template-columns: repeat(3, 1fr);
-	gap: 12px;
-
-	@media (max-width: 782px) {
-		grid-template-columns: 1fr;
-	}
-}
-
-.wpsr-goal {
-	border: 1.5px solid #e1e1e3;
-	border-radius: 9px;
-	padding: 16px;
-	background: #fff;
-	cursor: pointer;
-	text-align: left;
-	font: inherit;
-
-	&:hover,
-	&:focus {
-		border-color: var(--wpsr-accent);
-		background: var(--wpsr-tint);
-		outline: none;
-	}
-
-	.wpsr-goal-icon {
-		font-size: 20px;
-	}
-
-	strong {
+	&__formula {
 		display: block;
-		margin: 6px 0 2px;
-		font-size: 13.5px;
-	}
-
-	span {
-		color: var(--wpsr-muted);
-		font-size: 12.5px;
-	}
-}
-
-/* ---- Async multi-select ---- */
-.wpsr-ams {
-	position: relative;
-	flex: 1;
-	min-width: 220px;
-}
-
-.wpsr-ams__control {
-	display: flex;
-	align-items: center;
-	gap: 6px;
-	flex-wrap: wrap;
-	min-height: 38px;
-	padding: 4px 10px;
-	border: 1px solid var(--wpsr-border-2);
-	border-radius: 7px;
-	background: #fff;
-	cursor: text;
-}
-
-/* A chip whose label is still being resolved. Reserves a plausible name's
-   width and pulses, so the row does not reflow when the name arrives — the
-   alternative was text that changed under the merchant's eyes. */
-.wpsr-ams__chip--loading {
-	min-width: 116px;
-	color: transparent;
-	background: var(--wpsr-line);
-	border-color: var(--wpsr-line);
-	animation: wpsr-pulse 1.2s ease-in-out infinite;
-
-	button {
-		visibility: hidden;
-	}
-}
-
-.wpsr-ams__chip {
-	display: inline-flex;
-	align-items: center;
-	gap: 5px;
-	font-size: 12.5px;
-	font-weight: 600;
-	color: var(--wpsr-accent-dark);
-	background: var(--wpsr-tint);
-	border: 1px solid var(--wpsr-tint-border);
-	border-radius: 6px;
-	padding: 3px 8px;
-
-	button {
-		border: none;
-		background: none;
-		padding: 0;
-		cursor: pointer;
-		color: inherit;
-		display: flex;
-	}
-}
-
-.wpsr-ams__ph {
-	color: var(--wpsr-muted);
-	font-size: 13.5px;
-}
-
-.wpsr-ams__search {
-	border: none !important;
-	outline: none;
-	box-shadow: none !important;
-	flex: 1;
-	min-width: 90px;
-	font-size: 13.5px;
-	height: 28px;
-	width: 100%;
-	padding: 0 13px;
-}
-
-.wpsr-ams__menu {
-	position: absolute;
-	z-index: 30;
-	top: calc(100% + 5px);
-	left: 0;
-	right: 0;
-	background: #fff;
-	border: 1px solid var(--wpsr-border);
-	border-radius: 8px;
-	box-shadow: 0 8px 24px rgba(31, 41, 55, 0.12);
-	overflow: hidden;
-}
-
-.wpsr-ams__list {
-	max-height: 220px;
-	overflow-y: auto;
-}
-
-.wpsr-ams__opt {
-	display: block;
-	width: 100%;
-	text-align: left;
-	padding: 9px 13px;
-	border: none;
-	background: #fff;
-	font-size: 13.5px;
-	cursor: pointer;
-
-	&:hover {
-		background: var(--wpsr-tint);
-	}
-}
-
-.wpsr-ams__more {
-	display: block;
-	width: 100%;
-	padding: 9px 13px;
-	border: none;
-	border-top: 1px solid var(--wpsr-line);
-	background: #fff;
-	font-size: 12.5px;
-	font-weight: 600;
-	color: var(--wpsr-accent-dark);
-	cursor: pointer;
-}
-
-.wpsr-ams__hint {
-	padding: 9px 13px;
-	font-size: 12.5px;
-	color: var(--wpsr-muted);
-}
-
-/* ---- @wordpress/components re-theme (purple) ---- */
-#wpactpro-sr-admin {
-	.components-button.is-primary {
-		background: var(--wpsr-accent);
-		border-radius: 7px;
-		height: 40px;
-		padding: 0 18px;
-		font-weight: 600;
-		box-shadow: 0 2px 6px rgba(106, 69, 149, 0.3);
-
-		&:hover:not(:disabled) {
-			background: var(--wpsr-accent-dark);
-		}
-	}
-
-	.components-button.is-secondary {
-		color: var(--wpsr-accent-dark);
-		box-shadow: inset 0 0 0 1px var(--wpsr-tint-border);
-		background: var(--wpsr-tint);
-		border-radius: 7px;
-		font-weight: 600;
-
-		&:hover:not(:disabled) {
-			box-shadow: inset 0 0 0 1px var(--wpsr-accent);
-		}
-	}
-
-	.components-button.is-link {
-		color: var(--wpsr-accent-dark);
-	}
-}
-
-/* Locked-feature strip under the condition list (free build only —
-   disappears once the Pro add-on registers the real condition types). */
-.wpsr-protag {
-	margin-left: 6px;
-	font-size: 9.5px;
-	font-weight: 700;
-	letter-spacing: 0.05em;
-	text-transform: uppercase;
-	background: #8c5e00;
-	color: #fff;
-	border-radius: 2px;
-	padding: 1px 5px;
-}
-
-.wpsr-proupsell {
-	border: 1px dashed var(--wpsr-border-2);
-	background: #fbfbfc;
-	border-radius: 4px;
-	padding: 11px 13px;
-	margin-top: 12px;
-
-	&__title {
-		display: flex;
-		align-items: center;
-		font-size: 13px;
-		color: var(--wpsr-ink);
-	}
-
-	&__chips {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 6px;
-		margin: 8px 0 9px;
-	}
-
-	&__chip {
-		border: 1px solid var(--wpsr-border);
-		background: #fff;
-		border-radius: 13px;
-		padding: 3px 10px;
-		font-size: 12px;
-		color: var(--wpsr-muted);
-	}
-
-	&__copy {
-		font-size: 12px;
-		color: var(--wpsr-muted);
-		margin: 0 0 8px;
-	}
-
-	&__cta {
-		font-size: 12px;
-
-		a {
-			color: var(--wpsr-accent-dark);
-			font-weight: 600;
-			text-decoration: none;
-
-			&:hover {
-				text-decoration: underline;
-			}
-		}
+		color: $wp-gray-700;
 	}
 }

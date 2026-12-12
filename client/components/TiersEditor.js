@@ -1,6 +1,9 @@
 import { __, sprintf } from '@wordpress/i18n';
-import { Plus, Trash2 } from 'lucide-react';
-import Toggle from './Toggle';
+import { Button, CheckboxControl, SelectControl, TextControl, ToggleControl } from '@wordpress/components';
+import { plus, trash } from '@wordpress/icons';
+import FieldError from './FieldError';
+
+const FIELD = { __next40pxDefaultSize: true, __nextHasNoMarginBottom: true };
 
 const MAX_TIERS = 5;
 
@@ -76,112 +79,113 @@ function tierSentence( tier, meta, symbol ) {
 }
 
 /**
- * Additive tier rows on the THEN card (legacy "Extra Shipping Price" parity —
+ * Additive tier rows on the cost card (legacy "Extra Shipping Price" parity —
  * the "Cost Per" checkbox became the explicit per-unit toggle). Free cap: 5.
+ *
+ * `errors` is the builder's error map; each row reads its own
+ * `cost.tiers.{index}` entry, and `cost.tiers` covers the list as a whole.
  */
-export default function TiersEditor( { tiers = [], onChange, meta, error } ) {
+export default function TiersEditor( { tiers = [], onChange, meta, errors = {} } ) {
 	const enabled = tiers.length > 0;
 	const symbol = meta?.currency?.symbol || '$';
 
 	const patchTier = ( index, partial ) =>
 		onChange( tiers.map( ( tier, i ) => ( i === index ? { ...tier, ...partial } : tier ) ) );
 
+	const newTier = () => ( { metric: 'item_quantity', min: 1, max: '', amount: 1, per_unit: false } );
+
 	return (
 		<div className="wpsr-tiers">
-			<label className="wpsr-checkline">
-				<input
-					type="checkbox"
-					checked={ enabled }
-					onChange={ ( e ) =>
-						onChange(
-							e.target.checked
-								? [ { metric: 'item_quantity', min: 1, max: '', amount: 1, per_unit: false } ]
-								: []
-						)
-					}
-				/>
-				{ __( 'Add tiered extras — amounts added on top of the price above, based on quantity, weight or subtotal ranges', 'wpactpro-shipping-rate-builder' ) }
-			</label>
+			<CheckboxControl
+				__nextHasNoMarginBottom
+				label={ __( 'Add tiered extras', 'wpactpro-shipping-rate-builder' ) }
+				help={ __( 'Amounts added on top of the price above, based on quantity, weight or subtotal ranges.', 'wpactpro-shipping-rate-builder' ) }
+				checked={ enabled }
+				onChange={ ( checked ) => onChange( checked ? [ newTier() ] : [] ) }
+			/>
 			{ enabled &&
-				tiers.map( ( tier, index ) => (
-					<div key={ index } className="wpsr-tier">
-					<div className="wpsr-tierrow">
-						<select
-							className="wpsr-select"
-							aria-label={ __( 'Tier metric', 'wpactpro-shipping-rate-builder' ) }
-							value={ tier.metric }
-							onChange={ ( e ) => patchTier( index, { metric: e.target.value } ) }
-						>
-							{ METRICS( meta ).map( ( metric ) => (
-								<option key={ metric.value } value={ metric.value }>
-									{ metric.label }
-								</option>
-							) ) }
-						</select>
-						<span className="wpsr-tierrow__word">{ __( 'from', 'wpactpro-shipping-rate-builder' ) }</span>
-						<input
-							type="number"
-							className="wpsr-input wpsr-input--num"
-							aria-label={ __( 'From', 'wpactpro-shipping-rate-builder' ) }
-							value={ tier.min ?? '' }
-							onChange={ ( e ) => patchTier( index, { min: e.target.value } ) }
-						/>
-						<span className="wpsr-tierrow__word">{ __( 'to', 'wpactpro-shipping-rate-builder' ) }</span>
-						<input
-							type="number"
-							className="wpsr-input wpsr-input--num"
-							aria-label={ __( 'To (blank = no limit)', 'wpactpro-shipping-rate-builder' ) }
-							placeholder={ __( 'no limit', 'wpactpro-shipping-rate-builder' ) }
-							value={ tier.max ?? '' }
-							onChange={ ( e ) => patchTier( index, { max: e.target.value } ) }
-						/>
-						<span className="wpsr-tierrow__word">
-							{ __( 'add', 'wpactpro-shipping-rate-builder' ) } { symbol }
-						</span>
-						<input
-							type="number"
-							className="wpsr-input wpsr-input--num"
-							aria-label={ __( 'Amount to add', 'wpactpro-shipping-rate-builder' ) }
-							value={ tier.amount ?? '' }
-							onChange={ ( e ) => patchTier( index, { amount: e.target.value } ) }
-						/>
-						<span className="wpsr-tierrow__word">{ __( 'per unit', 'wpactpro-shipping-rate-builder' ) }</span>
-						<Toggle
-							checked={ !! tier.per_unit }
-							onChange={ ( per_unit ) => patchTier( index, { per_unit } ) }
-							label={ __( 'Per unit', 'wpactpro-shipping-rate-builder' ) }
-						/>
-						<button
-							type="button"
-							className="wpsr-icon-btn wpsr-icon-btn--danger"
-							aria-label={ __( 'Remove tier', 'wpactpro-shipping-rate-builder' ) }
-							onClick={ () => onChange( tiers.filter( ( _, i ) => i !== index ) ) }
-						>
-							<Trash2 size={ 14 } />
-						</button>
-					</div>
-					<div className="wpsr-tierhint">{ tierSentence( tier, meta, symbol ) }</div>
-					</div>
-				) ) }
+				tiers.map( ( tier, index ) => {
+					const error = errors[ `cost.tiers.${ index }` ];
+					return (
+						<div key={ index } className="wpsr-tier">
+							<div className="wpsr-tier__row">
+								<SelectControl
+									{ ...FIELD }
+									label={ __( 'Based on', 'wpactpro-shipping-rate-builder' ) }
+									value={ tier.metric }
+									onChange={ ( metric ) => patchTier( index, { metric } ) }
+									options={ METRICS( meta ) }
+								/>
+								<TextControl
+									{ ...FIELD }
+									type="number"
+									min={ 0 }
+									step="any"
+									label={ __( 'From', 'wpactpro-shipping-rate-builder' ) }
+									value={ tier.min ?? '' }
+									aria-invalid={ !! error || undefined }
+									onChange={ ( min ) => patchTier( index, { min } ) }
+								/>
+								<TextControl
+									{ ...FIELD }
+									type="number"
+									min={ 0 }
+									step="any"
+									label={ __( 'To', 'wpactpro-shipping-rate-builder' ) }
+									placeholder={ __( 'No limit', 'wpactpro-shipping-rate-builder' ) }
+									value={ tier.max ?? '' }
+									aria-invalid={ !! error || undefined }
+									onChange={ ( max ) => patchTier( index, { max } ) }
+								/>
+								<TextControl
+									{ ...FIELD }
+									type="number"
+									min={ 0 }
+									step="any"
+									label={ sprintf(
+										/* translators: %s: currency symbol. */
+										__( 'Add (%s)', 'wpactpro-shipping-rate-builder' ),
+										symbol
+									) }
+									value={ tier.amount ?? '' }
+									aria-invalid={ !! error || undefined }
+									onChange={ ( amount ) => patchTier( index, { amount } ) }
+								/>
+								<div className="wpsr-tier__toggle">
+									<ToggleControl
+										__nextHasNoMarginBottom
+										label={ __( 'Per unit', 'wpactpro-shipping-rate-builder' ) }
+										checked={ !! tier.per_unit }
+										onChange={ ( per_unit ) => patchTier( index, { per_unit } ) }
+									/>
+								</div>
+								<Button
+									__next40pxDefaultSize
+									icon={ trash }
+									isDestructive
+									label={ __( 'Remove tier', 'wpactpro-shipping-rate-builder' ) }
+									onClick={ () => onChange( tiers.filter( ( _, i ) => i !== index ) ) }
+								/>
+							</div>
+							<p className="wpsr-hint">{ tierSentence( tier, meta, symbol ) }</p>
+							<FieldError>{ error }</FieldError>
+						</div>
+					);
+				} ) }
 			{ enabled && tiers.length < MAX_TIERS && (
-				<button
-					type="button"
-					className="wpsr-addbtn wpsr-addbtn--sm"
-					onClick={ () =>
-						onChange( [
-							...tiers,
-							{ metric: 'item_quantity', min: 1, max: '', amount: 1, per_unit: false },
-						] )
-					}
+				<Button
+					__next40pxDefaultSize
+					variant="secondary"
+					icon={ plus }
+					onClick={ () => onChange( [ ...tiers, newTier() ] ) }
 				>
-					<Plus size={ 15 } />
 					{ __( 'Add tier', 'wpactpro-shipping-rate-builder' ) }
-				</button>
+				</Button>
 			) }
 			{ enabled && tiers.length >= MAX_TIERS && (
 				<p className="wpsr-hint">{ __( 'Up to 5 tiers per rule.', 'wpactpro-shipping-rate-builder' ) }</p>
 			) }
-			{ error && <div className="wpsr-err">{ error }</div> }
+			<FieldError>{ errors[ 'cost.tiers' ] }</FieldError>
 		</div>
 	);
 }

@@ -77,6 +77,22 @@ final class RulesController {
 		);
 		register_rest_route(
 			self::NS,
+			'/rules/(?P<id>\d+)/status',
+			array(
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => array( $this, 'set_status' ),
+				'permission_callback' => array( $this, 'permission' ),
+				'args'                => array(
+					'status' => array(
+						'required' => true,
+						'type'     => 'string',
+						'enum'     => array( 'active', 'inactive' ),
+					),
+				),
+			)
+		);
+		register_rest_route(
+			self::NS,
 			'/rules/(?P<id>\d+)/duplicate',
 			array(
 				'methods'             => WP_REST_Server::CREATABLE,
@@ -87,9 +103,20 @@ final class RulesController {
 	}
 
 	public function list_rules(): WP_REST_Response {
-		$rows = array_map(
-			static function ( array $row ): array {
+		$sanitizer = $this->sanitizer;
+		$rows      = array_map(
+			static function ( array $row ) use ( $sanitizer ): array {
 				$row['invalid'] = null === $row['document'];
+
+				/*
+				 * A rule saved before a check existed can hold a value the
+				 * builder now refuses — an empty category list, a negative
+				 * weight. It still runs at checkout exactly as before; this
+				 * only tells the merchant to open it, because saving it again
+				 * will ask for the fix.
+				 */
+				$row['needs_review'] = ! $row['invalid']
+					&& array() !== $sanitizer->sanitize( (array) $row['document'] )['errors'];
 				return $row;
 			},
 			$this->repository->get_all()
@@ -161,6 +188,25 @@ final class RulesController {
 			return $this->not_found();
 		}
 		return new WP_REST_Response( array( 'id' => $new_id ), 201 );
+	}
+
+	/**
+	 * Switch a rule on or off without re-validating the rest of it.
+	 *
+	 * The rules list's toggle must work on any rule, including one saved before
+	 * a check existed, or a merchant could not quickly stop a rule that is
+	 * misbehaving at checkout.
+	 *
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function set_status( WP_REST_Request $request ) {
+		$id  = (int) $request['id'];
+		$row = $this->repository->find( $id );
+		if ( null === $row || null === $row['document'] ) {
+			return $this->not_found();
+		}
+		$this->repository->set_status( $id, (string) $request['status'] );
+		return new WP_REST_Response( array( 'id' => $id ), 200 );
 	}
 
 	public function reorder( WP_REST_Request $request ): WP_REST_Response {

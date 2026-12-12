@@ -1,100 +1,50 @@
-import { useState, useEffect, useRef } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
+import { FormTokenField } from '@wordpress/components';
 
 /**
- * Chips-and-dropdown control shared by every multi-value condition kind.
+ * Multi-value picker shared by every multi-value condition kind, drawn with
+ * WordPress's own FormTokenField — the control the block editor uses for tags.
  *
  * Presentation only — it never fetches. Two callers, two modes:
  *
  * - **Static** (the schema-driven `multiselect` kind): hand it `options` and
- *   nothing else. It owns the search box and filters those options locally.
- *   Role and weekday lists are small and already in the payload, so there is
- *   nothing to fetch.
- * - **Controlled** (`AsyncMultiSelect`): pass `search` and `onSearchChange`
- *   and it stops filtering, leaving the parent to decide what `options`
- *   contains. `more`/`onLoadMore`/`loading` drive the paginated REST case.
+ *   nothing else. FormTokenField filters them as the merchant types.
+ * - **Controlled** (`AsyncMultiSelect`): pass `onSearchChange` and the parent
+ *   decides what `options` holds, refetching as the search changes.
  *
- * Passing `onSearchChange` is what switches modes. Everything else is shared,
- * so both pickers look identical in the builder — which matters, because a
- * rule row can hold one of each.
+ * Values are ids, but FormTokenField works in display text: it matches typed
+ * text against its suggestions as strings. So every id gets one display
+ * string, unique within the control — two products called "T-shirt" become
+ * "T-shirt (#12)" and "T-shirt (#40)" — and changes are mapped back to ids.
+ * Only text that maps to a known id can become a token; typing a name that is
+ * not in the list adds nothing.
  */
 export default function TokenSelect( {
 	values = [],
 	onChange,
 	options = [],
 	labels = {},
-	search,
 	onSearchChange,
 	onOpen,
-	loading = false,
-	more = false,
-	onLoadMore,
 	placeholder,
 	resolving = false,
+	label,
+	hideLabel = false,
 } ) {
-	const controlled = typeof onSearchChange === 'function';
-	const [ open, setOpen ] = useState( false );
-	const [ localQuery, setLocalQuery ] = useState( '' );
-	const boxRef = useRef();
-
-	// The async wrapper defers its first REST call until this fires, so a page
-	// full of lookup conditions costs nothing until one is actually opened.
-	const reveal = () => {
-		setOpen( true );
-		if ( typeof onOpen === 'function' ) {
-			onOpen();
-		}
-	};
-
-	const query = controlled ? search ?? '' : localQuery;
-
-	// Close on outside click, matching the rest of the builder's popovers.
-	useEffect( () => {
-		const handler = ( event ) => {
-			if ( boxRef.current && ! boxRef.current.contains( event.target ) ) {
-				setOpen( false );
-			}
-		};
-		document.addEventListener( 'mousedown', handler );
-		return () => document.removeEventListener( 'mousedown', handler );
-	}, [] );
-
 	// Values arrive as strings from the server and as numbers locally, so every
-	// identity comparison goes through String() — including the labels map,
-	// which is keyed the same way.
-	const isSelected = ( v ) => values.some( ( x ) => String( x ) === String( v ) );
-
-	const unselected = options.filter( ( o ) => ! isSelected( o.value ) );
-	const available = controlled
-		? unselected
-		: unselected.filter( ( o ) =>
-			String( o.label ).toLowerCase().includes( query.trim().toLowerCase() )
-		);
-
-	/*
-	 * A chip shows a name, a placeholder, or an explicit marker — never a bare
-	 * id dressed as a name. Returning String( v ) while the label request was
-	 * still in flight is what made saved chips render their ids and then flip
-	 * to names a moment later; returning it after a failed resolve left a
-	 * number that reads like a product called "180749".
-	 *
-	 * A null entry means resolved-and-missing, which is why it is checked for
-	 * truthiness before `in`: the key exists, the label does not.
-	 */
-	const labelFor = ( v ) => {
-		const key = String( v );
+	// identity comparison goes through String().
+	const nameFor = ( key ) => {
 		const fromOptions = options.find( ( o ) => String( o.value ) === key );
-
 		if ( fromOptions ) {
 			return fromOptions.label;
 		}
 		if ( labels[ key ] ) {
 			return labels[ key ];
 		}
+		// A null entry means resolved-and-missing; no entry means not resolved yet.
 		if ( ! ( key in labels ) && resolving ) {
 			return null;
 		}
-
 		return sprintf(
 			/* translators: %s: numeric id of an item that no longer exists. */
 			__( '#%s (unavailable)', 'wpactpro-shipping-rate-builder' ),
@@ -102,95 +52,77 @@ export default function TokenSelect( {
 		);
 	};
 
-	const add = ( v ) => {
-		if ( ! isSelected( v ) ) {
-			onChange( [ ...values, v ] );
+	const ids = [];
+	const original = {};
+	[ ...values, ...options.map( ( o ) => o.value ) ].forEach( ( v ) => {
+		const key = String( v );
+		if ( ! ( key in original ) ) {
+			original[ key ] = v;
+			ids.push( key );
 		}
-	};
-	const remove = ( v ) => onChange( values.filter( ( x ) => String( x ) !== String( v ) ) );
+	} );
 
-	const setQuery = ( next ) => ( controlled ? onSearchChange( next ) : setLocalQuery( next ) );
+	const names = Object.fromEntries( ids.map( ( key ) => [ key, nameFor( key ) ] ) );
+	const counts = {};
+	Object.values( names ).forEach( ( name ) => {
+		counts[ name ] = ( counts[ name ] || 0 ) + 1;
+	} );
+
+	const textFor = ( key ) => {
+		const name = names[ key ];
+		if ( name === null ) {
+			// Still resolving. The token needs a unique value, but displayTransform
+			// below shows "Loading…" in its place: an id dressed as a name would
+			// flip to the real name a moment later.
+			return `#${ key }`;
+		}
+		return counts[ name ] > 1 ? `${ name } (#${ key })` : name;
+	};
+	const pending = new Set( ids.filter( ( key ) => names[ key ] === null ).map( textFor ) );
+	const display = ( text ) =>
+		pending.has( text ) ? __( 'Loading…', 'wpactpro-shipping-rate-builder' ) : text;
+
+	const keyForText = Object.fromEntries( ids.map( ( key ) => [ textFor( key ), key ] ) );
+	const selected = new Set( values.map( String ) );
+
+	const tokens = values.map( ( v ) => {
+		const key = String( v );
+		return names[ key ] === null ? { value: textFor( key ), status: 'validating' } : textFor( key );
+	} );
+
+	const suggestions = options
+		.map( ( o ) => String( o.value ) )
+		.filter( ( key ) => ! selected.has( key ) )
+		.map( textFor );
+
+	const handleChange = ( next ) => {
+		const keys = next
+			.map( ( token ) => keyForText[ typeof token === 'string' ? token : token.value ] )
+			.filter( ( key ) => key !== undefined );
+		onChange( [ ...new Set( keys ) ].map( ( key ) => original[ key ] ) );
+	};
 
 	return (
-		<div className="wpsr-ams" ref={ boxRef }>
-			<div
-				className="wpsr-ams__control"
-				onClick={ reveal }
-				onKeyDown={ ( e ) => {
-					if ( e.key === 'Enter' || e.key === ' ' ) {
-						reveal();
-					}
-				} }
-				role="button"
-				tabIndex={ 0 }
-				aria-label={ __( 'Select options', 'wpactpro-shipping-rate-builder' ) }
-			>
-				{ values.length === 0 && (
-					<span className="wpsr-ams__ph">
-						{ placeholder || __( 'Any', 'wpactpro-shipping-rate-builder' ) }
-					</span>
-				) }
-				{ values.map( ( v ) => (
-					<span
-						className={
-							'wpsr-ams__chip' +
-							( null === labelFor( v ) ? ' wpsr-ams__chip--loading' : '' )
-						}
-						key={ String( v ) }
-					>
-						{ labelFor( v ) }
-						<button
-							type="button"
-							onClick={ ( e ) => {
-								e.stopPropagation();
-								remove( v );
-							} }
-							aria-label={ __( 'Remove', 'wpactpro-shipping-rate-builder' ) }
-						>
-							✕
-						</button>
-					</span>
-				) ) }
-			</div>
-			{ open && (
-				<div className="wpsr-ams__menu">
-					<input
-						className="wpsr-ams__search"
-						// eslint-disable-next-line jsx-a11y/no-autofocus
-						autoFocus
-						placeholder={ __( 'Search…', 'wpactpro-shipping-rate-builder' ) }
-						value={ query }
-						onChange={ ( e ) => setQuery( e.target.value ) }
-					/>
-					<div className="wpsr-ams__list">
-						{ available.map( ( o ) => (
-							<button
-								type="button"
-								className="wpsr-ams__opt"
-								key={ String( o.value ) }
-								onClick={ () => add( o.value ) }
-							>
-								{ o.label }
-							</button>
-						) ) }
-						{ loading && (
-							<div className="wpsr-ams__hint">
-								{ __( 'Loading…', 'wpactpro-shipping-rate-builder' ) }
-							</div>
-						) }
-						{ ! loading && available.length === 0 && (
-							<div className="wpsr-ams__hint">
-								{ __( 'No matches', 'wpactpro-shipping-rate-builder' ) }
-							</div>
-						) }
-						{ more && ! loading && (
-							<button type="button" className="wpsr-ams__more" onClick={ onLoadMore }>
-								{ __( 'Load more', 'wpactpro-shipping-rate-builder' ) }
-							</button>
-						) }
-					</div>
-				</div>
-			) }
+		<div className={ hideLabel ? 'wpsr-tokens wpsr-tokens--label-hidden' : 'wpsr-tokens' }>
+			<FormTokenField
+				__next40pxDefaultSize
+				__nextHasNoMarginBottom
+				__experimentalExpandOnFocus
+				// No "Separate with commas" tip: these tokens are picked, not typed.
+				// WordPress 7.1 hides it with an empty help; older versions show
+				// it, and style.scss hides it there.
+				help=""
+				__experimentalValidateInput={ ( text ) => text in keyForText }
+				label={ label || __( 'Select options', 'wpactpro-shipping-rate-builder' ) }
+				value={ tokens }
+				displayTransform={ display }
+				suggestions={ suggestions }
+				onChange={ handleChange }
+				onInputChange={ onSearchChange }
+				onFocus={ onOpen }
+				placeholder={ values.length ? '' : placeholder || __( 'Any', 'wpactpro-shipping-rate-builder' ) }
+				maxSuggestions={ 50 }
+			/>
 		</div>
 	);
 }

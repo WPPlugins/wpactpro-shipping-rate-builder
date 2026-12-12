@@ -199,7 +199,6 @@ final class Plugin {
 
 		if ( is_admin() ) {
 			( new Admin\Menu( $this->container->get( 'conditions' ), $this->container->get( 'settings_sanitizer' ), $this->container->get( 'resolution_modes' ) ) )->register();
-			( new Admin\Onboarding() )->register();
 		}
 
 		( new Frontend\ProgressBar( $this->container->get( 'repository' ) ) )->register();

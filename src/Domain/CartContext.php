@@ -47,6 +47,13 @@ final class CartContext {
 	 */
 	private int $customer_id = 0;
 
+	/**
+	 * One entry per cart line: its categories and its subtotal.
+	 *
+	 * @var array<int, array{categories: int[], subtotal: float}>
+	 */
+	private array $lines = array();
+
 	public function __construct( float $subtotal, float $total_weight, int $item_count, array $product_ids, array $category_ids, array $shipping_classes, array $customer_roles = array(), ?int $timestamp = null, array $applied_coupons = array() ) {
 		$this->subtotal         = $subtotal;
 		$this->total_weight     = $total_weight;
@@ -198,6 +205,64 @@ final class CartContext {
 	 */
 	public function customer_id(): int {
 		return $this->customer_id;
+	}
+
+	/**
+	 * A copy carrying each cart line's categories and subtotal.
+	 *
+	 * Per line, not a category => subtotal map: a product can sit in two of the
+	 * categories a rule names, and only the lines can tell the engine to count
+	 * it once. A fourth wither for the same reason as the others — this comes
+	 * from the cart's contents and is not needed by most callers.
+	 *
+	 * @since 1.9.2
+	 *
+	 * @param array<int, array{categories?: int[], subtotal?: float}> $lines Cart lines.
+	 */
+	public function with_lines( array $lines ): self {
+		$clone        = clone $this;
+		$clone->lines = array();
+
+		foreach ( $lines as $line ) {
+			$clone->lines[] = array(
+				'categories' => array_values( array_map( 'intval', (array) ( $line['categories'] ?? array() ) ) ),
+				'subtotal'   => (float) ( $line['subtotal'] ?? 0 ),
+			);
+		}
+
+		return $clone;
+	}
+
+	/**
+	 * @since 1.9.2
+	 *
+	 * @return array<int, array{categories: int[], subtotal: float}>
+	 */
+	public function lines(): array {
+		return $this->lines;
+	}
+
+	/**
+	 * Combined subtotal of the lines in any of the given categories.
+	 *
+	 * Each line counts once, however many of the categories it belongs to, and
+	 * on the same basis as subtotal(): before tax and coupons.
+	 *
+	 * @since 1.9.2
+	 *
+	 * @param int[] $category_ids Categories to total.
+	 */
+	public function subtotal_in_categories( array $category_ids ): float {
+		$wanted = array_map( 'intval', $category_ids );
+		$total  = 0.0;
+
+		foreach ( $this->lines as $line ) {
+			if ( array() !== array_intersect( $line['categories'], $wanted ) ) {
+				$total += $line['subtotal'];
+			}
+		}
+
+		return $total;
 	}
 
 	public function destination_postcode(): string {

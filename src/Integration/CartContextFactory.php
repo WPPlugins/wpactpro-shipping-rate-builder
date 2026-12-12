@@ -20,6 +20,7 @@ final class CartContextFactory {
 		$total_volume       = 0.0;
 		$max_dimension      = 0.0;
 		$missing_dimensions = array();
+		$lines              = array();
 
 		foreach ( (array) ( $package['contents'] ?? array() ) as $item ) {
 			$product = $item['data'] ?? null;
@@ -35,12 +36,19 @@ final class CartContextFactory {
 			$products[] = $product->get_id();
 			$products[] = $parent_id;
 
-			$terms = get_the_terms( $parent_id, 'product_cat' );
+			$terms           = get_the_terms( $parent_id, 'product_cat' );
+			$line_categories = array();
 			foreach ( is_array( $terms ) ? $terms : array() as $term ) {
 				if ( $term instanceof \WP_Term ) {
-					$categories[] = $term->term_id;
+					$categories[]      = $term->term_id;
+					$line_categories[] = $term->term_id;
 				}
 			}
+			$lines[] = array(
+				'categories' => $line_categories,
+				'subtotal'   => (float) ( $item['line_subtotal'] ?? 0 ),
+			);
+
 			$slug = $product->get_shipping_class();
 			if ( '' !== $slug ) {
 				$classes[] = $slug;
@@ -88,6 +96,7 @@ final class CartContextFactory {
 				(string) ( $destination['city'] ?? '' ),
 				(string) ( $destination['country'] ?? '' )
 			)
-			->with_customer( $user->exists() ? (int) $user->ID : 0 );
+			->with_customer( $user->exists() ? (int) $user->ID : 0 )
+			->with_lines( $lines );
 	}
 }

@@ -1,13 +1,19 @@
 <?php
 namespace WPActpro\ShippingRules\Admin;
 
+use WPActpro\ShippingRules\Database\RuleRepository;
+
 /**
- * Onboarding-lite: one transient-guarded redirect to our page after
- * activation, where the goal-first empty state takes over (doc 11). Never
- * fires on bulk/network activation.
+ * First-run setup on activation: the rules table, and one sample rule so the
+ * merchant's first visit shows a working example to read and edit rather than
+ * an empty list.
+ *
+ * There is deliberately no redirect after activation — the WooCommerce
+ * Marketplace does not allow one. The Plugins row's Settings link is the way in.
  */
 final class Onboarding {
-	public const TRANSIENT = 'wpactpro_sr_activation_redirect';
+	/** Set once the sample has been offered, so it never comes back after deletion. */
+	public const SAMPLE_OPTION = 'wpactpro_sr_sample_seeded';
 
 	public static function on_activation(): void {
 		/*
@@ -25,28 +31,72 @@ final class Onboarding {
 		 */
 		( new \WPActpro\ShippingRules\Database\Migrator() )->maybe_install();
 
-		set_transient( self::TRANSIENT, 1, 30 );
+		global $wpdb;
+		self::maybe_seed_sample( new RuleRepository( $wpdb ) );
 	}
 
-	public function register(): void {
-		add_action( 'admin_init', array( $this, 'maybe_redirect' ) );
+	/**
+	 * Add the sample rule on a store's first activation, if it has no rules.
+	 *
+	 * Inactive: activating a plugin must not change what customers pay. The
+	 * merchant reads it, adjusts the amount, and switches it on.
+	 *
+	 * Guarded by an option rather than by "no rules exist", so deleting the
+	 * sample and later reactivating the plugin does not bring it back.
+	 */
+	public static function maybe_seed_sample( RuleRepository $repository ): void {
+		if ( get_option( self::SAMPLE_OPTION ) ) {
+			return;
+		}
+		update_option( self::SAMPLE_OPTION, 1, false );
+
+		if ( array() !== $repository->get_all() ) {
+			return;
+		}
+
+		$repository->insert( self::sample_rule() );
 	}
 
-	public function maybe_redirect(): void {
-		if ( ! get_transient( self::TRANSIENT ) ) {
-			return;
-		}
-		delete_transient( self::TRANSIENT );
-		if (
-			wp_doing_ajax()
-			|| is_network_admin()
-			|| isset( $_GET['activate-multi'] ) // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only guard.
-			|| ! current_user_can( 'manage_woocommerce' )
-		) {
-			return;
-		}
-		// Menu::SLUG rather than a re-typed literal — see the constant's note.
-		wp_safe_redirect( admin_url( 'admin.php?page=' . Menu::SLUG ) );
-		exit;
+	/**
+	 * Mirrors the "Free shipping over an amount" goal card in the builder.
+	 *
+	 * Written in the current document shape (schema 2), exactly as
+	 * RuleDocumentSanitizer would store it, so the stored sample is
+	 * indistinguishable from a rule the merchant saved.
+	 */
+	public static function sample_rule(): array {
+		return array(
+			'title'            => __( 'Sample: Free shipping over 100', 'wpactpro-shipping-rate-builder' ),
+			'status'           => 'inactive',
+			'priority'         => 10,
+			'zone_scope'       => 'all',
+			'zones'            => array(),
+			'condition_groups' => array(
+				array(
+					'conditions' => array(
+						array(
+							'type'     => 'cart_subtotal',
+							'operator' => 'at_least',
+							'value'    => 100,
+						),
+					),
+				),
+			),
+			'cost'             => array(
+				'type'      => 'flat',
+				'amount'    => 0,
+				'free_over' => null,
+				'tiers'     => array(),
+			),
+			'display'          => array(
+				'label'       => __( 'Free shipping', 'wpactpro-shipping-rate-builder' ),
+				'description' => '',
+			),
+			'behavior'         => array(
+				'hide_others' => false,
+				'surcharge'   => false,
+			),
+			'schema_version'   => 2,
+		);
 	}
 }

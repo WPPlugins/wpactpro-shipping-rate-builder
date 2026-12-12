@@ -1,11 +1,12 @@
-=== Advanced Shipping Rate Builder – Table Rate, Conditional & Weight Based Shipping ===
+=== Advanced Shipping Rate Builder – Table Rate, Conditional and Weight Based Shipping ===
 Contributors: actpro, freemius
 Tags: table rate shipping, conditional shipping, flat rate shipping, weight based shipping, woocommerce shipping
 Requires Plugins: woocommerce
 Requires at least: 6.2
-Tested up to: 7.1
+Tested up to: 7.2
+WC tested up to: 11.3.2
 Requires PHP: 7.4
-Stable tag: 1.9.1
+Stable tag: 1.10.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -23,7 +24,7 @@ Every rule reads as a sentence: **WHERE** (which WooCommerce zones) → **WHEN**
 
 = Why merchants choose it =
 
-Most shipping plugins make you guess. This one shows you the answer before your customer sees it: a live checkout preview while you edit, and a simulator that runs your real rules against any test cart. "Why didn't my rule apply?" stops being a support ticket.
+Most shipping plugins make you guess. This one shows you the answer before your customer sees it: a checkout preview beside the rule you are editing, and a simulator that runs your real rules against any test cart. "Why didn't my rule apply?" stops being a support ticket.
 
 = Shipping scenarios you can build =
 
@@ -31,6 +32,7 @@ Most shipping plugins make you guess. This one shows you the answer before your 
 * **Weight based shipping** — $5 up to 5 kg, $9 to 20 kg, $15 above, as a proper weight table
 * **Flat rate shipping per order** — one price for everything, or one price per item
 * **Bulky item shipping** — a higher rate whenever the cart contains a shipping class or category you choose
+* **Free shipping per category** (Pro) — free once one category's products reach an amount, e.g. furniture over $1,500, whatever else is in the cart
 * **Conditional shipping by product** — a rate that only appears when a specific product is in the cart
 * **Percentage-based shipping** — charge shipping as a percentage of the order subtotal
 * **Tiered shipping rates** — add an amount for every extra 5 kg, 10 items or $100 of subtotal
@@ -57,7 +59,7 @@ Most shipping plugins make you guess. This one shows you the answer before your 
 * Clear resolution: show all matching rates (customer picks) or highest-priority only — stated in plain words on the dashboard
 * Rules never break checkout: a misconfigured rule is skipped and flagged in the dashboard, never fatal
 
-= Lightweight & modern =
+= Lightweight and modern =
 
 * Rules live in one indexed table — no post-meta bloat, one query per checkout calculation
 * Zero frontend assets unless the progress bar is shown
@@ -78,12 +80,13 @@ Most shipping plugins make you guess. This one shows you the answer before your 
 * Hide other shipping methods, rule priority and resolution modes
 * REST API, WP-CLI, HPOS and Block cart/checkout support
 
-[**Advanced Shipping Rate Builder Pro**](https://wpactpro.com/shipping-rate-builder/) adds eleven more conditions and five workflow features:
+[**Advanced Shipping Rate Builder Pro**](https://wpactpro.com/shipping-rate-builder/) adds twelve more conditions and five workflow features:
 
 * **Destination postcode** and **destination city** — charge differently inside a single zone, so "£5 to mainland UK, £15 to the Highlands" no longer needs a second shipping zone. Same wildcard (`CB2*`) and range (`90210...99000`) syntax as WooCommerce zones.
 * **Dimensional weight**, **cart volume** and **longest side in cart** — price bulky-but-light parcels the way couriers actually bill them.
 * **Customer role** — wholesale and B2B shipping rates.
 * **Specific customer** — one named account's own negotiated rate.
+* **Category subtotal** — a threshold on part of the cart: "free shipping once the furniture reaches $1,500", however much else is in the cart.
 * **Date range**, **day of week** and **time of day** — seasonal, holiday and cut-off-time rates.
 * **Coupon applied** — a shipping rate that responds to a promotion.
 * **OR condition groups** — one rule that matches several different carts.
@@ -99,7 +102,7 @@ Every rule you build in the free version keeps working if a licence lapses — y
 1. Install and activate **WooCommerce** first — this plugin extends it and will not activate without it.
 2. Upload the plugin through **Plugins → Add New → Upload Plugin**, or install it from the WordPress plugin directory.
 3. Activate it through the **Plugins** screen.
-4. Go to **WooCommerce → Shipping Rate Builder** and pick a goal to create your first rule.
+4. Go to **WooCommerce → Settings → Shipping → Rate builder**. A sample rule is waiting, switched off, to show how a rule reads; edit it or pick a goal to create your own.
 
 No shipping zone setup is required. Rules use the WooCommerce shipping zones you already have, so your countries, states and postcodes stay where you configured them.
 
@@ -155,6 +158,10 @@ No. Rules load in a single indexed query, results are object-cached, and the fro
 
 Yes. Condition a rule on the cart containing particular products, product categories or shipping classes, then set the rate for that rule. A common setup is a shipping class for bulky items with its own higher rate.
 
+= Can I offer free shipping when one category reaches an amount? =
+
+Yes, with Pro. The category subtotal condition compares the subtotal of just the products in the categories you choose, so "free shipping once Category 1 reaches $1,500" ignores everything else in the cart. Choose one or more categories and an amount; the Simulator lets you enter each category's amount to test the rule before it goes live.
+
 = Can I offer multiple shipping rates for one order? =
 
 Yes. By default every matching rule offers its rate and the customer picks at checkout. Switch to highest-priority-only if you would rather present a single option.
@@ -193,17 +200,42 @@ Yes: `wp wpactpro-sr rules list|create|delete`.
 
 == Screenshots ==
 
-1. Settings — show every matching rate and let the customer pick, or apply only the highest rule
-2. Rule builder — WHERE / WHEN / THEN / SHOW AS, with a live plain-language summary of the rule
+1. Rules — every rule in one list under WooCommerce → Settings → Shipping, with a plain-language summary, its rate and an on/off switch
+2. Rule builder — Where / When / Then / Show as, with a plain-language summary and a checkout preview of the rule being edited
 3. Free shipping over an amount — set the threshold and the rate becomes free above it
-4. Category surcharge — charge extra when the cart contains the products or categories you choose
+4. Category surcharge — charge extra when the cart contains the categories you choose
 5. Cart — the free-shipping progress bar tells shoppers exactly how much more to add
-6. Checkout — your rule's label and rate, as the customer sees them
+6. Checkout — every matching rule's label and rate, as the customer sees them
 7. Simulator — every rule run against a test cart, showing which matched and why the rest did not
 8. Conditions — stack cart subtotal, weight, item count, products, categories and shipping classes
-9. Operators — includes or excludes, at least or at most, so one condition covers either direction
+9. Operators — between, at least, at most, includes or does not include, so one condition covers either direction
+10. Settings — show every matching rate and let the customer pick, or apply only the highest rule
 
 == Changelog ==
+
+= 1.10.1 - 2026-12-12 =
+* Changed: tested with WordPress 7.2 and WooCommerce 11.3.2.
+
+= 1.10.0 - 2026-12-08 =
+* New: **Category subtotal** condition (Pro) — compare the subtotal of just the products in chosen categories, so a threshold can apply to part of the cart. The Simulator asks for each category's amount whenever a rule reads one.
+* New: a switched-off sample rule on first activation, so the first visit shows a working rule to read and edit. It is not added again once deleted.
+* New: Documentation and Support links on the Plugins screen row, and a "Need help?" footer in the app.
+* Changed: the screen moved to **WooCommerce → Settings → Shipping → Rate builder**, next to Shipping zones and Classes. Old addresses redirect there.
+* Changed: the admin screens are rebuilt with WordPress's own components — tabs, cards, fields, toggles, menus and tables — so they look and behave like the rest of WordPress and WooCommerce.
+* Changed: the rules list is a standard WordPress table, with an on/off toggle for each rule. Switching a rule on or off changes only its status, so it works even for a rule saved before the new checks; such rules are marked "Needs review".
+* Changed: the app opens on the Rules tab, and clicking a rule's name opens it for editing.
+* Changed: the checkout preview shows only beside the rule being edited, not on the Simulator tab.
+* Changed: Settings drops the read-only weight unit and currency rows, and only asks for the dimensional weight divisor when a rule uses dimensional weight, in plain words.
+* Fixed: impossible values are refused when a rule is saved, in the browser and on the server — negative weights, amounts and counts, fractional item counts, blank values, ranges whose minimum is above the maximum, and conditions with nothing chosen. `wp wpactpro-sr rules create` runs the same checks.
+* Fixed: on WooCommerce 11.3, block checkout could stop with "Your cart changed during checkout" because the Pro shipping decisions log re-saved an unchanged decision on every rate calculation. It now saves only when the decision changes.
+* Fixed: shadow rules show as Shadow in the rules list instead of looking enabled, and can no longer be switched to charging from the list.
+* Fixed: the tab bar no longer shows a scrollbar.
+* Fixed: on the block checkout, the free-shipping progress bar spans the full width above the form instead of squeezing into a narrow column beside it.
+* Removed: the plugin's own redirect to the settings screen after activation.
+* Removed: the logo and version badge beside the heading, and the unused rate description field.
+* Update - Freemius SDK 2.13.5
+* Update - Tested with WooCommerce 11.3.1
+* Update - Tested with WordPress 7.2
 
 = 1.9.1 - 2026-09-12 =
 * Update readme.txt.
@@ -250,3 +282,11 @@ Yes: `wp wpactpro-sr rules list|create|delete`.
 * Extension API: add-ons can register condition types, resolution modes and lookup sources, and the builder renders text, dropdown, multi-select, date and time conditions straight from their schema.
 * REST API and WP-CLI (`wp wpactpro-sr rules …`).
 * HPOS compatible; works with the classic and Block cart/checkout.
+
+== Upgrade Notice ==
+
+= 1.10.1 =
+Compatibility release: tested with WordPress 7.2 and WooCommerce 11.3.2. Includes everything in 1.10.0.
+
+= 1.10.0 =
+The screen moves to WooCommerce → Settings → Shipping → Rate builder (old links redirect). Rules with values the new checks refuse keep working and are marked "Needs review".

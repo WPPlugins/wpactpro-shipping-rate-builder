@@ -48,12 +48,29 @@ final class SimulateController {
 		$cart    = (array) ( $body['cart'] ?? array() );
 		$zone_id = (int) ( $body['zone_id'] ?? 0 );
 
+		// A category the test cart gives a subtotal is in the cart, exactly as
+		// it would be at checkout — so "contains category" agrees with
+		// "category subtotal" without the merchant entering it twice.
+		$category_subtotals = array_filter(
+			array_map( 'floatval', (array) ( $cart['category_subtotals'] ?? array() ) ),
+			static function ( $amount ) {
+				return $amount > 0;
+			}
+		);
+
+		$category_ids = array_unique(
+			array_merge(
+				array_map( 'intval', (array) ( $cart['category_ids'] ?? array() ) ),
+				array_map( 'intval', array_keys( $category_subtotals ) )
+			)
+		);
+
 		$ctx = new CartContext(
 			(float) ( $cart['subtotal'] ?? 0 ),
 			(float) ( $cart['weight'] ?? 0 ),
 			(int) ( $cart['items'] ?? 1 ),
 			(array) ( $cart['product_ids'] ?? array() ),
-			(array) ( $cart['category_ids'] ?? array() ),
+			$category_ids,
 			(array) ( $cart['shipping_classes'] ?? array() )
 		);
 		// Without this, the synthetic cart's volume/longest-side/missing-items
@@ -68,6 +85,17 @@ final class SimulateController {
 		// Same reasoning as with_dimensions() above: without this, a
 		// destination condition could never be exercised from the Simulator.
 		$ctx = $ctx->with_customer( (int) ( $cart['customer_id'] ?? 0 ) );
+		// The test cart states each category's subtotal directly, as a
+		// category id => amount map; one line per category is what a real
+		// cart with those totals would contribute.
+		$lines = array();
+		foreach ( $category_subtotals as $category_id => $amount ) {
+			$lines[] = array(
+				'categories' => array( (int) $category_id ),
+				'subtotal'   => $amount,
+			);
+		}
+		$ctx = $ctx->with_lines( $lines );
 		$ctx = $ctx->with_destination(
 			(string) ( $cart['postcode'] ?? '' ),
 			(string) ( $cart['city'] ?? '' ),
