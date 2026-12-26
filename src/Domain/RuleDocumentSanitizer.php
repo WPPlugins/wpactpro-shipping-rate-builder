@@ -9,7 +9,7 @@ namespace WPActpro\ShippingRules\Domain;
  * error map; empty errors means valid.
  */
 final class RuleDocumentSanitizer {
-	private const COST_TYPES   = array( 'flat', 'per_item', 'per_weight', 'percentage' );
+	private const COST_TYPES   = array( 'flat', 'per_item', 'per_weight', 'per_billable_weight', 'percentage' );
 	private const TIER_METRICS = array( 'item_quantity', 'cart_weight', 'cart_subtotal' );
 	private const MAX_TIERS    = 5;
 
@@ -17,7 +17,7 @@ final class RuleDocumentSanitizer {
 	private const NUMERIC_KINDS = array( 'money', 'weight', 'volume', 'dimension', 'integer', 'number' );
 
 	/** Value kinds that hold a list the merchant picks from: never empty. */
-	private const LIST_KINDS = array( 'product', 'category', 'shipping_class', 'multiselect', 'lookup' );
+	private const LIST_KINDS = array( 'product', 'category', 'tag', 'shipping_class', 'multiselect', 'lookup' );
 
 	/** @var array<string, array> condition key => schema (from the registry). */
 	private array $schemas;
@@ -62,8 +62,9 @@ final class RuleDocumentSanitizer {
 			'condition_groups' => $groups,
 			'cost'             => $this->sanitize_cost( (array) ( $input['cost'] ?? array() ), $errors ),
 			'display'          => array(
-				'label'       => sanitize_text_field( (string) ( ( $input['display'] ?? array() )['label'] ?? '' ) ),
-				'description' => sanitize_text_field( (string) ( ( $input['display'] ?? array() )['description'] ?? '' ) ),
+				'label'         => sanitize_text_field( (string) ( ( $input['display'] ?? array() )['label'] ?? '' ) ),
+				'description'   => sanitize_text_field( (string) ( ( $input['display'] ?? array() )['description'] ?? '' ) ),
+				'delivery_time' => sanitize_text_field( (string) ( ( $input['display'] ?? array() )['delivery_time'] ?? '' ) ),
 			),
 			'behavior'         => array(
 				'hide_others' => ! empty( ( $input['behavior'] ?? array() )['hide_others'] ),
@@ -127,7 +128,7 @@ final class RuleDocumentSanitizer {
 		}
 
 		$kind = (string) ( ( $schema['value'] ?? array() )['kind'] ?? 'number' );
-		if ( in_array( $kind, array( 'product', 'category' ), true ) ) {
+		if ( in_array( $kind, array( 'product', 'category', 'tag' ), true ) ) {
 			$value = array_values( array_filter( array_map( 'intval', (array) $value ) ) );
 		} elseif ( in_array( $kind, array( 'shipping_class', 'multiselect', 'lookup' ), true ) ) {
 			$value = array_values( array_filter( array_map( 'sanitize_text_field', array_map( 'strval', (array) $value ) ), 'strlen' ) );
@@ -274,6 +275,21 @@ final class RuleDocumentSanitizer {
 			$free_over                = 0.0;
 		}
 
+		/*
+		 * An amount per item on top of the base cost. Meaningless on a per-item
+		 * cost, which already charges per item, so it is dropped there rather
+		 * than silently doubling the charge.
+		 */
+		$raw_extra      = $cost['per_item_extra'] ?? 0;
+		$per_item_extra = ( null === $raw_extra || '' === $raw_extra ) ? 0.0 : (float) $raw_extra;
+		if ( $per_item_extra < 0 ) {
+			$errors['cost.per_item_extra'] = __( 'The per-item amount can’t be negative.', 'wpactpro-shipping-rate-builder' );
+			$per_item_extra                = 0.0;
+		}
+		if ( 'per_item' === $type ) {
+			$per_item_extra = 0.0;
+		}
+
 		$tiers = array_values( (array) ( $cost['tiers'] ?? array() ) );
 		if ( count( $tiers ) > self::MAX_TIERS ) {
 			$errors['cost.tiers'] = sprintf(
@@ -304,10 +320,11 @@ final class RuleDocumentSanitizer {
 		}
 
 		return array(
-			'type'      => $type,
-			'amount'    => $amount,
-			'free_over' => $free_over,
-			'tiers'     => $clean_tiers,
+			'type'           => $type,
+			'amount'         => $amount,
+			'per_item_extra' => $per_item_extra,
+			'free_over'      => $free_over,
+			'tiers'          => $clean_tiers,
 		);
 	}
 }

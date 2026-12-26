@@ -16,6 +16,8 @@ final class CartContextFactory {
 		$item_count         = 0;
 		$products           = array();
 		$categories         = array();
+		$tags               = array();
+		$attribute_terms    = array();
 		$classes            = array();
 		$total_volume       = 0.0;
 		$max_dimension      = 0.0;
@@ -44,6 +46,16 @@ final class CartContextFactory {
 					$line_categories[] = $term->term_id;
 				}
 			}
+			// Tags, like categories, live on the parent of a variation.
+			$tag_terms = get_the_terms( $parent_id, 'product_tag' );
+			foreach ( is_array( $tag_terms ) ? $tag_terms : array() as $term ) {
+				if ( $term instanceof \WP_Term ) {
+					$tags[] = $term->term_id;
+				}
+			}
+
+			$attribute_terms = array_merge( $attribute_terms, $this->attribute_terms( $product, (array) ( $item['variation'] ?? array() ) ) );
+
 			$lines[] = array(
 				'categories' => $line_categories,
 				'subtotal'   => (float) ( $item['line_subtotal'] ?? 0 ),
@@ -91,6 +103,8 @@ final class CartContextFactory {
 			$coupons
 		) )
 			->with_dimensions( $total_volume, $max_dimension, $missing_dimensions )
+			->with_tags( $tags )
+			->with_attribute_terms( $attribute_terms )
 			->with_destination(
 				(string) ( $destination['postcode'] ?? '' ),
 				(string) ( $destination['city'] ?? '' ),
@@ -98,5 +112,54 @@ final class CartContextFactory {
 			)
 			->with_customer( $user->exists() ? (int) $user->ID : 0 )
 			->with_lines( $lines );
+	}
+
+	/**
+	 * The global attribute values (pa_* term ids) one cart line carries.
+	 *
+	 * A variation counts with its own value for each variation attribute, or,
+	 * where it allows "any", the value the shopper chose (the cart item's
+	 * `variation` array), plus its parent's attributes that are not used for
+	 * variations. It never counts its siblings' values, which the parent also
+	 * lists. Any other product counts with its own attributes. Custom
+	 * attributes typed on one product have no shared terms, so they are left out.
+	 *
+	 * @param \WC_Product $product The cart line's product.
+	 * @param array       $chosen  The line's `variation` array (attribute_pa_x => slug).
+	 * @return int[]
+	 */
+	private function attribute_terms( \WC_Product $product, array $chosen ): array {
+		$ids    = array();
+		$source = $product->get_attributes();
+
+		if ( $product->is_type( 'variation' ) ) {
+			foreach ( (array) $source as $taxonomy => $slug ) {
+				$taxonomy = (string) $taxonomy;
+				if ( 0 !== strpos( $taxonomy, 'pa_' ) || ! taxonomy_exists( $taxonomy ) ) {
+					continue;
+				}
+				$slug = '' !== (string) $slug ? (string) $slug : (string) ( $chosen[ 'attribute_' . $taxonomy ] ?? '' );
+				$term = '' !== $slug ? get_term_by( 'slug', $slug, $taxonomy ) : false;
+				if ( $term instanceof \WP_Term ) {
+					$ids[] = $term->term_id;
+				}
+			}
+			$parent = wc_get_product( $product->get_parent_id() );
+			$source = $parent ? $parent->get_attributes() : array();
+		}
+
+		foreach ( (array) $source as $attribute ) {
+			if ( ! $attribute instanceof \WC_Product_Attribute || ! $attribute->is_taxonomy() ) {
+				continue;
+			}
+			if ( $product->is_type( 'variation' ) && $attribute->get_variation() ) {
+				continue; // The variation's own value was counted above.
+			}
+			foreach ( (array) $attribute->get_options() as $term_id ) {
+				$ids[] = (int) $term_id;
+			}
+		}
+
+		return $ids;
 	}
 }

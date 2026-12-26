@@ -6,8 +6,9 @@ use WPActpro\ShippingRules\Domain\FreeShippingThreshold;
 
 /**
  * Free-shipping progress bar — the only frontend surface the free core adds.
- * Classic stack: Woo hooks + cart-fragment registration (doc 15 path 1) so
- * every fragments-based AJAX cart refreshes it automatically; shortcode as the
+ * Classic stack: Woo hooks, printed inside the cart form so the cart's own
+ * AJAX updates replace it, plus a cart fragment for mini-carts that load
+ * wc-cart-fragments (doc 15 path 1); shortcode as the
  * page-builder escape hatch (path 3). Idempotent single node; zero assets when
  * disabled or no threshold exists (doc 13). Blocks integration: deferred,
  * recorded in readme.
@@ -29,7 +30,12 @@ final class ProgressBar {
 	}
 
 	public function register(): void {
-		add_action( 'woocommerce_before_cart', array( $this, 'render' ) );
+		// Inside the cart form, not before it: the classic cart's AJAX
+		// updates (quantity, remove, restore, shipping calculator) replace
+		// .woocommerce-cart-form and nothing above it. The fragment below only
+		// reaches pages that load wc-cart-fragments, which WooCommerce 7.8+
+		// does only for the legacy Cart widget.
+		add_action( 'woocommerce_before_cart_table', array( $this, 'render' ) );
 		add_action( 'woocommerce_review_order_before_payment', array( $this, 'render' ) );
 		add_filter( 'woocommerce_add_to_cart_fragments', array( $this, 'fragment' ) );
 		add_shortcode( 'wpactpro_sr_progress_bar', array( $this, 'shortcode' ) );

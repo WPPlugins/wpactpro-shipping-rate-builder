@@ -64,7 +64,13 @@ final class Plugin {
 		$c->set(
 			'calculator',
 			static function () {
-				return new Calculator();
+				// The divisor lives in settings; the domain stays free of I/O.
+				return new Calculator(
+					static function (): float {
+						$settings = (array) get_option( 'wpactpro_sr_settings', array() );
+						return (float) ( $settings['dim_divisor'] ?? 0 );
+					}
+				);
 			}
 		);
 		$c->set(
@@ -202,6 +208,8 @@ final class Plugin {
 		}
 
 		( new Frontend\ProgressBar( $this->container->get( 'repository' ) ) )->register();
+		( new Frontend\RateDetails() )->register();
+		( new Integration\Multilingual( $this->container->get( 'repository' ) ) )->register();
 
 		add_action(
 			'rest_api_init',

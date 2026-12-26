@@ -1,5 +1,19 @@
 *** Advanced Shipping Rate Builder ***
 
+2026-12-25 - version 1.11.0
+* Add - Delivery time and description for each rule, shown under its rate on the classic and block cart and checkout; the description shows once the rate is selected.
+* Add - WPML and Polylang translation of rule labels, delivery times and descriptions ("Shipping rate rules" string group).
+* Add - "Plus, per item" amount on top of any base cost.
+* Add - Cart contains tag condition; a variation uses its parent's tags.
+* Add - Pro: Billable weight cost: per unit of the larger of actual and dimensional weight; the rule is skipped, with the reason in the Simulator, when a product is unmeasured or no divisor is set.
+* Add - Pro: Cart contains variation condition.
+* Add - Pro: Cart contains attribute condition for global attribute values; a variation counts with its own or the shopper's chosen value.
+* Tweak - The Simulator asks for tags, variations and attribute values when a rule reads them.
+* Update - German, Spanish, French, Italian and Portuguese (Brazil) translations complete again, including the 1.10.0 admin.
+* Update - Tested with WooCommerce 11.4.1
+* Fix - The free-shipping progress bar updates on classic cart changes (Update cart, remove, shipping calculator) and block cart changes, not only on a page reload.
+* Fix - The shipping decisions log records the rule the customer chose; it was always empty.
+
 2026-12-12 - version 1.10.1
 * Tweak - Tested with WordPress 7.2 and WooCommerce 11.3.2.
 

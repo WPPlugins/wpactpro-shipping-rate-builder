@@ -83,14 +83,16 @@ final class Onboarding {
 				),
 			),
 			'cost'             => array(
-				'type'      => 'flat',
-				'amount'    => 0,
-				'free_over' => null,
-				'tiers'     => array(),
+				'type'           => 'flat',
+				'amount'         => 0,
+				'per_item_extra' => 0,
+				'free_over'      => null,
+				'tiers'          => array(),
 			),
 			'display'          => array(
-				'label'       => __( 'Free shipping', 'wpactpro-shipping-rate-builder' ),
-				'description' => '',
+				'label'         => __( 'Free shipping', 'wpactpro-shipping-rate-builder' ),
+				'description'   => '',
+				'delivery_time' => '',
 			),
 			'behavior'         => array(
 				'hide_others' => false,

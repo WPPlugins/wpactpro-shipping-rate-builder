@@ -29,8 +29,9 @@ const fallbackResolutionModes = () => [
 	},
 ];
 
-/** True when a rule document has a Dimensional weight condition. */
+/** True when a rule document reads dimensional weight: the condition, or a billable-weight cost. */
 const readsDimensionalWeight = ( doc ) =>
+	doc?.cost?.type === 'per_billable_weight' ||
 	flattenGroups( groupsFrom( doc || {} ) ).some( ( c ) => c.type === 'dimensional_weight' );
 
 export default function Settings( { meta, notify, draft = null } ) {
@@ -44,16 +45,17 @@ export default function Settings( { meta, notify, draft = null } ) {
 	const [ saving, setSaving ] = useState( false );
 
 	/*
-	 * The divisor only matters to the Dimensional weight condition, so it is
-	 * only shown when a saved rule or the rule being edited uses that
-	 * condition, or a divisor is already set. Everyone else never has to learn
+	 * The divisor only matters to the Dimensional weight condition and the
+	 * billable-weight cost, so it is only shown when a saved rule or the rule
+	 * being edited uses one of them, or a divisor is already set. Everyone else never has to learn
 	 * what it is.
 	 *
 	 * Decided when the screen opens and never withdrawn: deciding from the
 	 * live value would remove the field the moment the merchant cleared it to
 	 * type a new number.
 	 */
-	const hasDimensionalWeight = !! meta?.schemas?.dimensional_weight;
+	const hasDimensionalWeight =
+		!! meta?.schemas?.dimensional_weight || !! meta?.capabilities?.dimensional_cost;
 	const [ showDivisor, setShowDivisor ] = useState(
 		() => hasDimensionalWeight && ( Number( settings.dim_divisor ) > 0 || readsDimensionalWeight( draft ) )
 	);
@@ -159,7 +161,7 @@ export default function Settings( { meta, notify, draft = null } ) {
 						<FieldError>{ divisorError }</FieldError>
 						<p className="wpsr-hint">
 							{ __(
-								'Used by the Dimensional weight condition, which prices large, light parcels by their size. Copy this number from your courier’s rates — it is usually 5000 when you measure in cm and kg. Your Dimensional weight rules don’t apply until it is set.',
+								'Used by the Dimensional weight condition and by billable weight pricing, which charge large, light parcels by their size. Copy this number from your courier’s rates — it is usually 5000 when you measure in cm and kg. Rules that use either don’t apply until it is set.',
 								'wpactpro-shipping-rate-builder'
 							) }
 						</p>

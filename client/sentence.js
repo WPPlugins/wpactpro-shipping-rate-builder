@@ -20,6 +20,10 @@ const OPERATOR_TEXT = {
 const NOUN = {
 	product: ( count ) => _n( 'product', 'products', count, 'wpactpro-shipping-rate-builder' ),
 	category: ( count ) => _n( 'category', 'categories', count, 'wpactpro-shipping-rate-builder' ),
+	tag: ( count ) => _n( 'tag', 'tags', count, 'wpactpro-shipping-rate-builder' ),
+	// Search-based (lookup) sets, keyed by their source.
+	variation: ( count ) => _n( 'variation', 'variations', count, 'wpactpro-shipping-rate-builder' ),
+	attribute_term: ( count ) => _n( 'attribute value', 'attribute values', count, 'wpactpro-shipping-rate-builder' ),
 	shipping_class: ( count ) => _n( 'shipping class', 'shipping classes', count, 'wpactpro-shipping-rate-builder' ),
 };
 
@@ -39,10 +43,12 @@ function conditionText( condition, meta ) {
 	const kind = schema?.value?.kind;
 
 	// "Contains" conditions read naturally, not as "label + operator + value".
-	if ( NOUN[ kind ] ) {
+	// A search-based set is named by its source ("variation"), not "lookup".
+	const nounKey = kind === 'lookup' ? schema?.value?.source : kind;
+	if ( nounKey && NOUN[ nounKey ] ) {
 		const values = Array.isArray( condition.value ) ? condition.value : [];
 		const count = values.length;
-		const noun = NOUN[ kind ]( count || 1 );
+		const noun = NOUN[ nounKey ]( count || 1 );
 		if ( condition.operator === 'not_in' ) {
 			return count <= 1
 				? sprintf(
@@ -141,7 +147,25 @@ function conditionText( condition, meta ) {
 	return `${ label } ${ op } ${ value }`;
 }
 
+/** The per-item amount added on top of the base cost, or 0. */
+const perItemExtra = ( cost ) =>
+	cost?.type === 'per_item' ? 0 : Math.max( 0, Number( cost?.per_item_extra ) || 0 );
+
+// The base cost, plus any per-item amount added on top of it.
 function baseCostText( cost, meta ) {
+	const base = baseOnlyText( cost, meta );
+	const extra = perItemExtra( cost );
+	return extra
+		? sprintf(
+			/* translators: 1: base cost text, e.g. "€5.00 flat"; 2: amount per item. */
+			__( '%1$s plus %2$s per item', 'wpactpro-shipping-rate-builder' ),
+			base,
+			money( extra, meta )
+		)
+		: base;
+}
+
+function baseOnlyText( cost, meta ) {
 	const amount = money( cost?.amount, meta );
 	switch ( cost?.type ) {
 		case 'per_item':
@@ -154,6 +178,13 @@ function baseCostText( cost, meta ) {
 			return sprintf(
 				/* translators: 1: amount, 2: weight unit. */
 				__( '%1$s per %2$s', 'wpactpro-shipping-rate-builder' ),
+				amount,
+				meta?.weight_unit || 'kg'
+			);
+		case 'per_billable_weight':
+			return sprintf(
+				/* translators: 1: amount, 2: weight unit. Billable weight is the larger of actual and dimensional weight. */
+				__( '%1$s per billable %2$s', 'wpactpro-shipping-rate-builder' ),
 				amount,
 				meta?.weight_unit || 'kg'
 			);
@@ -282,7 +313,8 @@ export function rateSummary( doc, meta ) {
 	if ( tiers.length && ( ! doc.cost.type || doc.cost.type === 'flat' ) && Number( doc.cost.amount || 0 ) === 0 ) {
 		return tierRange( tiers, meta );
 	}
-	if ( Number( doc.cost.amount || 0 ) === 0 && doc.cost.type === 'flat' && ! tiers.length ) {
+	const extra = perItemExtra( doc.cost );
+	if ( Number( doc.cost.amount || 0 ) === 0 && doc.cost.type === 'flat' && ! tiers.length && ! extra ) {
 		return money( 0, meta );
 	}
 	const base = ( () => {
@@ -295,11 +327,26 @@ export function rateSummary( doc, meta ) {
 				);
 			case 'per_weight':
 				return `${ money( doc.cost.amount, meta ) }/${ meta?.weight_unit || 'kg' }`;
+			case 'per_billable_weight':
+				return sprintf(
+					/* translators: 1: amount, 2: weight unit. */
+					__( '%1$s/billable %2$s', 'wpactpro-shipping-rate-builder' ),
+					money( doc.cost.amount, meta ),
+					meta?.weight_unit || 'kg'
+				);
 			case 'percentage':
 				return `${ Number( doc.cost.amount || 0 ) }%`;
 			default:
 				return money( doc.cost.amount, meta );
 		}
 	} )();
-	return tiers.length ? `${ base }+` : base;
+	const withExtra = extra
+		? sprintf(
+			/* translators: 1: base rate, e.g. "€5.00"; 2: amount per item. */
+			__( '%1$s + %2$s/item', 'wpactpro-shipping-rate-builder' ),
+			base,
+			money( extra, meta )
+		)
+		: base;
+	return tiers.length ? `${ withExtra }+` : withExtra;
 }

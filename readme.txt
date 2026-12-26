@@ -4,9 +4,9 @@ Tags: table rate shipping, conditional shipping, flat rate shipping, weight base
 Requires Plugins: woocommerce
 Requires at least: 6.2
 Tested up to: 7.2
-WC tested up to: 11.3.2
+WC tested up to: 11.4.1
 Requires PHP: 7.4
-Stable tag: 1.10.1
+Stable tag: 1.11.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -14,88 +14,284 @@ Table rate shipping for WooCommerce. Conditional, weight based and flat rate shi
 
 == Description ==
 
-**Advanced Shipping Rate Builder** is a table rate shipping plugin for WooCommerce. It lets you build exactly the rates your store needs — table rate shipping, conditional shipping, weight based shipping, flat rate shipping and free shipping — and *see* what customers will pay before they do.
+**Table rate shipping, conditional shipping and weight based shipping for WooCommerce — all in one plugin.**
 
-[**Try the live demo**](https://demo.wpactpro.com/advanced-shipping-rate-builder/) — a full WooCommerce store with the plugin installed. No signup, nothing to install.
+Advanced Shipping Rate Builder for WooCommerce helps you create custom shipping rates based on cart weight, order total, product quantity, products, product categories, product tags, shipping classes and shipping zones.
 
-Set up **table rate shipping** by cart total, weight or item count. Add **conditional shipping** rules that only apply to certain products, categories or shipping classes. Charge **weight based shipping** per kilogram, a flat rate per order, a cost per item, or a percentage of the order. All from one visual rule builder, with no code.
+Create table rate shipping, conditional shipping, weight based shipping, advanced flat rate shipping and free shipping rules with an intuitive visual rule builder — without writing any code.
 
-Every rule reads as a sentence: **WHERE** (which WooCommerce zones) → **WHEN** (conditions) → **THEN** (what to charge) → **SHOW AS** (the label at checkout). A live plain-language summary restates the whole rule as you edit, and the built-in **Simulator** runs any test cart through the real engine, showing which rules matched, which were skipped and exactly why.
+Whether you sell clothing, furniture, electronics, groceries, heavy products or wholesale items, Advanced Shipping Rate Builder gives you control over how shipping costs are calculated at checkout.
 
-= Why merchants choose it =
+Build unlimited shipping rules, preview the rate while you edit, and test your setup with the built-in Shipping Simulator before your customers ever see it.
 
-Most shipping plugins make you guess. This one shows you the answer before your customer sees it: a checkout preview beside the rule you are editing, and a simulator that runs your real rules against any test cart. "Why didn't my rule apply?" stops being a support ticket.
+**[Live Demo](https://demo.wpactpro.com/advanced-shipping-rate-builder/) | [Plugin Website & Pro Features](https://wpactpro.com/advanced-shipping-rate-builder/) | [Documentation](https://wpactpro.com/docs/shipping-getting-started/) | [Support](https://wordpress.org/support/plugin/wpactpro-shipping-rate-builder/)**
 
-= Shipping scenarios you can build =
+= Why choose Advanced Shipping Rate Builder for WooCommerce? =
 
-* **Free shipping over an amount** — free once the cart reaches $50, with a progress bar telling shoppers how much more to add
-* **Weight based shipping** — $5 up to 5 kg, $9 to 20 kg, $15 above, as a proper weight table
-* **Flat rate shipping per order** — one price for everything, or one price per item
-* **Bulky item shipping** — a higher rate whenever the cart contains a shipping class or category you choose
-* **Free shipping per category** (Pro) — free once one category's products reach an amount, e.g. furniture over $1,500, whatever else is in the cart
-* **Conditional shipping by product** — a rate that only appears when a specific product is in the cart
-* **Percentage-based shipping** — charge shipping as a percentage of the order subtotal
-* **Tiered shipping rates** — add an amount for every extra 5 kg, 10 items or $100 of subtotal
-* **Local pickup or courier choice** — offer several rates at once and let the customer choose
-* **One rate only** — hide the other shipping methods when your rule applies
+* Create unlimited shipping rules without coding.
+* Calculate shipping costs based on weight, quantity and cart subtotal.
+* Create product, category, tag and shipping class based shipping conditions in the free version.
+* Configure advanced shipping rates using a visual rule builder.
+* Preview the rate and checkout label before you publish a rule.
+* Test shipping scenarios with the built-in Shipping Simulator — it tells you exactly why a rule did or did not apply.
+* Offer free shipping above a minimum order amount.
+* Display a free shipping progress bar on the cart and checkout.
+* Show a delivery time and a description under each rate at checkout.
+* Control shipping method visibility and rule priority.
+* Use your existing WooCommerce shipping zones.
+* Compatible with WooCommerce HPOS, Cart and Checkout Blocks, WPML and Polylang.
 
-= Build rates from =
+= Table Rate Shipping for WooCommerce =
 
-* Flat cost, cost per item, cost per weight, or percentage of the cart subtotal
-* Tiered extras — add amounts per quantity, weight or subtotal range (up to 5 tiers)
-* A free-shipping threshold on any rule ("free when the cart total reaches …")
+Create flexible table rate shipping using pricing tiers based on cart weight, order subtotal or product quantity.
 
-= Target rules by =
+Instead of charging the same shipping fee for every order, charge different amounts for different order ranges. For example:
 
-* Your existing **WooCommerce shipping zones** — no duplicate location setup, ever
-* Cart subtotal, cart weight, item quantity
-* Products, product categories, shipping classes
+* Orders weighing up to 5 kg: $5 shipping.
+* Orders weighing more than 5 kg and up to 20 kg: $10 shipping.
+* Orders weighing more than 20 kg: $20 shipping.
 
-= Merchant-friendly by design =
+Tiers add on top of the rule's base cost, so the table above is a $5 rate with a $5 tier from 5 kg and a $15 tier from 20 kg. You can also charge by order value, item quantity, or per weight unit.
 
-* **Goal-first creation** — pick what you want ("free shipping over an amount", "weight-based rate", …) and get a working rule to adjust
-* **Rule simulator** — answer "why didn't my rule apply?" in seconds, not support tickets
-* **Free-shipping progress bar** on cart and checkout ("Add €12.50 more for free shipping"), classic and block carts alike
-* Clear resolution: show all matching rates (customer picks) or highest-priority only — stated in plain words on the dashboard
-* Rules never break checkout: a misconfigured rule is skipped and flagged in the dashboard, never fatal
+Configure up to five pricing tiers per shipping rule, and create as many rules as you need.
 
-= Lightweight and modern =
+= Conditional Shipping for WooCommerce =
 
-* Rules live in one indexed table — no post-meta bloat, one query per checkout calculation
-* Zero frontend assets unless the progress bar is shown
-* HPOS compatible, works with classic and Block cart/checkout
-* REST API and WP-CLI (`wp wpactpro-sr rules …`) included
+Create shipping rules that apply only when specific conditions are met. Configure conditional shipping based on:
 
-= Free vs Pro =
+* Cart subtotal.
+* Total cart weight.
+* Cart item quantity.
+* Specific products.
+* Product categories.
+* Product tags.
+* WooCommerce shipping classes.
+* WooCommerce shipping zones.
 
-**Everything in the free plugin**, with no limits on how many rules you create:
+Combine several conditions to match your business rules. For example, offer a special shipping rate when the cart contains furniture and the order subtotal is over $200.
 
-* Cost types: flat rate, per item, per weight, percentage of subtotal
-* Tiered rates by quantity, weight or subtotal — up to 5 tiers per rule
-* Free-shipping threshold on any rule, and the free-shipping progress bar
-* Conditions: cart subtotal, cart weight, item quantity, cart contains product, cart contains category, cart contains shipping class
-* Targeting by your existing WooCommerce shipping zones
-* The visual rule builder, the plain-language rule summary and the live checkout preview
-* The Simulator, showing which rules matched a test cart and why the rest did not
-* Hide other shipping methods, rule priority and resolution modes
-* REST API, WP-CLI, HPOS and Block cart/checkout support
+= Weight Based Shipping for WooCommerce =
 
-[**Advanced Shipping Rate Builder Pro**](https://wpactpro.com/shipping-rate-builder/) adds twelve more conditions and five workflow features:
+Calculate shipping costs from the total weight of the products in the customer's cart — for lightweight parcels, heavy products, bulk orders and freight.
 
-* **Destination postcode** and **destination city** — charge differently inside a single zone, so "£5 to mainland UK, £15 to the Highlands" no longer needs a second shipping zone. Same wildcard (`CB2*`) and range (`90210...99000`) syntax as WooCommerce zones.
-* **Dimensional weight**, **cart volume** and **longest side in cart** — price bulky-but-light parcels the way couriers actually bill them.
-* **Customer role** — wholesale and B2B shipping rates.
-* **Specific customer** — one named account's own negotiated rate.
-* **Category subtotal** — a threshold on part of the cart: "free shipping once the furniture reaches $1,500", however much else is in the cart.
-* **Date range**, **day of week** and **time of day** — seasonal, holiday and cut-off-time rates.
-* **Coupon applied** — a shipping rate that responds to a promotion.
-* **OR condition groups** — one rule that matches several different carts.
-* **Shipping decisions log** — open any order and see which rule set the rate, and why every other rule did not apply. Answers "why was I charged this?" without reproducing the cart.
-* **Shadow mode** — run a price change against real traffic, recorded but charging nobody, before it reaches a customer.
-* **Surcharge rules** — add a handling fee on top of every rate instead of competing with them as another option.
-* **Rule warnings** — told when a rule can never apply because another always wins first, or when it targets a shipping zone that has been deleted.
+* Charge shipping per kilogram, gram, pound or ounce.
+* Configure different shipping rates for different weight ranges.
+* Set minimum and maximum cart weight conditions.
+* Add extra shipping costs based on weight.
+* Combine weight based shipping with product and category conditions.
 
-Every rule you build in the free version keeps working if a licence lapses — you can still edit, simplify and delete them.
+Weight calculations follow your existing WooCommerce weight settings.
+
+= Advanced Flat Rate Shipping for WooCommerce =
+
+Extend the default WooCommerce flat rate shipping with custom pricing and advanced conditions. Configure shipping costs as:
+
+* A fixed shipping cost per order.
+* A shipping cost per item.
+* A shipping cost per weight unit.
+* A percentage of the cart subtotal.
+* Any of the above plus an amount per item — "$5 per order, plus $1.50 per item".
+* Tiered shipping charges on top.
+
+Offer different flat rate shipping methods for different products, categories, order values and shipping zones.
+
+= Product, Category and Tag Based Shipping =
+
+Create custom shipping rates when specific products, product categories or product tags are in the cart. For example:
+
+* Charge a higher shipping rate when furniture is in the cart.
+* Offer discounted shipping on selected clothing products.
+* Create a special delivery rate for products tagged "fragile".
+* Apply different shipping costs to different product categories.
+
+Product, category and tag conditions are included in the free version. A variation counts with its parent product's categories and tags.
+
+= Shipping Class Based Shipping =
+
+Use your existing WooCommerce shipping classes to set rates for different types of products — heavy, fragile, oversized, small parcels or special delivery items.
+
+Combine shipping classes with weight, quantity and subtotal conditions for even more control.
+
+= Quantity Based Shipping for WooCommerce =
+
+Calculate shipping charges from the number of items in the customer's cart. Charge per item, or create quantity based pricing tiers — for example $5 for up to five items and $10 for six to ten items.
+
+This suits bulk orders, wholesale stores and any shop that charges shipping by order quantity.
+
+= Free Shipping and Free Shipping Progress Bar =
+
+Encourage customers to reach a minimum order amount by offering free shipping. Set a free shipping threshold on any rule and show a free shipping progress bar on the cart and checkout pages:
+
+"Add $15.00 more for free shipping"
+
+The progress bar updates as customers change their cart, on both the classic WooCommerce cart and checkout and the Cart and Checkout Blocks.
+
+= Delivery Times and Rate Descriptions at Checkout =
+
+Tell customers what they are paying for. Each rule can show a delivery time ("2–3 working days") under its rate, and a description ("Tracked, signature on delivery") once the customer selects it — on the classic and block cart and checkout.
+
+Running a multilingual store? Rule labels, delivery times and descriptions are translatable with WPML and Polylang.
+
+= Visual Shipping Rule Builder =
+
+Build complex shipping rules without complicated configuration screens. Every rule follows a simple structure:
+
+* **Where:** select the WooCommerce shipping zones.
+* **When:** define the conditions.
+* **Then:** configure the shipping cost.
+* **Show as:** set the label, delivery time and description shown at checkout.
+
+A plain-language summary restates the whole rule as you edit it, and a live checkout preview shows the expected rate and label beside the builder.
+
+= Shipping Rate Simulator =
+
+Test your shipping rules before they affect real customers. Build a test cart, run it through your real rules and see:
+
+* Which shipping rules match the cart.
+* Which shipping rules do not match.
+* The exact condition that failed.
+* Which shipping methods will be offered.
+* The calculated shipping costs.
+
+"Why didn't my rule apply?" is answered in seconds, without placing test orders.
+
+= Hide Shipping Methods and Control Rule Priority =
+
+Control which shipping methods customers see at checkout:
+
+* Hide other shipping methods when a matching rule applies.
+* Display every matching shipping rate and let the customer choose.
+* Apply only the highest-priority matching rule.
+* Enable or disable individual shipping rules.
+* Drag rules to reorder their priority.
+
+If none of your rules applies, your other WooCommerce shipping methods stay available as usual.
+
+= WooCommerce Shipping Zones Integration =
+
+Advanced Shipping Rate Builder works with your existing WooCommerce shipping zones. Create different rules for domestic, international, regional and local delivery areas without duplicating your zone setup. Assign a rule to all zones or to selected zones.
+
+= Free Plugin Features =
+
+The free version includes everything most WooCommerce stores need for flexible shipping rates:
+
+* Unlimited shipping rules.
+* Table rate shipping.
+* Conditional shipping.
+* Weight based shipping.
+* Advanced flat rate shipping.
+* Quantity based shipping.
+* Cart subtotal based shipping.
+* Product, product category, product tag and shipping class conditions.
+* Percentage based shipping costs.
+* A base cost plus an amount per item.
+* Up to five pricing tiers per rule.
+* Free shipping thresholds.
+* Free shipping progress bar.
+* Delivery time and description under each rate.
+* WPML and Polylang translation of rule labels.
+* WooCommerce shipping zone integration.
+* Visual shipping rule builder.
+* Live checkout preview.
+* Shipping Rate Simulator.
+* Shipping method visibility control.
+* Shipping rule priority and resolution modes.
+* REST API and WP-CLI support.
+* WooCommerce HPOS compatibility.
+* WooCommerce Cart and Checkout Blocks compatibility.
+
+= Advanced Shipping Rate Builder Pro =
+
+[Advanced Shipping Rate Builder Pro](https://wpactpro.com/advanced-shipping-rate-builder/) adds fourteen more conditions, billable weight pricing and advanced management tools.
+
+**Advanced destination conditions**
+
+* Postcode and ZIP code based shipping.
+* City based shipping.
+* Postcode wildcard (`CB2*`) and range (`90210...99000`) matching — the same syntax as WooCommerce shipping zones.
+
+**Dimensions and billable weight**
+
+* Dimensional weight.
+* Cart volume.
+* Longest product side.
+* Billable weight pricing — charge per kilogram of the larger of actual and dimensional weight, the way couriers bill.
+
+**Product variations and attributes**
+
+* Cart contains variation — target one exact variation, such as the XL blue hoodie.
+* Cart contains attribute — target an attribute value, such as Size: XL, across every product.
+
+**Customer specific shipping**
+
+* User role based shipping.
+* Wholesale and B2B shipping rates.
+* Specific customer based shipping.
+
+**Advanced promotional conditions**
+
+* Category subtotal based shipping — "free shipping once the furniture reaches $1,500".
+* Coupon based shipping.
+* Date range based shipping.
+* Day of the week based shipping.
+* Time of day based shipping.
+
+**Advanced shipping management**
+
+* OR condition groups.
+* Shipping surcharge rules.
+* Shipping decisions log on every order.
+* Shadow mode for testing rates against real checkout traffic without charging customers.
+* Rule warnings for unreachable rules and deleted shipping zones.
+
+Every rule you build keeps working if a licence lapses — you can still edit, simplify and delete it.
+
+= Common WooCommerce Shipping Scenarios =
+
+* Free shipping on orders above a set amount.
+* Shipping costs based on product weight.
+* Shipping costs based on product quantity.
+* Different shipping rates for different product categories or tags.
+* Higher shipping charges for bulky or heavy products.
+* Percentage based shipping charges.
+* Different shipping rates for domestic and international customers.
+* Standard and express delivery options, each with its own delivery time.
+* Wholesale and B2B shipping rates (Pro).
+* Remote area and postcode based shipping rates (Pro).
+* Seasonal and weekend shipping rates (Pro).
+* Additional shipping handling fees (Pro).
+
+= WooCommerce Compatibility =
+
+* WooCommerce High-Performance Order Storage (HPOS).
+* WooCommerce Cart and Checkout Blocks.
+* Classic WooCommerce cart and checkout.
+* Existing WooCommerce shipping zones.
+* WooCommerce flat rate, free shipping and local pickup methods.
+* WPML and Polylang.
+* WordPress REST API.
+* WP-CLI.
+
+= Lightweight and Developer Friendly =
+
+Shipping rules live in one indexed database table — no post meta bloat, one query per checkout calculation. Frontend assets load only when the free shipping progress bar is shown.
+
+Developers can manage rules with the REST API and WP-CLI (`wp wpactpro-sr rules`).
+
+= Getting Started =
+
+1. Install and activate Advanced Shipping Rate Builder.
+2. Go to WooCommerce → Settings → Shipping → Rate builder.
+3. Create a new shipping rule, or adjust the sample rule.
+4. Select shipping zones and configure conditions.
+5. Set the shipping cost and checkout label.
+6. Review the live checkout preview.
+7. Test your setup with the Shipping Simulator.
+8. Save and enable your rule.
+
+Start creating flexible WooCommerce shipping rates today.
+
+[Try the Live Demo](https://demo.wpactpro.com/advanced-shipping-rate-builder/) | [Explore Pro Features](https://wpactpro.com/advanced-shipping-rate-builder/)
 
 == Installation ==
 
@@ -114,104 +310,186 @@ The admin interface in `build/` is compiled from the React source in `client/`, 
 
 == Frequently Asked Questions ==
 
-= Is there a demo I can try before installing? =
+= What is table rate shipping in WooCommerce? =
 
-Yes — there is a [live demo store](https://demo.wpactpro.com/advanced-shipping-rate-builder/) with the plugin already set up. You can build rules, run the Simulator and see rates at checkout without installing anything.
+Table rate shipping calculates shipping costs from predefined ranges based on cart weight, order value or product quantity. Advanced Shipping Rate Builder lets you create these pricing rules with a visual builder, without coding.
 
-= Can I set up table rate shipping in WooCommerce? =
+= How do I set up table rate shipping in WooCommerce? =
 
-Yes. Build a table rate by adding tiers to any rule — different prices for each cart total, weight or quantity range (for example 0–5 kg, 5–20 kg, 20 kg and up). Tiers can add a flat amount once, or multiply per item, per kilogram or per unit of subtotal.
+Go to WooCommerce → Settings → Shipping → Rate builder. Create a shipping rule, select your shipping zones, add pricing tiers for each weight, quantity or subtotal range, and save the rule. Tiers add on top of the rule's base cost. Use the Shipping Simulator to test the rule before you enable it.
 
-= Does it support weight based shipping? =
+= Is Advanced Shipping Rate Builder free? =
 
-Yes. Charge a cost per weight unit, add weight-range tiers, or use cart weight as a condition so a rule only applies above or below a given weight. The weight unit follows your WooCommerce settings.
+Yes. The free version supports unlimited shipping rules, table rate shipping, conditional shipping, weight based shipping, flat rate shipping, product, category, tag and shipping class conditions, delivery times under each rate, the free shipping progress bar and the Shipping Simulator.
 
-= How do I create conditional shipping rules? =
+Additional conditions and advanced management features are available in [Advanced Shipping Rate Builder Pro](https://wpactpro.com/advanced-shipping-rate-builder/).
 
-Add conditions to a rule and it only applies when they all match. You can condition on cart subtotal, cart weight, item quantity, and whether the cart contains particular products, product categories or shipping classes.
+= Is there a live demo available? =
+
+Yes. The [live demo store](https://demo.wpactpro.com/advanced-shipping-rate-builder/) has the plugin already set up. You can build rules, run the Simulator and see rates at checkout without installing anything.
+
+= How do I set up weight based shipping in WooCommerce? =
+
+Create a shipping rule and charge a cost per weight unit, add weight range tiers, or use cart weight as a condition so the rule only applies above or below a given weight. The plugin uses your WooCommerce weight unit.
+
+= Can I set a minimum or maximum order weight for shipping? =
+
+Yes. Use cart weight as a condition — at least, at most or between — so a rule only offers its rate inside that range.
+
+= Can I charge shipping based on product quantity? =
+
+Yes. Charge a cost per item, or create pricing tiers based on the total number of items in the cart.
+
+= Can I charge a base rate plus an amount per item? =
+
+Yes. Any cost type can add an amount per item on top — for example $5 per order plus $1.50 per item.
+
+= Can I charge shipping based on the cart subtotal? =
+
+Yes. Use a cart subtotal condition, subtotal pricing tiers, or a shipping cost calculated as a percentage of the subtotal.
+
+= Can I create conditional shipping rules without coding? =
+
+Yes. The visual rule builder lets you combine conditions on cart subtotal, weight, quantity, products, product categories, product tags and shipping classes. A rule applies when all its conditions match.
+
+= Can I charge different shipping rates for specific products? =
+
+Yes. Add a "cart contains product" condition to a rule and set the shipping cost that applies when that product is in the cart.
+
+= Can I set shipping rates based on product categories or tags? =
+
+Yes. Create rules that apply when products from selected categories or with selected tags are in the cart. Both are included in the free version.
+
+= Does the plugin support WooCommerce shipping classes? =
+
+Yes. You can create shipping conditions based on your existing WooCommerce shipping classes — useful for heavy, fragile or oversized products.
 
 = How do I offer free shipping over a certain amount? =
 
-Set a free-shipping threshold on any rule — "free when the cart total reaches …". Turn on the progress bar and shoppers see "Add $12.50 more for free shipping" on the cart and checkout, updating live as they shop.
+Set a free shipping threshold on any rule. When the cart reaches that amount, the rule's rate becomes free.
 
-= Can I hide other shipping methods when my rule applies? =
+= Does the plugin include a free shipping progress bar? =
 
-Yes. Any rule can hide the other shipping methods a customer would otherwise see, so a matching rate becomes the only option. It never leaves a customer with no shipping option at all — if no rate from this plugin applies, the others stay.
+Yes. The progress bar shows customers how much more they need to spend for free shipping ("Add $15.00 more for free shipping") and updates as they shop, on both the classic and the block cart and checkout.
 
-= How does this relate to WooCommerce shipping zones? =
+= Can I show a delivery time or description under a rate? =
 
-Rules target your existing zones ("All zones" or a selection). Destination matching — countries, states, postcodes — stays in WooCommerce where you already configured it. This plugin never re-implements geography.
+Yes. Each rule has optional Delivery time and Description fields. The delivery time shows under the rate, and the description shows once the customer selects it, on the classic and block cart and checkout.
 
-= What happens when several rules match the same cart? =
+= Does it work with WPML or Polylang? =
 
-Your choice, stated on the dashboard: show every matching rate so the customer picks (default), or apply only the highest rule in your list. The Simulator always shows the final outcome.
+Yes. Each rule's checkout label, delivery time and description are registered for translation in the "Shipping rate rules" group. Translate them in WPML → String Translation or Polylang → Translations.
 
-= Does it work with the Cart and Checkout Blocks? =
+= Can I create different shipping rates for different countries? =
 
-Yes — rates flow through the Store API automatically, and the progress bar renders on block carts with live updates. The classic cart and checkout are equally supported.
+Yes. Assign shipping rules to your existing WooCommerce shipping zones that contain the countries or regions you want to target. You never re-enter countries in this plugin.
 
-= Will it slow my store down? =
+= Can I charge shipping based on postcode or ZIP code? =
 
-No. Rules load in a single indexed query, results are object-cached, and the frontend ships zero JavaScript/CSS unless the progress bar is actually displayed.
+Yes, with Pro. The destination postcode condition supports the same wildcard (`CB2*`) and range (`90210...99000`) matching as WooCommerce shipping zones, so you can charge more for remote areas without building another zone. There is a destination city condition too.
 
-= Can I charge different shipping rates per product or category? =
+= Can I configure wholesale or B2B shipping rates? =
 
-Yes. Condition a rule on the cart containing particular products, product categories or shipping classes, then set the rate for that rule. A common setup is a shipping class for bulky items with its own higher rate.
+Yes, with Pro. The customer role condition gives wholesale customers their own rates, and the specific customer condition targets one named account with its own negotiated rate.
+
+= Can I target a specific product variation or attribute? =
+
+Yes, with Pro. "Cart contains variation" targets one exact variation, such as the XL blue hoodie. "Cart contains attribute" targets a global attribute value, such as Size: XL, across every product.
 
 = Can I offer free shipping when one category reaches an amount? =
 
-Yes, with Pro. The category subtotal condition compares the subtotal of just the products in the categories you choose, so "free shipping once Category 1 reaches $1,500" ignores everything else in the cart. Choose one or more categories and an amount; the Simulator lets you enter each category's amount to test the rule before it goes live.
+Yes, with Pro. The category subtotal condition compares only the products in the categories you choose, so "free shipping once the furniture reaches $1,500" ignores everything else in the cart.
 
-= Can I offer multiple shipping rates for one order? =
+= Does the plugin support dimensional weight shipping? =
 
-Yes. By default every matching rule offers its rate and the customer picks at checkout. Switch to highest-priority-only if you would rather present a single option.
+Yes, with Pro. Dimensional weight, cart volume and longest side conditions price bulky products by their size, and billable weight pricing charges per kilogram of the larger of actual and dimensional weight, the way couriers bill.
 
-= Does it replace the WooCommerce flat rate shipping method? =
+= Can I add a shipping handling fee? =
 
-No, it sits alongside it. Your existing flat rate, free shipping and local pickup methods keep working. If you want a rule to be the only option a customer sees, turn on "hide other shipping methods" for that rule.
+Yes, with Pro. Surcharge rules add an extra cost on top of the shipping rates that apply, instead of competing with them as another option.
 
-= Can I set a maximum or minimum order weight for shipping? =
+= Can I hide other shipping methods when free shipping is available? =
 
-Yes. Use cart weight as a condition — "at least" or "at most" a given weight — so a rule only offers its rate inside that range. Carts outside it simply do not get that rate.
+Yes. Turn on "hide other shipping methods" for your free shipping rule, and when it applies it becomes the only option. If it does not apply, the other methods stay available.
 
-= Can I set shipping rates by postcode or ZIP code? =
+= Can I offer multiple shipping methods at checkout? =
 
-Yes, with Pro. The destination postcode condition matches the customer's postcode using the same wildcard (`CB2*`) and range (`90210...99000`) syntax as WooCommerce shipping zones, so you can charge more for remote areas without building a second zone for them. There is a destination city condition too.
+Yes. By default every matching rule offers its rate and the customer chooses. You can switch to applying only the highest-priority matching rule.
 
-= Can I charge different shipping rates per country? =
+= How can I test my shipping rules before enabling them? =
 
-Yes. Countries live in your WooCommerce shipping zones, and every rule targets those zones — so a rule aimed at your "Europe" zone charges its rate only to European customers. You never re-enter countries in this plugin.
+Use the built-in Shipping Simulator. Build a test cart and it shows the matching rules, the calculated shipping rates and the exact reason every other rule did not match.
 
-= Can I set up wholesale or B2B shipping rates? =
+= Why is my WooCommerce shipping method not showing? =
 
-Yes, with Pro. The customer role condition applies a rule only to customers in the roles you choose, so wholesale accounts get their own rates while retail customers see yours. For a single negotiated contract price, the specific customer condition targets one named account.
+Check that the rule is enabled, that the customer's address falls in one of the rule's shipping zones, and that the cart meets every condition. The Shipping Simulator names the condition that stopped a rule from matching. Pro also records the same breakdown on every real order.
 
-= Does it support dimensional or volumetric weight shipping? =
+= Does the plugin replace existing WooCommerce shipping methods? =
 
-Yes, with Pro. Dimensional weight, cart volume and longest side in cart let you price bulky-but-light parcels the way couriers actually bill them, using your products' existing WooCommerce dimensions.
+No. Advanced Shipping Rate Builder works alongside the WooCommerce flat rate, free shipping and local pickup methods.
 
-= Why didn't my shipping rule apply? =
+= Will it slow my store down? =
 
-Open the Simulator, enter the cart that behaved unexpectedly, and it lists every rule with the exact condition that failed. The most common causes are a rule that is inactive, a zone that does not cover the address, and a higher-priority rule winning first. Pro also records the same breakdown on every real order.
+No. Rules load in a single indexed query, results are object-cached, and the frontend loads no JavaScript or CSS unless the progress bar is shown.
 
-= Can I manage rules from the command line? =
+= Is the plugin compatible with WooCommerce HPOS? =
 
-Yes: `wp wpactpro-sr rules list|create|delete`.
+Yes. Advanced Shipping Rate Builder supports WooCommerce High-Performance Order Storage.
+
+= Does the plugin support WooCommerce Cart and Checkout Blocks? =
+
+Yes. Rates flow through the Store API, so the Cart and Checkout Blocks and the classic cart and checkout pages are both supported.
+
+= Can I manage shipping rules using WP-CLI? =
+
+Yes. Use `wp wpactpro-sr rules list|create|delete`. A REST API is included as well.
+
+= Where can I get support? =
+
+For help with the free plugin, visit the [WordPress.org support forum](https://wordpress.org/support/plugin/wpactpro-shipping-rate-builder/).
 
 == Screenshots ==
 
-1. Rules — every rule in one list under WooCommerce → Settings → Shipping, with a plain-language summary, its rate and an on/off switch
-2. Rule builder — Where / When / Then / Show as, with a plain-language summary and a checkout preview of the rule being edited
-3. Free shipping over an amount — set the threshold and the rate becomes free above it
-4. Category surcharge — charge extra when the cart contains the categories you choose
-5. Cart — the free-shipping progress bar tells shoppers exactly how much more to add
-6. Checkout — every matching rule's label and rate, as the customer sees them
-7. Simulator — every rule run against a test cart, showing which matched and why the rest did not
-8. Conditions — stack cart subtotal, weight, item count, products, categories and shipping classes
-9. Operators — between, at least, at most, includes or does not include, so one condition covers either direction
-10. Settings — show every matching rate and let the customer pick, or apply only the highest rule
+1. Rules — every rule on one screen, summarised in plain English, with what it charges and an on/off switch
+2. Build a rule — pick a goal, name it, add a condition and a cost; the summary keeps up as you type
+3. Anatomy of a rule — Where, When, Then and Show as, with a checkout preview beside it
+4. Start from a goal — ten starting points behind Add rule, such as free shipping over an amount or a weight table
+5. Conditions — every condition a rule can test, from cart subtotal and weight to products, categories and tags
+6. Tiered extras — add to the base cost by quantity, weight or subtotal
+7. Plus, per item — a base rate plus a charge for every item, such as £5 plus £1.50 per item
+8. What the customer sees — the rate's label, delivery time and description at checkout
+9. Free-shipping progress bar — tells shoppers how much more to add, and when they have unlocked free shipping
+10. Simulator — run a test cart through your real rules and see which matched and why the rest did not
+11. Drag to reorder — rules are tried from top to bottom, so priority is the order
+12. Cart contains tag — target products by tag; a variation uses its parent's tags
+13. Settings — how matching rules resolve, the progress bar, the dimensional weight divisor and uninstall
+14. (Pro) Billable weight — charge by the larger of actual and dimensional weight
+15. (Pro) Cart contains variation — target one exact variation, such as one size of one product
+16. (Pro) Cart contains attribute — target an attribute value such as Size: XL across every product
+17. (Pro) Category subtotal — a threshold on part of the cart: the subtotal of the categories you choose
+18. (Pro) Postcode and city — price by destination, in WooCommerce's own postcode syntax
+19. (Pro) Dimensional weight, volume and longest side — price bulky but light parcels
+20. (Pro) When a rule cannot be measured — the Simulator names the product that is missing its dimensions
+21. (Pro) Specific customer — one named account's own rate
+22. (Pro) Surcharge — a handling fee added to every rate, not a competing delivery option
+23. (Pro) Shadow mode — test a price against real orders without charging it
+24. (Pro) Rule warnings — rules that can never fire, such as one aimed at a deleted zone
 
 == Changelog ==
+
+= 1.11.0 - 2026-12-26 =
+* New: a **Delivery time** and a **Description** for each rule, shown under its rate on the classic and block cart and checkout. The delivery time always shows; the description shows once the customer selects the rate. The checkout preview shows both.
+* New: WPML and Polylang can translate each rule's label, delivery time and description, in a "Shipping rate rules" string group.
+* New: **Plus, per item** — an amount for every item on top of any base cost, such as £5 per order plus £1.50 per item.
+* New: **Cart contains tag** condition, for product tags. A variation uses its parent product's tags.
+* New (Pro): **Billable weight** cost — an amount per unit of the larger of actual and dimensional weight. It needs every product measured and the divisor set; otherwise the rule is skipped and the Simulator says which is missing.
+* New (Pro): **Cart contains variation** condition, to target one exact variation.
+* New (Pro): **Cart contains attribute** condition, to target a global attribute value such as Size: XL across every product. A variation counts with its own value, or the shopper's choice where it allows any.
+* Changed: the Simulator asks for the tags, variations and attribute values in the test cart whenever a rule reads them.
+* Changed: the German, Spanish, French, Italian and Portuguese (Brazil) translations cover every screen again, including the rebuilt admin from 1.10.0.
+* Changed: tested with WooCommerce 11.4.1.
+* Fixed: the free-shipping progress bar now updates when the customer changes the cart on the classic cart (Update cart, removing an item, the shipping calculator) and on the block cart. Before, it kept the old amount until the page was reloaded.
+* Fixed: the order's shipping decisions log records which rule the customer chose. It always said the customer had picked another rate. Orders placed before 1.11.0 cannot be corrected.
 
 = 1.10.1 - 2026-12-12 =
 * Changed: tested with WordPress 7.2 and WooCommerce 11.3.2.
@@ -284,6 +562,9 @@ Yes: `wp wpactpro-sr rules list|create|delete`.
 * HPOS compatible; works with the classic and Block cart/checkout.
 
 == Upgrade Notice ==
+
+= 1.11.0 =
+Adds a delivery time and description under each rate, WPML and Polylang translation of rule text, a per-item amount on top of any cost, and a Cart contains tag condition. Existing rules are unchanged.
 
 = 1.10.1 =
 Compatibility release: tested with WordPress 7.2 and WooCommerce 11.3.2. Includes everything in 1.10.0.

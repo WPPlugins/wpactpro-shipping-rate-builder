@@ -3,7 +3,7 @@
  * Plugin Name:       Advanced Shipping Rate Builder – Table Rate, Conditional and Weight Based Shipping
  * Plugin URI:        https://wordpress.org/plugins/wpactpro-shipping-rate-builder/
  * Description:       Table rate, conditional and weight based shipping rules for WooCommerce. Visual rule builder, rate simulator and free-shipping progress bar.
- * Version:           1.10.1
+ * Version:           1.11.0
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * Requires Plugins:  woocommerce
@@ -14,14 +14,18 @@
  * Text Domain:       wpactpro-shipping-rate-builder
  * Domain Path:       /languages
  * WC requires at least: 7.0
- * WC tested up to:   11.3.2
+ * WC tested up to:   11.4.1
  *
+ * Freemius strips these from the free version it generates. Without the tag
+ * the free zip kept all of addon/ and the gatekeeper secret.
+ *
+  *
  * @package WPActpro\ShippingRules
  */
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'WPACTPRO_SR_VERSION', '1.10.1' );
+define( 'WPACTPRO_SR_VERSION', '1.11.0' );
 define( 'WPACTPRO_SR_FILE', __FILE__ );
 define( 'WPACTPRO_SR_DIR', plugin_dir_path( __FILE__ ) );
 

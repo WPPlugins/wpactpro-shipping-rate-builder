@@ -486,6 +486,16 @@ $wp-gray-100: #f0f0f0;
 	}
 }
 
+.wpsr-preview__details {
+	display: block;
+	font-weight: 400;
+	color: $wp-gray-700;
+
+	small {
+		display: block;
+	}
+}
+
 .wpsr-preview__others {
 	color: $wp-gray-700;
 }

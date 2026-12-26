@@ -20,6 +20,7 @@ final class Registry {
 			new ItemQuantity(),
 			new ContainsProduct(),
 			new ContainsCategory(),
+			new ContainsTag(),
 			new ContainsShippingClass(),
 		) as $type ) {
 			$registry->register( $type );

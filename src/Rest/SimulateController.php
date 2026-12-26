@@ -69,7 +69,8 @@ final class SimulateController {
 			(float) ( $cart['subtotal'] ?? 0 ),
 			(float) ( $cart['weight'] ?? 0 ),
 			(int) ( $cart['items'] ?? 1 ),
-			(array) ( $cart['product_ids'] ?? array() ),
+			// Chosen variations are products in the cart too, as at checkout.
+			array_merge( (array) ( $cart['product_ids'] ?? array() ), array_map( 'intval', (array) ( $cart['variation_ids'] ?? array() ) ) ),
 			$category_ids,
 			(array) ( $cart['shipping_classes'] ?? array() )
 		);
@@ -85,6 +86,8 @@ final class SimulateController {
 		// Same reasoning as with_dimensions() above: without this, a
 		// destination condition could never be exercised from the Simulator.
 		$ctx = $ctx->with_customer( (int) ( $cart['customer_id'] ?? 0 ) );
+		$ctx = $ctx->with_tags( (array) ( $cart['tag_ids'] ?? array() ) );
+		$ctx = $ctx->with_attribute_terms( (array) ( $cart['attribute_term_ids'] ?? array() ) );
 		// The test cart states each category's subtotal directly, as a
 		// category id => amount map; one line per category is what a real
 		// cart with those totals would contribute.

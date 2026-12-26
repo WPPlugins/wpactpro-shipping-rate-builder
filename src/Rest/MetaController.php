@@ -205,6 +205,7 @@ final class MetaController {
 		$sources = array(
 			'product'        => array( $this, 'lookup_products' ),
 			'category'       => array( $this, 'lookup_category_terms' ),
+			'tag'            => array( $this, 'lookup_tag_terms' ),
 			'shipping_class' => array( $this, 'lookup_shipping_class_terms' ),
 		);
 
@@ -291,6 +292,11 @@ final class MetaController {
 	/** @return array{ results: array<int, array{ value: int, label: string }>, more: bool } */
 	private function lookup_category_terms( array $args ): array {
 		return $this->lookup_terms( 'product_cat', $args, false );
+	}
+
+	/** @return array{ results: array<int, array{ value: int, label: string }>, more: bool } */
+	private function lookup_tag_terms( array $args ): array {
+		return $this->lookup_terms( 'product_tag', $args, false );
 	}
 
 	/** @return array{ results: array<int, array{ value: string, label: string }>, more: bool } */

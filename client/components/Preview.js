@@ -61,6 +61,8 @@ export default function Preview( { doc, cart, meta } ) {
 
 	const label =
 		doc?.display?.label || doc?.title || __( 'Delivery', 'wpactpro-shipping-rate-builder' );
+	// Same order as the block checkout: delivery time, then description.
+	const details = [ doc?.display?.delivery_time, doc?.display?.description ].filter( Boolean );
 	const rate = ! result
 		? ''
 		: matched
@@ -84,7 +86,16 @@ export default function Preview( { doc, cart, meta } ) {
 						<table className="wpsr-preview__table">
 							<tbody>
 								<tr className={ matched ? 'is-match' : 'is-miss' }>
-									<th scope="row">{ label }</th>
+									<th scope="row">
+										{ label }
+										{ details.length > 0 && (
+											<span className="wpsr-preview__details">
+												{ details.map( ( line, i ) => (
+													<small key={ i }>{ line }</small>
+												) ) }
+											</span>
+										) }
+									</th>
 									<td>{ rate }</td>
 								</tr>
 								<tr>

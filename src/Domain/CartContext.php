@@ -16,6 +16,20 @@ final class CartContext {
 	/** @var int[] */
 	private array $category_ids;
 
+	/**
+	 * Product tag ids in the cart; a variation carries its parent's.
+	 *
+	 * @var int[]
+	 */
+	private array $tag_ids = array();
+
+	/**
+	 * Global attribute value (pa_* term) ids in the cart.
+	 *
+	 * @var int[]
+	 */
+	private array $attribute_term_ids = array();
+
 	/** @var string[] */
 	private array $shipping_classes;
 
@@ -86,6 +100,53 @@ final class CartContext {
 	/** @return int[] */
 	public function category_ids(): array {
 		return $this->category_ids;
+	}
+
+	/**
+	 * A copy carrying the cart's product tags.
+	 *
+	 * A wither, like the others, so existing callers of the constructor need no
+	 * change.
+	 *
+	 * @since 1.11.0
+	 *
+	 * @param array $tag_ids Product tag term ids.
+	 */
+	public function with_tags( array $tag_ids ): self {
+		$clone          = clone $this;
+		$clone->tag_ids = array_values( array_unique( array_map( 'intval', $tag_ids ) ) );
+
+		return $clone;
+	}
+
+	/**
+	 * @since 1.11.0
+	 * @return int[]
+	 */
+	public function tag_ids(): array {
+		return $this->tag_ids;
+	}
+
+	/**
+	 * A copy carrying the cart's global attribute values.
+	 *
+	 * @since 1.11.0
+	 *
+	 * @param array $term_ids Attribute (pa_*) term ids.
+	 */
+	public function with_attribute_terms( array $term_ids ): self {
+		$clone                     = clone $this;
+		$clone->attribute_term_ids = array_values( array_unique( array_map( 'intval', $term_ids ) ) );
+
+		return $clone;
+	}
+
+	/**
+	 * @since 1.11.0
+	 * @return int[]
+	 */
+	public function attribute_term_ids(): array {
+		return $this->attribute_term_ids;
 	}
 
 	/** @return string[] */

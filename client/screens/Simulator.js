@@ -22,6 +22,11 @@ const SKIP_TEXT = {
 	zone: () => __( 'Not targeted at this zone', 'wpactpro-shipping-rate-builder' ),
 	invalid: () => __( 'Invalid configuration — edit the rule to fix it', 'wpactpro-shipping-rate-builder' ),
 	error: () => __( 'Rule errored and was skipped', 'wpactpro-shipping-rate-builder' ),
+	// Same wording as addon/Admin/DecisionMetaBox.php.
+	unpriced: ( row ) =>
+		row.unpriced_reason === 'no_divisor'
+			? __( 'No dimensional weight divisor set — add it on the Settings tab', 'wpactpro-shipping-rate-builder' )
+			: __( 'A product in the cart has no dimensions, so billable weight could not be measured', 'wpactpro-shipping-rate-builder' ),
 };
 
 function traceStatus( row, meta ) {
@@ -50,7 +55,7 @@ function traceStatus( row, meta ) {
 		icon: info,
 		tone: 'skip',
 		label: __( 'Skipped', 'wpactpro-shipping-rate-builder' ),
-		detail: ( SKIP_TEXT[ row.skip_reason ] || ( () => __( 'Skipped', 'wpactpro-shipping-rate-builder' ) ) )(),
+		detail: ( SKIP_TEXT[ row.skip_reason ] || ( () => __( 'Skipped', 'wpactpro-shipping-rate-builder' ) ) )( row ),
 	};
 }
 
@@ -71,6 +76,9 @@ function usedInputs( docs ) {
 		items: false,
 		products: false,
 		categories: false,
+		tags: false,
+		variations: false,
+		attributes: false,
 		classes: false,
 		volume: false,
 		maxDimension: false,
@@ -91,6 +99,12 @@ function usedInputs( docs ) {
 				used.products = true;
 			} else if ( condition.type === 'contains_category' ) {
 				used.categories = true;
+			} else if ( condition.type === 'contains_tag' ) {
+				used.tags = true;
+			} else if ( condition.type === 'contains_variation' ) {
+				used.variations = true;
+			} else if ( condition.type === 'contains_attribute' ) {
+				used.attributes = true;
 			} else if ( condition.type === 'contains_shipping_class' ) {
 				used.classes = true;
 			} else if ( condition.type === 'cart_volume' ) {
@@ -120,7 +134,13 @@ function usedInputs( docs ) {
 		if ( cost.type === 'per_weight' ) {
 			used.weight = true;
 		}
-		if ( cost.type === 'per_item' ) {
+		if ( cost.type === 'per_billable_weight' ) {
+			// The larger of actual and dimensional weight: both inputs matter.
+			used.weight = true;
+			used.volume = true;
+			used.dimensionalWeight = true;
+		}
+		if ( cost.type === 'per_item' || Number( cost.per_item_extra ) > 0 ) {
 			used.items = true;
 		}
 		for ( const tier of cost.tiers || [] ) {
@@ -245,7 +265,8 @@ export default function Simulator( { meta, cart, setCart, zoneId, setZoneId, dra
 
 	const loading = rows === null;
 	const used = usedInputs( docs );
-	const anyPicker = used.products || used.categories || used.classes;
+	const anyPicker =
+		used.products || used.categories || used.tags || used.variations || used.attributes || used.classes;
 
 	const run = async () => {
 		setRunning( true );
@@ -285,7 +306,8 @@ export default function Simulator( { meta, cart, setCart, zoneId, setZoneId, dra
 			return '';
 		}
 		const structured =
-			[ 'per_item', 'per_weight', 'percentage' ].includes( doc.cost.type ) ||
+			[ 'per_item', 'per_weight', 'per_billable_weight', 'percentage' ].includes( doc.cost.type ) ||
+			Number( doc.cost.per_item_extra ) > 0 ||
 			( doc.cost.tiers || [] ).length > 0;
 		return structured ? rateSummary( doc, meta ) : '';
 	};
@@ -418,6 +440,35 @@ export default function Simulator( { meta, cart, setCart, zoneId, setZoneId, dra
 											value={ cart.category_ids }
 											meta={ meta }
 											onChange={ set( 'category_ids' ) }
+										/>
+									) }
+									{ used.tags && (
+										<ValuePicker
+											kind="tag"
+											label={ __( 'Tags in the cart', 'wpactpro-shipping-rate-builder' ) }
+											value={ cart.tag_ids }
+											meta={ meta }
+											onChange={ set( 'tag_ids' ) }
+										/>
+									) }
+									{ used.variations && (
+										<ValuePicker
+											kind="lookup"
+											source="variation"
+											label={ __( 'Variations in the cart', 'wpactpro-shipping-rate-builder' ) }
+											value={ cart.variation_ids }
+											meta={ meta }
+											onChange={ set( 'variation_ids' ) }
+										/>
+									) }
+									{ used.attributes && (
+										<ValuePicker
+											kind="lookup"
+											source="attribute_term"
+											label={ __( 'Attribute values in the cart', 'wpactpro-shipping-rate-builder' ) }
+											value={ cart.attribute_term_ids }
+											meta={ meta }
+											onChange={ set( 'attribute_term_ids' ) }
 										/>
 									) }
 									{ used.classes && (

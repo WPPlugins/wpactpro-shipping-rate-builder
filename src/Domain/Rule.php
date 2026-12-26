@@ -23,6 +23,21 @@ final class Rule {
 
 	private array $cost;
 	private string $label;
+
+	/**
+	 * Shown under the selected rate at checkout. Plain text; may be empty.
+	 *
+	 * @var string
+	 */
+	private string $description = '';
+
+	/**
+	 * Shown under every rate at checkout, e.g. "2-3 working days". Plain text; may be empty.
+	 *
+	 * @var string
+	 */
+	private string $delivery_time = '';
+
 	private bool $hide_others;
 
 	/**
@@ -54,13 +69,17 @@ final class Rule {
 		$rule->condition_groups = ConditionGroups::from_document( $doc );
 		// Flattened for callers that only care whether a condition type is
 		// present at all — Frontend\ProgressBar scans this for a threshold.
-		$rule->conditions  = ConditionGroups::flatten( $rule->condition_groups );
-		$rule->cost        = $doc['cost'];
-		$display           = (array) ( $doc['display'] ?? array() );
-		$rule->label       = '' !== (string) ( $display['label'] ?? '' ) ? (string) $display['label'] : $rule->title;
-		$behavior          = (array) ( $doc['behavior'] ?? array() );
-		$rule->hide_others = ! empty( $behavior['hide_others'] );
-		$rule->surcharge   = ! empty( $behavior['surcharge'] );
+		$rule->conditions = ConditionGroups::flatten( $rule->condition_groups );
+		$rule->cost       = $doc['cost'];
+		$display          = (array) ( $doc['display'] ?? array() );
+		$rule->label      = '' !== (string) ( $display['label'] ?? '' ) ? (string) $display['label'] : $rule->title;
+		// No fallback for these two, unlike the label: an empty value means
+		// "show nothing", and the rule's internal title is not customer copy.
+		$rule->description   = (string) ( $display['description'] ?? '' );
+		$rule->delivery_time = (string) ( $display['delivery_time'] ?? '' );
+		$behavior            = (array) ( $doc['behavior'] ?? array() );
+		$rule->hide_others   = ! empty( $behavior['hide_others'] );
+		$rule->surcharge     = ! empty( $behavior['surcharge'] );
 		return $rule;
 	}
 
@@ -118,6 +137,24 @@ final class Rule {
 
 	public function label(): string {
 		return $this->label;
+	}
+
+	/**
+	 * Text shown under the rate at checkout, or '' for none.
+	 *
+	 * @since 1.11.0
+	 */
+	public function description(): string {
+		return $this->description;
+	}
+
+	/**
+	 * Delivery estimate shown under the rate at checkout, or '' for none.
+	 *
+	 * @since 1.11.0
+	 */
+	public function delivery_time(): string {
+		return $this->delivery_time;
 	}
 
 	/**

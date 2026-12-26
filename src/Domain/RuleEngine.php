@@ -4,6 +4,7 @@ namespace WPActpro\ShippingRules\Domain;
 use Throwable;
 use WPActpro\ShippingRules\Domain\Condition\Registry;
 use WPActpro\ShippingRules\Domain\Cost\Calculator;
+use WPActpro\ShippingRules\Domain\Cost\UnpricedCost;
 
 /**
  * Pure evaluation over a CartContext — no I/O inside (doc 05). A rule that
@@ -123,6 +124,11 @@ final class RuleEngine {
 					'rule' => $rule,
 					'cost' => $cost,
 				);
+			} catch ( UnpricedCost $e ) {
+				// Not a fault: the cart cannot be measured, and the reason says
+				// what the merchant has to fix (an item's dimensions, the divisor).
+				$row['skip_reason']     = 'unpriced';
+				$row['unpriced_reason'] = $e->reason();
 			} catch ( Throwable $e ) {
 				$row['skip_reason'] = 'error';
 				$row['error']       = $e->getMessage();

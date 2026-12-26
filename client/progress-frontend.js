@@ -2,7 +2,8 @@
  * Progress bar live-updater for the Blocks stack (doc 15 path 2, lightweight
  * bridge): subscribes to the Store API cart data store and refreshes the
  * server-rendered #wpactpro-sr-progress node on every cart change. No React,
- * ~1 KB; classic stack refreshes via cart fragments instead and never loads this.
+ * ~1 KB; the classic cart re-renders the bar with its own form instead and
+ * never loads this.
  */
 /* global wpactproSRProgress */
 ( function () {
@@ -27,7 +28,7 @@
 	 * Whether the Store API cart has actually been fetched.
 	 *
 	 * Load-bearing: until it resolves, `getCartData()` returns a DEFAULT cart
-	 * with `items_count: 0`, which is indistinguishable from a genuinely empty
+	 * with `itemsCount: 0`, which is indistinguishable from a genuinely empty
 	 * one. Acting on that count hides the bar on first paint and it never comes
 	 * back, because nothing afterwards re-shows it.
 	 *
@@ -74,8 +75,15 @@
 			if ( store.getItemsCount ) {
 				itemsCount = Number( store.getItemsCount() );
 			} else if ( store.getCartData ) {
+				// The store camelCases cart data (itemsCount), unlike the
+				// Store API's REST response (items_count). Reading only
+				// items_count found no count on a real block cart, so the bar
+				// never moved after first paint. Both are read: the REST
+				// name costs nothing and covers older Blocks versions.
 				var data = store.getCartData();
-				if ( data && typeof data.items_count !== 'undefined' ) {
+				if ( data && typeof data.itemsCount !== 'undefined' ) {
+					itemsCount = Number( data.itemsCount );
+				} else if ( data && typeof data.items_count !== 'undefined' ) {
 					itemsCount = Number( data.items_count );
 				}
 			}

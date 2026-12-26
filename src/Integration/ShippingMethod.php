@@ -9,6 +9,18 @@ use WPActpro\ShippingRules\Plugin;
  * per-rule rate IDs (wpactpro_sr:{rule_id}).
  */
 final class ShippingMethod extends \WC_Shipping_Method {
+	/**
+	 * Hidden rate meta naming the rule behind a rate.
+	 *
+	 * The order's shipping line keeps only the method id (`wpactpro_sr`), not
+	 * the rate id, so this meta is the order's only record of which rule the
+	 * shopper chose. WooCommerce copies rate meta onto the line in
+	 * WC_Checkout::create_order_shipping_lines(), which the classic checkout
+	 * and the Store API both use. The leading underscore keeps it out of the
+	 * order screen and emails.
+	 */
+	public const RULE_META = '_wpactpro_sr_rule_id';
+
 	public function __construct( $instance_id = 0 ) {
 		$this->id                 = 'wpactpro_sr';
 		$this->instance_id        = absint( $instance_id );
@@ -72,18 +84,39 @@ final class ShippingMethod extends \WC_Shipping_Method {
 		}
 
 		foreach ( $resolved as $match ) {
-			$rule = $match['rule'];
+			$rule    = $match['rule'];
+			$rate_id = 'wpactpro_sr:' . $rule->id();
 			$this->add_rate(
 				array(
-					'id'      => 'wpactpro_sr:' . $rule->id(),
-					'label'   => $rule->label(),
-					'cost'    => $match['cost'] + $surcharge,
-					'package' => $package,
+					'id'        => $rate_id,
+					'label'     => $rule->label(),
+					'cost'      => $match['cost'] + $surcharge,
+					'package'   => $package,
+					'meta_data' => array( self::RULE_META => $rule->id() ),
 				)
 			);
+			$this->set_rate_details( $rate_id, $rule );
 			if ( $rule->hides_others() ) {
 				RatesFilter::flag_hide_others( $package );
 			}
 		}
+	}
+
+	/**
+	 * Hands the rule's delivery time and description to WooCommerce's own rate
+	 * fields (9.2+), which the block checkout shows natively. add_rate() takes
+	 * no arguments for them, so they are set on the rate it created. The classic
+	 * checkout prints them through Frontend\RateDetails.
+	 *
+	 * @param string                              $rate_id Rate ID passed to add_rate().
+	 * @param \WPActpro\ShippingRules\Domain\Rule $rule    The rule behind it.
+	 */
+	private function set_rate_details( string $rate_id, $rule ): void {
+		$rate = $this->rates[ $rate_id ] ?? null;
+		if ( ! $rate instanceof \WC_Shipping_Rate || ! method_exists( $rate, 'set_delivery_time' ) ) {
+			return;
+		}
+		$rate->set_description( $rule->description() );
+		$rate->set_delivery_time( $rule->delivery_time() );
 	}
 }

@@ -135,6 +135,23 @@ export default function Builder( { meta, notify, ruleId, doc, setDoc, cart, onBa
 				weightUnit
 			),
 		},
+		/*
+		 * Pro. Also listed for a rule that already uses it, so editing that rule
+		 * on a site without the licence shows its real cost type rather than an
+		 * empty select.
+		 */
+		...( meta?.capabilities?.dimensional_cost || costType === 'per_billable_weight'
+			? [
+				{
+					value: 'per_billable_weight',
+					label: sprintf(
+						/* translators: %s: weight unit (kg/lb). Billable weight is the larger of actual and dimensional weight. */
+						__( 'An amount per billable %s', 'wpactpro-shipping-rate-builder' ),
+						weightUnit
+					),
+				},
+			]
+			: [] ),
 		{ value: 'percentage', label: __( 'A percentage of the cart subtotal', 'wpactpro-shipping-rate-builder' ) },
 	];
 	const amountLabel =
@@ -351,6 +368,27 @@ export default function Builder( { meta, notify, ruleId, doc, setDoc, cart, onBa
 						</div>
 						<FieldError>{ errors[ 'cost.amount' ] || errors[ 'cost.type' ] }</FieldError>
 
+						{ costType !== 'per_item' && (
+							<>
+								<TextControl
+									{ ...FIELD }
+									type="number"
+									min={ 0 }
+									step="any"
+									label={ sprintf(
+										/* translators: %s: currency symbol. */
+										__( 'Plus, per item (%s)', 'wpactpro-shipping-rate-builder' ),
+										symbol
+									) }
+									help={ __( 'Optional. Added once for every item in the cart, on top of the amount above.', 'wpactpro-shipping-rate-builder' ) }
+									value={ doc.cost?.per_item_extra || '' }
+									aria-invalid={ !! errors[ 'cost.per_item_extra' ] || undefined }
+									onChange={ ( per_item_extra ) => patchCost( { per_item_extra } ) }
+								/>
+								<FieldError>{ errors[ 'cost.per_item_extra' ] }</FieldError>
+							</>
+						) }
+
 						<TiersEditor
 							tiers={ doc.cost?.tiers || [] }
 							meta={ meta }
@@ -398,6 +436,22 @@ export default function Builder( { meta, notify, ruleId, doc, setDoc, cart, onBa
 							help={ __( 'Leave blank to use the rule name.', 'wpactpro-shipping-rate-builder' ) }
 							value={ doc.display?.label || '' }
 							onChange={ ( label ) => patchDisplay( { label } ) }
+						/>
+						<TextControl
+							{ ...FIELD }
+							label={ __( 'Delivery time', 'wpactpro-shipping-rate-builder' ) }
+							placeholder={ __( 'e.g. 2–3 working days', 'wpactpro-shipping-rate-builder' ) }
+							help={ __( 'Optional. Shown under the rate.', 'wpactpro-shipping-rate-builder' ) }
+							value={ doc.display?.delivery_time || '' }
+							onChange={ ( delivery_time ) => patchDisplay( { delivery_time } ) }
+						/>
+						<TextControl
+							{ ...FIELD }
+							label={ __( 'Description', 'wpactpro-shipping-rate-builder' ) }
+							placeholder={ __( 'e.g. Tracked, signature on delivery', 'wpactpro-shipping-rate-builder' ) }
+							help={ __( 'Optional. Shown under the rate once the customer selects it.', 'wpactpro-shipping-rate-builder' ) }
+							value={ doc.display?.description || '' }
+							onChange={ ( description ) => patchDisplay( { description } ) }
 						/>
 						<ProUpsell features={ meta?.pro_features } group="workflow" />
 						<div className="wpsr-field">

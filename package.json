@@ -1,16 +1,24 @@
 {
   "name": "wpactpro-shipping-rate-builder",
-  "version": "1.10.1",
+  "version": "1.11.0",
   "private": true,
   "scripts": {
     "build": "wp-scripts build client/index.js client/progress-frontend.js",
+    "build:pro": "wp-scripts build pro=./addon/client/pro.scss --output-path=addon/build",
     "start": "wp-scripts start client/index.js",
     "test:js": "wp-scripts test-unit-js --config jest.config.js",
     "test:js:watch": "wp-scripts test-unit-js --config jest.config.js --watch",
     "test:js:coverage": "wp-scripts test-unit-js --config jest.config.js --coverage",
     "release": "npm run make-pot && bash bin/build.sh free",
-    "make-pot": "wp i18n make-pot . languages/wpactpro-shipping-rate-builder.pot --domain=wpactpro-shipping-rate-builder --exclude=vendor,node_modules,tests,bin,docs,client,addon,freemius --headers='{\"Report-Msgid-Bugs-To\":\"https://wordpress.org/support/plugin/wpactpro-shipping-rate-builder\"}' --package-name=\"Advanced Shipping Rate Builder\" && node bin/i18n/stabilise-pot.js",
-    "make-pot:pro": "wp i18n make-pot . languages/wpactpro-shipping-rate-builder.pot --domain=wpactpro-shipping-rate-builder --exclude=vendor,node_modules,tests,bin,docs,client,freemius --headers='{\"Report-Msgid-Bugs-To\":\"https://wordpress.org/support/plugin/wpactpro-shipping-rate-builder\"}' --package-name=\"Advanced Shipping Rate Builder Pro\" && node bin/i18n/stabilise-pot.js",
+    "release:pro": "npm run make-pot:pro && bash bin/build.sh pro && npm run make-pot",
+    "make-pot": "wp i18n make-pot . languages/wpactpro-shipping-rate-builder.pot --domain=wpactpro-shipping-rate-builder --exclude=vendor,node_modules,tests,bin,docs,client,addon,freemius,dist --headers='{\"Report-Msgid-Bugs-To\":\"https://wordpress.org/support/plugin/wpactpro-shipping-rate-builder\"}' --package-name=\"Advanced Shipping Rate Builder\" && node bin/i18n/stabilise-pot.js",
+    "env:start": "wp-env start",
+    "env:stop": "wp-env stop",
+    "env:destroy": "wp-env destroy",
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui",
+    "test:e2e:seed": "wp-env run tests-cli -- wp eval-file wp-content/plugins/wpactpro-shipping-rate-builder/tests/e2e/bin/seed.php",
+    "make-pot:pro": "wp i18n make-pot . languages/wpactpro-shipping-rate-builder.pot --domain=wpactpro-shipping-rate-builder --exclude=vendor,node_modules,tests,bin,docs,client,freemius,dist --headers='{\"Report-Msgid-Bugs-To\":\"https://wordpress.org/support/plugin/wpactpro-shipping-rate-builder\"}' --package-name=\"Advanced Shipping Rate Builder Pro\" && node bin/i18n/stabilise-pot.js",
     "demo:seed": "wp-env run cli -- wp eval-file wp-content/plugins/wpactpro-shipping-rate-builder/bin/demo/seed-demo.php"
   },
   "devDependencies": {

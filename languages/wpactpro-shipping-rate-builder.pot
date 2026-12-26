@@ -2,14 +2,14 @@
 # This file is distributed under the GPL v2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Advanced Shipping Rate Builder 1.10.1\n"
+"Project-Id-Version: Advanced Shipping Rate Builder Pro 1.11.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/wpactpro-shipping-rate-builder\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-07T06:23:14+00:00\n"
+"POT-Creation-Date: 2026-12-25T15:11:08+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.7.1\n"
 "X-Domain: wpactpro-shipping-rate-builder\n"
@@ -34,8 +34,193 @@ msgstr ""
 msgid "https://profiles.wordpress.org/actpro/"
 msgstr ""
 
+#. translators: %s: minimum required version.
+#: addon/addon.php:31
+msgid "Advanced Shipping Rate Builder Pro requires Advanced Shipping Rate Builder %s or newer."
+msgstr ""
+
+#: addon/Admin/DecisionMetaBox.php:70
+msgid "Shipping rule decision"
+msgstr ""
+
+#: addon/Admin/DecisionMetaBox.php:126
+msgid "A shipping decision was recorded for this order, but it cannot be read by this version of the plugin."
+msgstr ""
+
+#. translators: %s: comma-separated product names.
+#: addon/Admin/DecisionMetaBox.php:169
+msgid "Some items had no dimensions set, so dimensional rules were skipped: %s"
+msgstr ""
+
+#: addon/Admin/DecisionMetaBox.php:181
+msgid "The shopper chose a shipping rate that was not one of these rules."
+msgstr ""
+
+#: addon/Admin/DecisionMetaBox.php:191
+msgid "Chosen:"
+msgstr ""
+
+#. translators: %s: the formatted cost.
+#: addon/Admin/DecisionMetaBox.php:218
+msgid "Matched, but charged nothing — this rule is in shadow mode (%s)"
+msgstr ""
+
+#. translators: %s: the formatted cost.
+#: addon/Admin/DecisionMetaBox.php:226
+msgid "Matched — added to the rate as a surcharge (%s)"
+msgstr ""
+
+#: addon/Admin/DecisionMetaBox.php:231
+#: build/index.js:47
+msgid "Matched"
+msgstr ""
+
+#. translators: %s: the condition label that failed.
+#. translators: %s: condition label.
+#: addon/Admin/DecisionMetaBox.php:247
+#: build/index.js:48
+msgid "Failed: %s"
+msgstr ""
+
+#: addon/Admin/DecisionMetaBox.php:253
+#: build/index.js:44
+msgid "Rule is disabled"
+msgstr ""
+
+#: addon/Admin/DecisionMetaBox.php:257
+#: build/index.js:44
+msgid "Rule errored and was skipped"
+msgstr ""
+
+#: addon/Admin/DecisionMetaBox.php:262
+#: build/index.js:44
+msgid "No dimensional weight divisor set — add it on the Settings tab"
+msgstr ""
+
+#: addon/Admin/DecisionMetaBox.php:263
+#: build/index.js:44
+msgid "A product in the cart has no dimensions, so billable weight could not be measured"
+msgstr ""
+
+#: addon/Admin/DecisionMetaBox.php:266
+#: build/index.js:48
+msgid "Skipped"
+msgstr ""
+
+#: addon/Admin/DecisionMetaBox.php:290
+msgid "no charge recorded"
+msgstr ""
+
+#: addon/Conditions/CartVolume.php:19
+#: src/Admin/ProFeatures.php:64
+#: build/index.js:46
+msgid "Cart volume"
+msgstr ""
+
+#: addon/Conditions/CategorySubtotal.php:26
+#: src/Admin/ProFeatures.php:59
+msgid "Category subtotal"
+msgstr ""
+
+#: addon/Conditions/ContainsAttribute.php:22
+#: src/Admin/ProFeatures.php:58
+msgid "Cart contains attribute"
+msgstr ""
+
+#: addon/Conditions/ContainsAttribute.php:28
+msgid "Values of global attributes (Products > Attributes). A variation counts with its own value."
+msgstr ""
+
+#: addon/Conditions/ContainsVariation.php:22
+#: src/Admin/ProFeatures.php:57
+msgid "Cart contains variation"
+msgstr ""
+
+#: addon/Conditions/CouponApplied.php:19
+#: src/Admin/ProFeatures.php:69
+msgid "Coupon applied"
+msgstr ""
+
+#: addon/Conditions/CustomerRole.php:19
+#: src/Admin/ProFeatures.php:56
+msgid "Customer role"
+msgstr ""
+
+#: addon/Conditions/DateWindow.php:18
+#: src/Admin/ProFeatures.php:66
+msgid "Date range"
+msgstr ""
+
+#: addon/Conditions/DayOfWeek.php:20
+#: src/Admin/ProFeatures.php:67
+msgid "Day of week"
+msgstr ""
+
+#: addon/Conditions/DestinationCity.php:22
+#: src/Admin/ProFeatures.php:62
+#: build/index.js:46
+msgid "Destination city"
+msgstr ""
+
+#: addon/Conditions/DestinationCity.php:27
+msgid "Cambridge, Oxford"
+msgstr ""
+
+#: addon/Conditions/DestinationCity.php:28
+msgid "Separate with commas."
+msgstr ""
+
+#: addon/Conditions/DestinationPostcode.php:23
+#: src/Admin/ProFeatures.php:61
+#: build/index.js:46
+msgid "Destination postcode"
+msgstr ""
+
+#: addon/Conditions/DestinationPostcode.php:28
+msgid "CB23 6DH, CB2*, 90210...99000"
+msgstr ""
+
+#: addon/Conditions/DestinationPostcode.php:29
+msgid "Separate with commas. Wildcards and ranges work exactly as they do in WooCommerce shipping zones."
+msgstr ""
+
+#: addon/Conditions/DimensionalWeight.php:22
+#: src/Admin/ProFeatures.php:63
+#: build/index.js:44
+msgid "Dimensional weight"
+msgstr ""
+
+#: addon/Conditions/DimensionalWeight.php:27
+msgid "Size converted to weight with the divisor on the Settings tab. Set the divisor first, or this condition never matches."
+msgstr ""
+
+#: addon/Conditions/MaxDimension.php:18
+#: src/Admin/ProFeatures.php:65
+#: build/index.js:46
+msgid "Longest side in cart"
+msgstr ""
+
+#: addon/Conditions/SpecificCustomer.php:23
+#: src/Admin/ProFeatures.php:60
+msgid "Specific customer"
+msgstr ""
+
+#: addon/Conditions/SpecificCustomer.php:29
+msgid "Only signed-in customers can match. A guest checking out matches no rule here, whichever comparison you choose."
+msgstr ""
+
+#: addon/Conditions/TimeWindow.php:18
+#: src/Admin/ProFeatures.php:68
+msgid "Time of day"
+msgstr ""
+
+#. translators: 1: attribute name, e.g. Size; 2: value, e.g. XL.
+#: addon/Lookup/AttributeTerms.php:56
+msgid "%1$s: %2$s"
+msgstr ""
+
 #: src/Admin/Menu.php:119
-#: build/index.js:42
+#: build/index.js:48
 msgid "Settings"
 msgstr ""
 
@@ -48,7 +233,7 @@ msgid "Support"
 msgstr ""
 
 #: src/Admin/Menu.php:157
-#: build/index.js:42
+#: build/index.js:48
 msgid "Rate builder"
 msgstr ""
 
@@ -56,13 +241,9 @@ msgstr ""
 msgid "Sample: Free shipping over 100"
 msgstr ""
 
-#: src/Admin/Onboarding.php:92
-#: build/index.js:20
+#: src/Admin/Onboarding.php:93
+#: build/index.js:24
 msgid "Free shipping"
-msgstr ""
-
-#: src/Admin/ProFeatures.php:56
-msgid "Customer role"
 msgstr ""
 
 #: src/Admin/ProFeatures.php:56
@@ -70,135 +251,102 @@ msgid "Different rates for wholesale or B2B buyers."
 msgstr ""
 
 #: src/Admin/ProFeatures.php:57
-msgid "Category subtotal"
+msgid "Target one exact variation, like the XL blue hoodie."
 msgstr ""
 
-#: src/Admin/ProFeatures.php:57
+#: src/Admin/ProFeatures.php:58
+msgid "Target an attribute value across every product, like Size: XL."
+msgstr ""
+
+#: src/Admin/ProFeatures.php:59
 msgid "A threshold on part of the cart — e.g. free shipping once one category reaches an amount."
 msgstr ""
 
-#: src/Admin/ProFeatures.php:58
-msgid "Specific customer"
-msgstr ""
-
-#: src/Admin/ProFeatures.php:58
+#: src/Admin/ProFeatures.php:60
 msgid "One named account’s own negotiated rate."
 msgstr ""
 
-#: src/Admin/ProFeatures.php:59
-#: build/index.js:40
-msgid "Destination postcode"
-msgstr ""
-
-#: src/Admin/ProFeatures.php:59
+#: src/Admin/ProFeatures.php:61
 msgid "Charge differently inside one zone — wildcards and ranges."
 msgstr ""
 
-#: src/Admin/ProFeatures.php:60
-#: build/index.js:40
-msgid "Destination city"
-msgstr ""
-
-#: src/Admin/ProFeatures.php:60
+#: src/Admin/ProFeatures.php:62
 msgid "Target a city without building a second zone."
 msgstr ""
 
-#: src/Admin/ProFeatures.php:61
-#: build/index.js:38
-msgid "Dimensional weight"
-msgstr ""
-
-#: src/Admin/ProFeatures.php:61
+#: src/Admin/ProFeatures.php:63
 msgid "Price bulky-but-light parcels the way couriers bill them."
 msgstr ""
 
-#: src/Admin/ProFeatures.php:62
-#: build/index.js:40
-msgid "Cart volume"
-msgstr ""
-
-#: src/Admin/ProFeatures.php:62
+#: src/Admin/ProFeatures.php:64
 msgid "Total length × width × height across the cart."
 msgstr ""
 
-#: src/Admin/ProFeatures.php:63
-#: build/index.js:40
-msgid "Longest side in cart"
-msgstr ""
-
-#: src/Admin/ProFeatures.php:63
+#: src/Admin/ProFeatures.php:65
 msgid "Oversize surcharges on a single long item."
 msgstr ""
 
-#: src/Admin/ProFeatures.php:64
-msgid "Date range"
-msgstr ""
-
-#: src/Admin/ProFeatures.php:64
+#: src/Admin/ProFeatures.php:66
 msgid "Seasonal, holiday or weekend-only rates."
 msgstr ""
 
-#: src/Admin/ProFeatures.php:65
-msgid "Day of week"
-msgstr ""
-
-#: src/Admin/ProFeatures.php:65
+#: src/Admin/ProFeatures.php:67
 msgid "Charge differently on chosen days."
 msgstr ""
 
-#: src/Admin/ProFeatures.php:66
-msgid "Time of day"
-msgstr ""
-
-#: src/Admin/ProFeatures.php:66
+#: src/Admin/ProFeatures.php:68
 msgid "Cut-off times, in your store’s timezone."
 msgstr ""
 
-#: src/Admin/ProFeatures.php:67
-msgid "Coupon applied"
-msgstr ""
-
-#: src/Admin/ProFeatures.php:67
+#: src/Admin/ProFeatures.php:69
 msgid "Tie free shipping to a promo code."
 msgstr ""
 
-#: src/Admin/ProFeatures.php:75
+#: src/Admin/ProFeatures.php:77
 msgid "Shipping decisions log"
 msgstr ""
 
-#: src/Admin/ProFeatures.php:75
+#: src/Admin/ProFeatures.php:77
 msgid "See on any order which rule set the rate, and why the others did not."
 msgstr ""
 
-#: src/Admin/ProFeatures.php:76
+#: src/Admin/ProFeatures.php:78
 msgid "Shadow mode"
 msgstr ""
 
-#: src/Admin/ProFeatures.php:76
+#: src/Admin/ProFeatures.php:78
 msgid "Test a price change against real traffic without charging anyone."
 msgstr ""
 
-#: src/Admin/ProFeatures.php:77
+#: src/Admin/ProFeatures.php:79
+msgid "Billable weight pricing"
+msgstr ""
+
+#: src/Admin/ProFeatures.php:79
+msgid "Charge by the larger of actual and dimensional weight, the way couriers bill."
+msgstr ""
+
+#: src/Admin/ProFeatures.php:80
 msgid "Surcharge rules"
 msgstr ""
 
-#: src/Admin/ProFeatures.php:77
+#: src/Admin/ProFeatures.php:80
 msgid "Add a handling fee on top of every rate instead of competing with them."
 msgstr ""
 
-#: src/Admin/ProFeatures.php:78
+#: src/Admin/ProFeatures.php:81
 msgid "Rule warnings"
 msgstr ""
 
-#: src/Admin/ProFeatures.php:78
+#: src/Admin/ProFeatures.php:81
 msgid "Told when a rule can never apply, or points at a deleted zone."
 msgstr ""
 
-#: src/Admin/ProFeatures.php:79
+#: src/Admin/ProFeatures.php:82
 msgid "OR condition groups"
 msgstr ""
 
-#: src/Admin/ProFeatures.php:79
+#: src/Admin/ProFeatures.php:82
 msgid "One rule that matches several different carts."
 msgstr ""
 
@@ -224,12 +372,12 @@ msgid "Deleted."
 msgstr ""
 
 #: src/Domain/Condition/CartSubtotal.php:15
-#: build/index.js:28
+#: build/index.js:32
 msgid "Cart subtotal"
 msgstr ""
 
 #: src/Domain/Condition/CartWeight.php:15
-#: build/index.js:28
+#: build/index.js:32
 msgid "Cart weight"
 msgstr ""
 
@@ -245,146 +393,155 @@ msgstr ""
 msgid "Cart contains shipping class"
 msgstr ""
 
+#: src/Domain/Condition/ContainsTag.php:20
+msgid "Cart contains tag"
+msgstr ""
+
 #: src/Domain/Condition/ItemQuantity.php:15
-#: build/index.js:28
+#: build/index.js:32
 msgid "Item quantity"
 msgstr ""
 
 #: src/Domain/Resolution/PriorityOnly.php:13
-#: build/index.js:38
+#: build/index.js:44
 msgid "Only the highest rule applies"
 msgstr ""
 
 #: src/Domain/Resolution/PriorityOnly.php:17
-#: build/index.js:38
+#: build/index.js:44
 msgid "Rules are checked top to bottom; the first match sets the rate."
 msgstr ""
 
 #: src/Domain/Resolution/ShowAll.php:13
-#: build/index.js:38
+#: build/index.js:44
 msgid "Show all matching rates"
 msgstr ""
 
 #: src/Domain/Resolution/ShowAll.php:17
-#: build/index.js:38
+#: build/index.js:44
 msgid "Every rule that matches the cart offers its rate — the customer picks."
 msgstr ""
 
 #: src/Domain/RuleDocumentSanitizer.php:35
-#: build/index.js:24
+#: build/index.js:28
 msgid "Give the rule a name."
 msgstr ""
 
-#: src/Domain/RuleDocumentSanitizer.php:121
+#: src/Domain/RuleDocumentSanitizer.php:122
 msgid "Unknown condition type."
 msgstr ""
 
-#: src/Domain/RuleDocumentSanitizer.php:126
+#: src/Domain/RuleDocumentSanitizer.php:127
 msgid "This comparison is not available for the selected condition."
 msgstr ""
 
-#: src/Domain/RuleDocumentSanitizer.php:137
-#: build/index.js:24
+#: src/Domain/RuleDocumentSanitizer.php:138
+#: build/index.js:28
 msgid "Enter a value."
 msgstr ""
 
-#: src/Domain/RuleDocumentSanitizer.php:145
-#: build/index.js:24
+#: src/Domain/RuleDocumentSanitizer.php:146
+#: build/index.js:28
 msgid "Choose at least one category."
 msgstr ""
 
-#: src/Domain/RuleDocumentSanitizer.php:155
-#: src/Domain/RuleDocumentSanitizer.php:203
-#: build/index.js:24
+#: src/Domain/RuleDocumentSanitizer.php:156
+#: src/Domain/RuleDocumentSanitizer.php:204
+#: build/index.js:28
 msgid "Enter both a minimum and a maximum."
 msgstr ""
 
-#: src/Domain/RuleDocumentSanitizer.php:167
-#: build/index.js:24
+#: src/Domain/RuleDocumentSanitizer.php:168
+#: build/index.js:28
 msgid "The start date must be on or before the end date."
 msgstr ""
 
-#: src/Domain/RuleDocumentSanitizer.php:177
-#: build/index.js:24
+#: src/Domain/RuleDocumentSanitizer.php:178
+#: build/index.js:28
 msgid "Choose at least one option."
 msgstr ""
 
-#: src/Domain/RuleDocumentSanitizer.php:210
-#: build/index.js:24
+#: src/Domain/RuleDocumentSanitizer.php:211
+#: build/index.js:28
 msgid "The minimum must not be more than the maximum."
 msgstr ""
 
-#: src/Domain/RuleDocumentSanitizer.php:216
-#: build/index.js:24
+#: src/Domain/RuleDocumentSanitizer.php:217
+#: build/index.js:28
 msgid "Enter a number."
 msgstr ""
 
-#: src/Domain/RuleDocumentSanitizer.php:235
-#: build/index.js:24
-#: build/index.js:38
+#: src/Domain/RuleDocumentSanitizer.php:236
+#: build/index.js:28
+#: build/index.js:44
 msgid "Enter a number of 0 or more."
 msgstr ""
 
-#: src/Domain/RuleDocumentSanitizer.php:237
-#: build/index.js:24
+#: src/Domain/RuleDocumentSanitizer.php:238
+#: build/index.js:28
 msgid "Enter a whole number."
 msgstr ""
 
-#: src/Domain/RuleDocumentSanitizer.php:250
-#: build/index.js:24
+#: src/Domain/RuleDocumentSanitizer.php:251
+#: build/index.js:28
 msgid "Enter a date."
 msgstr ""
 
-#: src/Domain/RuleDocumentSanitizer.php:253
-#: build/index.js:24
+#: src/Domain/RuleDocumentSanitizer.php:254
+#: build/index.js:28
 msgid "Enter a time."
 msgstr ""
 
-#: src/Domain/RuleDocumentSanitizer.php:260
+#: src/Domain/RuleDocumentSanitizer.php:261
 msgid "Unknown cost type."
 msgstr ""
 
-#: src/Domain/RuleDocumentSanitizer.php:266
-#: build/index.js:24
+#: src/Domain/RuleDocumentSanitizer.php:267
+#: build/index.js:28
 msgid "The amount can’t be negative."
 msgstr ""
 
-#: src/Domain/RuleDocumentSanitizer.php:273
-#: build/index.js:24
+#: src/Domain/RuleDocumentSanitizer.php:274
+#: build/index.js:28
 msgid "The free shipping amount can’t be negative."
 msgstr ""
 
+#: src/Domain/RuleDocumentSanitizer.php:286
+#: build/index.js:28
+msgid "The per-item amount can’t be negative."
+msgstr ""
+
 #. translators: %d: maximum number of tiers.
-#: src/Domain/RuleDocumentSanitizer.php:281
+#: src/Domain/RuleDocumentSanitizer.php:297
 msgid "Up to %d tiers are supported."
 msgstr ""
 
-#: src/Domain/RuleDocumentSanitizer.php:298
-#: build/index.js:24
+#: src/Domain/RuleDocumentSanitizer.php:314
+#: build/index.js:28
 msgid "Tier values can’t be negative."
 msgstr ""
 
-#: src/Domain/RuleDocumentSanitizer.php:301
-#: build/index.js:24
+#: src/Domain/RuleDocumentSanitizer.php:317
+#: build/index.js:28
 msgid "A tier’s “to” value must not be less than its “from” value."
 msgstr ""
 
 #. translators: %s: formatted amount remaining.
-#: src/Frontend/ProgressBar.php:89
-#: src/Frontend/ProgressBar.php:133
+#: src/Frontend/ProgressBar.php:95
+#: src/Frontend/ProgressBar.php:139
 msgid "Add %s more for free shipping"
 msgstr ""
 
-#: src/Frontend/ProgressBar.php:90
-#: src/Frontend/ProgressBar.php:137
+#: src/Frontend/ProgressBar.php:96
+#: src/Frontend/ProgressBar.php:143
 msgid "🎉 You’ve unlocked free shipping"
 msgstr ""
 
-#: src/Integration/ShippingMethod.php:15
+#: src/Integration/ShippingMethod.php:27
 msgid "Shipping Rate Builder"
 msgstr ""
 
-#: src/Integration/ShippingMethod.php:16
+#: src/Integration/ShippingMethod.php:28
 msgid "Rates produced by your Shipping Rate Builder rules."
 msgstr ""
 
@@ -401,37 +558,37 @@ msgid "Rule not found."
 msgstr ""
 
 #. translators: %d: rule id.
-#: src/Rest/SimulateController.php:114
-#: build/index.js:20
+#: src/Rest/SimulateController.php:117
+#: build/index.js:24
 msgid "Rule #%d"
 msgstr ""
 
-#: wpactpro-shipping-rate-builder.php:118
+#: wpactpro-shipping-rate-builder.php:123
 msgid "Advanced Shipping Rate Builder requires WooCommerce to be installed and active."
 msgstr ""
 
 #: build/index.js:1
-#: build/index.js:25
+#: build/index.js:29
 msgid "is over"
 msgstr ""
 
 #: build/index.js:1
-#: build/index.js:25
+#: build/index.js:29
 msgid "is under"
 msgstr ""
 
 #: build/index.js:1
-#: build/index.js:25
+#: build/index.js:29
 msgid "is at least"
 msgstr ""
 
 #: build/index.js:1
-#: build/index.js:25
+#: build/index.js:29
 msgid "is at most"
 msgstr ""
 
 #: build/index.js:1
-#: build/index.js:25
+#: build/index.js:29
 msgid "is between"
 msgstr ""
 
@@ -444,6 +601,24 @@ msgstr[1] ""
 #: build/index.js:1
 msgid "category"
 msgid_plural "categories"
+msgstr[0] ""
+msgstr[1] ""
+
+#: build/index.js:1
+msgid "tag"
+msgid_plural "tags"
+msgstr[0] ""
+msgstr[1] ""
+
+#: build/index.js:1
+msgid "variation"
+msgid_plural "variations"
+msgstr[0] ""
+msgstr[1] ""
+
+#: build/index.js:1
+msgid "attribute value"
+msgid_plural "attribute values"
 msgstr[0] ""
 msgstr[1] ""
 
@@ -475,1082 +650,1135 @@ msgstr ""
 msgid "%1$s per %2$s"
 msgstr ""
 
-#. translators: %s: percentage number.
+#. translators: 1: amount, 2: weight unit. Billable weight is the larger of actual and dimensional weight.
 #: build/index.js:4
+msgid "%1$s per billable %2$s"
+msgstr ""
+
+#. translators: %s: percentage number.
+#: build/index.js:5
 msgid "%s%% of the cart subtotal"
 msgstr ""
 
 #. translators: %s: amount.
-#: build/index.js:5
+#: build/index.js:6
 msgid "%s flat"
 msgstr ""
 
+#. translators: 1: base cost text, e.g. "€5.00 flat"; 2: amount per item.
+#: build/index.js:7
+msgid "%1$s plus %2$s per item"
+msgstr ""
+
 #. translators: 1: amount range, 2: metric list (e.g. "cart weight").
-#: build/index.js:6
+#: build/index.js:8
 msgid "%1$s depending on %2$s"
 msgstr ""
 
 #. translators: 1: base cost, 2: amount range, 3: metric list.
-#: build/index.js:7
+#: build/index.js:9
 msgid "%1$s, plus %2$s depending on %3$s"
 msgstr ""
 
-#: build/index.js:7
+#: build/index.js:9
 msgid "nothing (free shipping)"
 msgstr ""
 
 #. translators: %s: "product", "category" or "shipping class".
-#: build/index.js:8
+#: build/index.js:10
 msgid "the cart doesn’t contain the selected %s"
 msgstr ""
 
 #. translators: 1: number of selections, 2: "products", "categories" or "shipping classes".
-#: build/index.js:9
+#: build/index.js:11
 msgid "the cart contains none of the %1$d selected %2$s"
 msgstr ""
 
 #. translators: %s: "product", "category" or "shipping class".
-#: build/index.js:10
+#: build/index.js:12
 msgid "the cart contains the selected %s"
 msgstr ""
 
 #. translators: 1: number of selections, 2: "products", "categories" or "shipping classes".
-#: build/index.js:11
+#: build/index.js:13
 msgid "the cart contains any of the %1$d selected %2$s"
 msgstr ""
 
 #. translators: 1: lower bound, 2: upper bound.
-#: build/index.js:12
-#: build/index.js:15
+#: build/index.js:14
+#: build/index.js:17
 msgid "%1$s and %2$s"
 msgstr ""
 
 #. translators: 1: comparison such as "is at least", 2: amount.
-#: build/index.js:13
+#: build/index.js:15
 msgid "the subtotal of the selected category %1$s %2$s"
 msgstr ""
 
 #. translators: 1: number of categories, 2: comparison such as "is at least", 3: amount.
-#: build/index.js:14
+#: build/index.js:16
 msgid "the subtotal of the %1$d selected categories %2$s %3$s"
 msgstr ""
 
-#: build/index.js:15
+#: build/index.js:17
 msgid " and "
 msgstr ""
 
-#: build/index.js:15
+#: build/index.js:17
 msgid ", or when "
 msgstr ""
 
 #. translators: 1: what is charged, 2: the conditions.
-#: build/index.js:16
+#: build/index.js:18
 msgid "Charges %1$s when %2$s"
 msgstr ""
 
 #. translators: %s: what is charged.
-#: build/index.js:17
+#: build/index.js:19
 msgid "Charges %s on every order"
 msgstr ""
 
 #. translators: %s: amount.
-#: build/index.js:18
+#: build/index.js:20
 msgid "free from %s"
 msgstr ""
 
 #. translators: %s: comma-separated zone names.
-#: build/index.js:19
+#: build/index.js:21
 msgid "in %s"
 msgstr ""
 
 #. translators: %s: amount.
-#: build/index.js:20
+#: build/index.js:22
 msgid "%s/item"
 msgstr ""
 
-#: build/index.js:20
+#. translators: 1: amount, 2: weight unit.
+#: build/index.js:23
+msgid "%1$s/billable %2$s"
+msgstr ""
+
+#. translators: 1: base rate, e.g. "€5.00"; 2: amount per item.
+#: build/index.js:24
+msgid "%1$s + %2$s/item"
+msgstr ""
+
+#: build/index.js:24
 msgid "Free shipping over an amount"
 msgstr ""
 
-#: build/index.js:20
+#: build/index.js:24
 msgid "Shipping becomes free once the cart total reaches your amount."
 msgstr ""
 
-#: build/index.js:20
+#: build/index.js:24
 msgid "Free shipping over 100"
 msgstr ""
 
-#: build/index.js:20
+#: build/index.js:24
 msgid "Rate based on weight"
 msgstr ""
 
-#: build/index.js:20
+#: build/index.js:24
 msgid "Charge per kg — e.g. heavy carts cost more to ship."
 msgstr ""
 
-#: build/index.js:20
+#: build/index.js:24
 msgid "Weight-based rate"
 msgstr ""
 
-#: build/index.js:20
+#: build/index.js:24
 msgid "Standard delivery"
 msgstr ""
 
-#: build/index.js:20
+#: build/index.js:24
 msgid "Weight-tiered rates"
 msgstr ""
 
-#: build/index.js:20
+#: build/index.js:24
 msgid "A different price for each weight range (0–5 kg, 5–20 kg, …)."
 msgstr ""
 
-#: build/index.js:20
+#: build/index.js:24
 msgid "Charge per item"
 msgstr ""
 
-#: build/index.js:20
+#: build/index.js:24
 msgid "A price multiplied by how many items are in the cart."
 msgstr ""
 
-#: build/index.js:20
+#: build/index.js:24
 msgid "Per-item rate"
 msgstr ""
 
-#: build/index.js:20
-#: build/index.js:28
+#: build/index.js:24
+#: build/index.js:32
 msgid "Delivery"
 msgstr ""
 
-#: build/index.js:20
+#: build/index.js:24
 msgid "Fee for products or categories"
 msgstr ""
 
-#: build/index.js:20
+#: build/index.js:24
 msgid "Add a surcharge when specific items are in the cart."
 msgstr ""
 
-#: build/index.js:20
+#: build/index.js:24
 msgid "Category surcharge"
 msgstr ""
 
-#: build/index.js:20
+#: build/index.js:24
 msgid "Special handling"
 msgstr ""
 
-#: build/index.js:20
+#: build/index.js:24
 msgid "Small order fee"
 msgstr ""
 
-#: build/index.js:20
+#: build/index.js:24
 msgid "Add a fee when the cart total is under an amount."
 msgstr ""
 
-#: build/index.js:20
+#: build/index.js:24
 msgid "Percent of cart total"
 msgstr ""
 
-#: build/index.js:20
+#: build/index.js:24
 msgid "Shipping calculated as a percentage of the cart subtotal."
 msgstr ""
 
-#: build/index.js:20
+#: build/index.js:24
 msgid "Percentage rate"
 msgstr ""
 
-#: build/index.js:20
+#: build/index.js:24
 msgid "Shipping & handling"
 msgstr ""
 
-#: build/index.js:20
+#: build/index.js:24
 msgid "Flat rate for a region"
 msgstr ""
 
-#: build/index.js:20
+#: build/index.js:24
 msgid "One fixed price for a shipping zone you choose."
 msgstr ""
 
-#: build/index.js:20
+#: build/index.js:24
 msgid "Regional flat rate"
 msgstr ""
 
-#: build/index.js:20
+#: build/index.js:24
 msgid "Show only this rate when it applies"
 msgstr ""
 
-#: build/index.js:20
+#: build/index.js:24
 msgid "When this rule matches, all other shipping options are hidden."
 msgstr ""
 
-#: build/index.js:20
+#: build/index.js:24
 msgid "Exclusive rate"
 msgstr ""
 
-#: build/index.js:20
+#: build/index.js:24
 msgid "Start from scratch"
 msgstr ""
 
-#: build/index.js:20
+#: build/index.js:24
 msgid "An empty rule — set your own conditions and price."
 msgstr ""
 
-#: build/index.js:20
+#: build/index.js:24
 msgid "New rule"
 msgstr ""
 
-#: build/index.js:20
+#: build/index.js:24
 msgid "Reordering failed — restoring the saved order."
 msgstr ""
 
-#: build/index.js:20
+#: build/index.js:24
 msgid "First matching rule wins."
 msgstr ""
 
-#: build/index.js:20
+#: build/index.js:24
 msgid "Every matching rule offers its rate — the customer picks."
 msgstr ""
 
-#: build/index.js:20
-#: build/index.js:40
+#: build/index.js:24
+#: build/index.js:46
 msgid "Loading rules…"
 msgstr ""
 
-#: build/index.js:20
+#: build/index.js:24
 msgid "Create your first rule"
 msgstr ""
 
-#: build/index.js:20
+#: build/index.js:24
 msgid "Pick a goal — we’ll pre-fill a working rule you can adjust."
 msgstr ""
 
-#: build/index.js:20
+#: build/index.js:24
 msgid "Search rules"
 msgstr ""
 
-#: build/index.js:20
+#: build/index.js:24
 msgid "Search rules…"
 msgstr ""
 
-#: build/index.js:20
-#: build/index.js:37
+#: build/index.js:24
+#: build/index.js:42
 msgid "Status"
 msgstr ""
 
-#: build/index.js:20
+#: build/index.js:24
 msgid "All statuses"
 msgstr ""
 
-#: build/index.js:20
-#: build/index.js:37
+#: build/index.js:24
+#: build/index.js:42
 msgid "Active"
 msgstr ""
 
-#: build/index.js:20
-#: build/index.js:23
-#: build/index.js:37
+#: build/index.js:24
+#: build/index.js:27
+#: build/index.js:42
 msgid "Inactive"
 msgstr ""
 
-#: build/index.js:20
-#: build/index.js:23
+#: build/index.js:24
+#: build/index.js:27
 msgid "Shadow"
 msgstr ""
 
-#: build/index.js:20
+#: build/index.js:24
 msgid "Add rule"
 msgstr ""
 
-#: build/index.js:20
+#: build/index.js:24
 msgid "Reorder"
 msgstr ""
 
-#: build/index.js:20
-#: build/index.js:41
+#: build/index.js:24
+#: build/index.js:47
 msgid "Rule"
 msgstr ""
 
-#: build/index.js:20
-#: build/index.js:37
+#: build/index.js:24
+#: build/index.js:42
 msgid "Zones"
 msgstr ""
 
-#: build/index.js:20
-#: build/index.js:41
+#: build/index.js:24
+#: build/index.js:47
 msgid "Rate"
 msgstr ""
 
-#: build/index.js:20
+#: build/index.js:24
 msgid "Enabled"
 msgstr ""
 
-#: build/index.js:20
+#: build/index.js:24
 msgid "Actions"
 msgstr ""
 
-#: build/index.js:20
+#: build/index.js:24
 msgid "No rules match your filters."
 msgstr ""
 
-#: build/index.js:20
+#: build/index.js:24
 msgid "This rule never applies: it is limited to selected zones, but no zones are selected."
 msgstr ""
 
 #. translators: %s: comma-separated zone ids.
-#: build/index.js:21
+#: build/index.js:25
 msgid "This rule never applies: the zones it targets no longer exist (%s). They were probably deleted in WooCommerce → Settings → Shipping."
 msgstr ""
 
 #. translators: %s: comma-separated zone ids.
-#: build/index.js:22
+#: build/index.js:26
 msgid "This rule still works, but it points at zones that no longer exist (%s) — worth tidying."
 msgstr ""
 
 #. translators: %s: the title of the rule above that always matches first.
-#: build/index.js:23
+#: build/index.js:27
 msgid "This rule never applies: “%s” is above it and matches every cart, so it always wins first."
 msgstr ""
 
-#: build/index.js:23
+#: build/index.js:27
 msgid "Drag to reorder"
 msgstr ""
 
-#: build/index.js:23
+#: build/index.js:27
 msgid "Needs attention"
 msgstr ""
 
-#: build/index.js:23
+#: build/index.js:27
 msgid "Needs review"
 msgstr ""
 
-#: build/index.js:23
+#: build/index.js:27
 msgid "Never applies"
 msgstr ""
 
-#: build/index.js:23
+#: build/index.js:27
 msgid "No live zone"
 msgstr ""
 
-#: build/index.js:23
+#: build/index.js:27
 msgid "This rule can’t be read. Edit it to fix the configuration."
 msgstr ""
 
-#: build/index.js:23
-#: build/index.js:37
+#: build/index.js:27
+#: build/index.js:42
 msgid "All zones"
 msgstr ""
 
-#: build/index.js:23
+#: build/index.js:27
 msgid "No zones selected"
 msgstr ""
 
 #. translators: %s: rule name.
-#: build/index.js:24
+#: build/index.js:28
 msgid "Enable “%s”"
 msgstr ""
 
-#: build/index.js:24
+#: build/index.js:28
 msgid "The rule couldn’t be updated."
 msgstr ""
 
-#: build/index.js:24
+#: build/index.js:28
 msgid "Rule actions"
 msgstr ""
 
-#: build/index.js:24
+#: build/index.js:28
 msgid "Edit"
 msgstr ""
 
-#: build/index.js:24
+#: build/index.js:28
 msgid "Rule duplicated (inactive until you enable it)."
 msgstr ""
 
-#: build/index.js:24
+#: build/index.js:28
 msgid "The rule couldn’t be duplicated."
 msgstr ""
 
-#: build/index.js:24
+#: build/index.js:28
 msgid "Duplicate"
 msgstr ""
 
-#: build/index.js:24
+#: build/index.js:28
 msgid "Move up"
 msgstr ""
 
-#: build/index.js:24
+#: build/index.js:28
 msgid "Move down"
 msgstr ""
 
 #. translators: %s: rule name.
-#: build/index.js:24
+#: build/index.js:28
 msgid "Delete “%s”? This can’t be undone."
 msgstr ""
 
-#: build/index.js:24
+#: build/index.js:28
 msgid "Rule deleted."
 msgstr ""
 
-#: build/index.js:24
+#: build/index.js:28
 msgid "The rule couldn’t be deleted."
 msgstr ""
 
-#: build/index.js:24
+#: build/index.js:28
 msgid "Delete"
 msgstr ""
 
-#: build/index.js:24
+#: build/index.js:28
 msgid "Rules are checked from top to bottom — drag rows to reorder."
 msgstr ""
 
-#: build/index.js:24
+#: build/index.js:28
 msgid "What should this rule do?"
 msgstr ""
 
-#: build/index.js:24
+#: build/index.js:28
 msgid "Enter an amount."
 msgstr ""
 
 #. translators: %s: numeric id of an item that no longer exists.
-#: build/index.js:25
+#: build/index.js:29
 msgid "#%s (unavailable)"
 msgstr ""
 
-#: build/index.js:25
+#: build/index.js:29
 msgid "Select options"
 msgstr ""
 
-#: build/index.js:25
+#: build/index.js:29
 msgid "Loading…"
 msgstr ""
 
-#: build/index.js:25
+#: build/index.js:29
 msgid "Any"
 msgstr ""
 
-#: build/index.js:25
+#: build/index.js:29
 msgid "Search products…"
 msgstr ""
 
-#: build/index.js:25
+#: build/index.js:29
 msgid "Search categories…"
 msgstr ""
 
-#: build/index.js:25
+#: build/index.js:29
+msgid "Search tags…"
+msgstr ""
+
+#: build/index.js:29
 msgid "Search shipping classes…"
 msgstr ""
 
-#: build/index.js:25
+#: build/index.js:29
 msgid "Value"
 msgstr ""
 
-#: build/index.js:25
+#: build/index.js:29
 msgid "Categories"
 msgstr ""
 
-#: build/index.js:25
+#: build/index.js:29
 msgid "Search…"
 msgstr ""
 
-#: build/index.js:25
+#: build/index.js:29
 msgid "Select…"
 msgstr ""
 
-#: build/index.js:25
-#: build/index.js:28
+#: build/index.js:29
+#: build/index.js:32
 msgid "From"
 msgstr ""
 
-#: build/index.js:25
+#: build/index.js:29
 msgid "and"
 msgstr ""
 
-#: build/index.js:25
-#: build/index.js:28
+#: build/index.js:29
+#: build/index.js:32
 msgid "To"
 msgstr ""
 
-#: build/index.js:25
+#: build/index.js:29
 msgid "This condition needs a newer version of the plugin."
 msgstr ""
 
-#: build/index.js:25
+#: build/index.js:29
 msgid "includes"
 msgstr ""
 
-#: build/index.js:25
+#: build/index.js:29
 msgid "does not include"
 msgstr ""
 
-#: build/index.js:25
+#: build/index.js:29
 msgid "Condition"
 msgstr ""
 
-#: build/index.js:25
+#: build/index.js:29
 msgid "Comparison"
 msgstr ""
 
-#: build/index.js:25
+#: build/index.js:29
 msgid "Remove condition"
 msgstr ""
 
-#: build/index.js:25
+#: build/index.js:29
 msgid "Rule is inactive"
 msgstr ""
 
 #. translators: %s: condition label.
-#: build/index.js:26
+#: build/index.js:30
 msgid "No match — failed: %s"
 msgstr ""
 
 #. translators: %d: number of conditions.
-#: build/index.js:27
+#: build/index.js:31
 msgid "%d condition matched"
 msgid_plural "%d conditions matched"
 msgstr[0] ""
 msgstr[1] ""
 
-#: build/index.js:27
+#: build/index.js:31
 msgid "free threshold met"
 msgstr ""
 
-#: build/index.js:27
+#: build/index.js:31
 msgid "No conditions — applies to every order"
 msgstr ""
 
 #. translators: %d: number of conditions.
-#: build/index.js:28
+#: build/index.js:32
 msgid "%d not previewed"
 msgid_plural "%d not previewed"
 msgstr[0] ""
 msgstr[1] ""
 
-#: build/index.js:28
+#: build/index.js:32
 msgid "added to other rates"
 msgstr ""
 
-#: build/index.js:28
+#: build/index.js:32
 msgid "Free"
 msgstr ""
 
-#: build/index.js:28
+#: build/index.js:32
 msgid "Checkout preview"
 msgstr ""
 
-#: build/index.js:28
+#: build/index.js:32
 msgid "Open a rule to preview it here."
 msgstr ""
 
-#: build/index.js:28
+#: build/index.js:32
 msgid "Other shipping methods are hidden by this rule."
 msgstr ""
 
-#: build/index.js:28
+#: build/index.js:32
 msgid "Other shipping methods are shown as usual."
 msgstr ""
 
-#: build/index.js:28
+#: build/index.js:32
 msgid "Uses the test cart from the Simulator tab. Unsaved changes are included."
 msgstr ""
 
-#: build/index.js:28
+#: build/index.js:32
 msgid "More ways to work with rules"
 msgstr ""
 
-#: build/index.js:28
+#: build/index.js:32
 msgid "Understand and test your rules before your customers do, with the Pro add-on."
 msgstr ""
 
-#: build/index.js:28
+#: build/index.js:32
 msgid "More ways to target rules"
 msgstr ""
 
-#: build/index.js:28
+#: build/index.js:32
 msgid "Unlock more condition types with the Pro add-on."
 msgstr ""
 
-#: build/index.js:28
+#: build/index.js:32
 msgid "See what’s in Pro"
 msgstr ""
 
-#: build/index.js:28
+#: build/index.js:32
 msgid "Add tiered extras"
 msgstr ""
 
-#: build/index.js:28
+#: build/index.js:32
 msgid "Amounts added on top of the price above, based on quantity, weight or subtotal ranges."
 msgstr ""
 
-#: build/index.js:28
+#: build/index.js:32
 msgid "Based on"
 msgstr ""
 
-#: build/index.js:28
+#: build/index.js:32
 msgid "No limit"
 msgstr ""
 
 #. translators: %s: currency symbol.
-#: build/index.js:29
+#: build/index.js:33
 msgid "Add (%s)"
 msgstr ""
 
-#: build/index.js:29
+#: build/index.js:33
 msgid "Per unit"
 msgstr ""
 
-#: build/index.js:29
+#: build/index.js:33
 msgid "Remove tier"
 msgstr ""
 
-#: build/index.js:29
+#: build/index.js:33
 msgid "the cart has"
 msgstr ""
 
-#: build/index.js:29
+#: build/index.js:33
 msgid "the cart weighs"
 msgstr ""
 
-#: build/index.js:29
+#: build/index.js:33
 msgid "the cart subtotal is"
 msgstr ""
 
-#: build/index.js:29
+#: build/index.js:33
 msgid "items"
 msgstr ""
 
 #. translators: 1: minimum value, 2: unit (items/kg/currency).
-#: build/index.js:30
+#: build/index.js:34
 msgid "%1$s %2$s or more"
 msgstr ""
 
 #. translators: 1: minimum value, 2: maximum value, 3: unit (items/kg/currency).
-#: build/index.js:31
+#: build/index.js:35
 msgid "%1$s–%2$s %3$s"
 msgstr ""
 
-#: build/index.js:31
+#: build/index.js:35
 msgid "for every item in the cart"
 msgstr ""
 
 #. translators: %s: weight unit.
-#: build/index.js:32
+#: build/index.js:36
 msgid "for every %s of total cart weight"
 msgstr ""
 
 #. translators: %s: one unit of the store currency, e.g. "$1".
-#: build/index.js:33
+#: build/index.js:37
 msgid "for every %s of the subtotal"
 msgstr ""
 
 #. translators: 1: amount, 2: "for every item…" phrase, 3: "the cart has" phrase, 4: range.
-#: build/index.js:34
+#: build/index.js:38
 msgid "Adds %1$s %2$s when %3$s %4$s."
 msgstr ""
 
 #. translators: 1: amount, 2: "the cart has" phrase, 3: range.
-#: build/index.js:35
+#: build/index.js:39
 msgid "Adds %1$s once when %2$s %3$s."
 msgstr ""
 
-#: build/index.js:35
+#: build/index.js:39
 msgid "Add tier"
 msgstr ""
 
-#: build/index.js:35
+#: build/index.js:39
 msgid "Up to 5 tiers per rule."
 msgstr ""
 
-#: build/index.js:35
+#: build/index.js:39
 msgid "Loading rule…"
 msgstr ""
 
-#: build/index.js:35
+#: build/index.js:39
 msgid "A flat amount per order"
 msgstr ""
 
-#: build/index.js:35
+#: build/index.js:39
 msgid "An amount per item"
 msgstr ""
 
 #. translators: %s: weight unit (kg/lb).
-#: build/index.js:36
+#: build/index.js:40
 msgid "An amount per %s"
 msgstr ""
 
-#: build/index.js:36
+#. translators: %s: weight unit (kg/lb). Billable weight is the larger of actual and dimensional weight.
+#: build/index.js:41
+msgid "An amount per billable %s"
+msgstr ""
+
+#: build/index.js:41
 msgid "A percentage of the cart subtotal"
 msgstr ""
 
-#: build/index.js:36
+#: build/index.js:41
 msgid "Percentage (%)"
 msgstr ""
 
 #. translators: %s: currency symbol.
-#: build/index.js:37
+#: build/index.js:42
 msgid "Amount (%s)"
 msgstr ""
 
-#: build/index.js:37
+#: build/index.js:42
 msgid "The rule wasn’t saved. Fix the fields marked below."
 msgstr ""
 
-#: build/index.js:37
+#: build/index.js:42
 msgid "Rule saved."
 msgstr ""
 
-#: build/index.js:37
+#: build/index.js:42
 msgid "The rule couldn’t be saved."
 msgstr ""
 
-#: build/index.js:37
-#: build/index.js:38
+#: build/index.js:42
+#: build/index.js:44
 msgid "Saving…"
 msgstr ""
 
-#: build/index.js:37
+#: build/index.js:42
 msgid "Save rule"
 msgstr ""
 
-#: build/index.js:37
+#: build/index.js:42
 msgid "← Back to rules"
 msgstr ""
 
-#: build/index.js:37
+#: build/index.js:42
 msgid "Rule name"
 msgstr ""
 
-#: build/index.js:37
+#: build/index.js:42
 msgid "Shadow — test without charging"
 msgstr ""
 
-#: build/index.js:37
+#: build/index.js:42
 msgid "Summary:"
 msgstr ""
 
-#: build/index.js:37
+#: build/index.js:42
 msgid "Where"
 msgstr ""
 
-#: build/index.js:37
+#: build/index.js:42
 msgid "The shipping zones this rule applies to."
 msgstr ""
 
-#: build/index.js:37
+#: build/index.js:42
 msgid "Selected zones"
 msgstr ""
 
-#: build/index.js:37
+#: build/index.js:42
 msgid "When"
 msgstr ""
 
-#: build/index.js:37
+#: build/index.js:42
 msgid "The rule applies when every condition in a group matches."
 msgstr ""
 
-#: build/index.js:37
+#: build/index.js:42
 msgid "or"
 msgstr ""
 
-#: build/index.js:37
+#: build/index.js:42
 msgid "Remove group"
 msgstr ""
 
-#: build/index.js:37
+#: build/index.js:42
 msgid "Add condition"
 msgstr ""
 
-#: build/index.js:37
+#: build/index.js:42
 msgid "No conditions — this rule applies to every order."
 msgstr ""
 
-#: build/index.js:37
+#: build/index.js:42
 msgid "Add an “or” group"
 msgstr ""
 
-#: build/index.js:37
+#: build/index.js:42
 msgid "Then"
 msgstr ""
 
-#: build/index.js:37
+#: build/index.js:42
 msgid "What to charge when the rule applies."
 msgstr ""
 
-#: build/index.js:37
+#: build/index.js:42
 msgid "Charge"
 msgstr ""
 
-#: build/index.js:37
+#. translators: %s: currency symbol.
+#: build/index.js:43
+msgid "Plus, per item (%s)"
+msgstr ""
+
+#: build/index.js:43
+msgid "Optional. Added once for every item in the cart, on top of the amount above."
+msgstr ""
+
+#: build/index.js:43
 msgid "Free when the cart subtotal reaches an amount"
 msgstr ""
 
 #. translators: %s: currency symbol.
-#: build/index.js:38
+#: build/index.js:44
 msgid "Free from (%s)"
 msgstr ""
 
-#: build/index.js:38
+#: build/index.js:44
 msgid "Show as"
 msgstr ""
 
-#: build/index.js:38
+#: build/index.js:44
 msgid "How the rate appears to customers at checkout."
 msgstr ""
 
-#: build/index.js:38
+#: build/index.js:44
 msgid "Label at checkout"
 msgstr ""
 
-#: build/index.js:38
+#: build/index.js:44
 msgid "e.g. Heavy item delivery"
 msgstr ""
 
-#: build/index.js:38
+#: build/index.js:44
 msgid "Leave blank to use the rule name."
 msgstr ""
 
-#: build/index.js:38
+#: build/index.js:44
+msgid "Delivery time"
+msgstr ""
+
+#: build/index.js:44
+msgid "e.g. 2–3 working days"
+msgstr ""
+
+#: build/index.js:44
+msgid "Optional. Shown under the rate."
+msgstr ""
+
+#: build/index.js:44
+msgid "Description"
+msgstr ""
+
+#: build/index.js:44
+msgid "e.g. Tracked, signature on delivery"
+msgstr ""
+
+#: build/index.js:44
+msgid "Optional. Shown under the rate once the customer selects it."
+msgstr ""
+
+#: build/index.js:44
 msgid "Add this to other rates instead of offering its own — a handling fee, not a delivery option"
 msgstr ""
 
-#: build/index.js:38
+#: build/index.js:44
 msgid "When this rule applies, hide other shipping methods"
 msgstr ""
 
-#: build/index.js:38
+#: build/index.js:44
 msgid "When several rules match"
 msgstr ""
 
-#: build/index.js:38
+#: build/index.js:44
 msgid "Cart and checkout"
 msgstr ""
 
-#: build/index.js:38
+#: build/index.js:44
 msgid "Show a free shipping progress bar"
 msgstr ""
 
-#: build/index.js:38
+#: build/index.js:44
 msgid "On the cart and checkout, when an active rule offers free shipping over an amount."
 msgstr ""
 
-#: build/index.js:38
+#: build/index.js:44
 msgid "Divisor"
 msgstr ""
 
-#: build/index.js:38
+#: build/index.js:44
 msgid "e.g. 5000"
 msgstr ""
 
-#: build/index.js:38
-msgid "Used by the Dimensional weight condition, which prices large, light parcels by their size. Copy this number from your courier’s rates — it is usually 5000 when you measure in cm and kg. Your Dimensional weight rules don’t apply until it is set."
+#: build/index.js:44
+msgid "Used by the Dimensional weight condition and by billable weight pricing, which charge large, light parcels by their size. Copy this number from your courier’s rates — it is usually 5000 when you measure in cm and kg. Rules that use either don’t apply until it is set."
 msgstr ""
 
-#: build/index.js:38
+#: build/index.js:44
 msgid "Uninstalling"
 msgstr ""
 
-#: build/index.js:38
+#: build/index.js:44
 msgid "Remove all plugin data when the plugin is deleted"
 msgstr ""
 
-#: build/index.js:38
+#: build/index.js:44
 msgid "Off by default so your rules survive reinstalls."
 msgstr ""
 
-#: build/index.js:38
+#: build/index.js:44
 msgid "Settings saved."
 msgstr ""
 
-#: build/index.js:38
+#: build/index.js:44
 msgid "Settings couldn’t be saved."
 msgstr ""
 
-#: build/index.js:38
+#: build/index.js:44
 msgid "Save settings"
 msgstr ""
 
-#: build/index.js:38
-msgid "Rule is disabled"
-msgstr ""
-
-#: build/index.js:38
+#: build/index.js:44
 msgid "Not targeted at this zone"
 msgstr ""
 
-#: build/index.js:38
+#: build/index.js:44
 msgid "Invalid configuration — edit the rule to fix it"
 msgstr ""
 
-#: build/index.js:38
-msgid "Rule errored and was skipped"
-msgstr ""
-
 #. translators: 1: category name, 2: currency symbol.
-#: build/index.js:39
+#: build/index.js:45
 msgid "%1$s subtotal (%2$s)"
 msgstr ""
 
 #. translators: %d: category id.
-#: build/index.js:40
+#: build/index.js:46
 msgid "Category #%d"
 msgstr ""
 
-#: build/index.js:40
+#: build/index.js:46
 msgid "Test cart"
 msgstr ""
 
-#: build/index.js:40
+#: build/index.js:46
 msgid "Describe a cart, then run it through your saved rules to see which apply and what they charge."
 msgstr ""
 
-#: build/index.js:40
+#: build/index.js:46
 msgid "Only the cart fields your rules actually use are shown."
 msgstr ""
 
-#: build/index.js:40
+#: build/index.js:46
 msgid "Subtotal"
 msgstr ""
 
-#: build/index.js:40
+#: build/index.js:46
 msgid "Weight"
 msgstr ""
 
-#: build/index.js:40
+#: build/index.js:46
 msgid "Item count"
 msgstr ""
 
-#: build/index.js:40
+#: build/index.js:46
 msgid "Customer ID"
 msgstr ""
 
-#: build/index.js:40
+#: build/index.js:46
 msgid "Destination country"
 msgstr ""
 
-#: build/index.js:40
+#: build/index.js:46
 msgid "Destination zone"
 msgstr ""
 
-#: build/index.js:40
+#: build/index.js:46
 msgid "Products in the cart"
 msgstr ""
 
-#: build/index.js:40
+#: build/index.js:46
 msgid "Categories in the cart"
 msgstr ""
 
-#: build/index.js:40
+#: build/index.js:46
+msgid "Tags in the cart"
+msgstr ""
+
+#: build/index.js:46
+msgid "Variations in the cart"
+msgstr ""
+
+#: build/index.js:46
+msgid "Attribute values in the cart"
+msgstr ""
+
+#: build/index.js:46
 msgid "Shipping classes in the cart"
 msgstr ""
 
-#: build/index.js:40
+#: build/index.js:46
 msgid "Some items have no dimensions set"
 msgstr ""
 
-#: build/index.js:40
+#: build/index.js:46
 msgid "Test product"
 msgstr ""
 
-#: build/index.js:40
+#: build/index.js:46
 msgid "The simulation couldn’t be run."
 msgstr ""
 
-#: build/index.js:40
+#: build/index.js:46
 msgid "Running…"
 msgstr ""
 
-#: build/index.js:40
+#: build/index.js:46
 msgid "Run simulation"
 msgstr ""
 
-#: build/index.js:40
+#: build/index.js:46
 msgid "Results"
 msgstr ""
 
 #. translators: %s: comma-separated product names.
-#: build/index.js:41
+#: build/index.js:47
 msgid "Dimensional rules were skipped: %s has no dimensions set."
 msgid_plural "Dimensional rules were skipped: %s have no dimensions set."
 msgstr[0] ""
 msgstr[1] ""
 
-#: build/index.js:41
+#: build/index.js:47
 msgid "Dimensional weight rules can’t apply until the divisor is set on the Settings tab."
 msgstr ""
 
-#: build/index.js:41
+#: build/index.js:47
 msgid "At checkout:"
 msgstr ""
 
-#: build/index.js:41
+#: build/index.js:47
 msgid "(highest-priority rule only)"
 msgstr ""
 
-#: build/index.js:41
+#: build/index.js:47
 msgid "(all matching rates shown — customer picks)"
 msgstr ""
 
-#: build/index.js:41
+#: build/index.js:47
 msgid "other shipping methods hidden"
 msgstr ""
 
-#: build/index.js:41
+#: build/index.js:47
 msgid "No rule matched — this plugin offers no rates for this cart."
 msgstr ""
 
-#: build/index.js:41
+#: build/index.js:47
 msgid "Result"
 msgstr ""
 
-#: build/index.js:41
+#: build/index.js:47
 msgid "Why"
 msgstr ""
 
-#: build/index.js:41
+#: build/index.js:47
 msgid "There are no rules to check yet."
 msgstr ""
 
-#: build/index.js:41
-msgid "Matched"
-msgstr ""
-
-#: build/index.js:41
+#: build/index.js:47
 msgid "All conditions passed"
 msgstr ""
 
-#: build/index.js:41
+#: build/index.js:47
 msgid "No match"
 msgstr ""
 
-#. translators: %s: condition label.
-#: build/index.js:42
-msgid "Failed: %s"
-msgstr ""
-
-#: build/index.js:42
-msgid "Skipped"
-msgstr ""
-
-#: build/index.js:42
+#: build/index.js:48
 msgid "Discard unsaved changes?"
 msgstr ""
 
-#: build/index.js:42
+#: build/index.js:48
 msgid "Build shipping rates from rules: where they apply, when, and what they charge."
 msgstr ""
 
-#: build/index.js:42
+#: build/index.js:48
 msgid "Rules"
 msgstr ""
 
-#: build/index.js:42
+#: build/index.js:48
 msgid "Simulator"
 msgstr ""
 
-#: build/index.js:42
+#: build/index.js:48
 msgid "Need help?"
 msgstr ""
 
-#: build/index.js:42
+#: build/index.js:48
 msgid "Read the documentation"
 msgstr ""
 
-#: build/index.js:42
+#: build/index.js:48
 msgid "Contact support"
 msgstr ""

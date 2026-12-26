@@ -12,7 +12,7 @@ import { groupsFrom } from './conditionGroups';
  */
 
 const NUMERIC_KINDS = [ 'money', 'weight', 'volume', 'dimension', 'integer', 'number' ];
-const LIST_KINDS = [ 'product', 'category', 'shipping_class', 'multiselect', 'lookup' ];
+const LIST_KINDS = [ 'product', 'category', 'tag', 'shipping_class', 'multiselect', 'lookup' ];
 
 const isBlank = ( value ) => value === '' || value === null || value === undefined;
 
@@ -172,6 +172,10 @@ export function validateRule( doc, meta ) {
 		errors[ 'cost.amount' ] = __( 'Enter an amount.', 'wpactpro-shipping-rate-builder' );
 	} else if ( Number( cost.amount ) < 0 ) {
 		errors[ 'cost.amount' ] = __( 'The amount can’t be negative.', 'wpactpro-shipping-rate-builder' );
+	}
+
+	if ( ! isBlank( cost.per_item_extra ) && ( ! isNumber( cost.per_item_extra ) || Number( cost.per_item_extra ) < 0 ) ) {
+		errors[ 'cost.per_item_extra' ] = __( 'The per-item amount can’t be negative.', 'wpactpro-shipping-rate-builder' );
 	}
 
 	if ( ! isBlank( cost.free_over ) && ( ! isNumber( cost.free_over ) || Number( cost.free_over ) < 0 ) ) {

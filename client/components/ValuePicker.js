@@ -8,6 +8,7 @@ import TokenSelect from './TokenSelect';
 const PLACEHOLDERS = {
 	product: () => __( 'Search products…', 'wpactpro-shipping-rate-builder' ),
 	category: () => __( 'Search categories…', 'wpactpro-shipping-rate-builder' ),
+	tag: () => __( 'Search tags…', 'wpactpro-shipping-rate-builder' ),
 	shipping_class: () => __( 'Search shipping classes…', 'wpactpro-shipping-rate-builder' ),
 };
 
@@ -16,7 +17,7 @@ const PLACEHOLDERS = {
  * code — every kind renders from here).
  *
  * kinds: money | weight | volume | dimension | integer | number → numeric input (unit affix)
- *        product | category | shipping_class → AsyncMultiSelect (20/page + Load more)
+ *        product | category | tag | shipping_class → AsyncMultiSelect (20/page + Load more)
  *        text | date | time → plain input (typed by kind)
  *        select | multiselect → schema-supplied options
  *        lookup → AsyncMultiSelect against a schema-supplied source
@@ -78,7 +79,7 @@ export default function ValuePicker( { kind, operator, value, options, source, p
 
 	const valueLabel = label || __( 'Value', 'wpactpro-shipping-rate-builder' );
 
-	if ( [ 'product', 'category', 'shipping_class' ].includes( kind ) ) {
+	if ( [ 'product', 'category', 'tag', 'shipping_class' ].includes( kind ) ) {
 		return (
 			<div className="wpsr-value">
 				<AsyncMultiSelect

@@ -25,9 +25,20 @@ function cartCategories( cart ) {
 	return [ ...( cart.category_ids || [] ).map( Number ), ...fromAmounts ];
 }
 
+/**
+ * Products the test cart holds: those picked, plus chosen variations — a
+ * variation is a product in the cart, as SimulateController counts it.
+ */
+function cartProducts( cart ) {
+	return [ ...( cart.product_ids || [] ), ...( cart.variation_ids || [] ) ];
+}
+
 const SET_FIELDS = {
 	contains_category: { field: 'category_ids', cast: Number, read: cartCategories },
-	contains_product: { field: 'product_ids', cast: Number },
+	contains_product: { field: 'product_ids', cast: Number, read: cartProducts },
+	contains_variation: { field: 'variation_ids', cast: Number, read: cartProducts },
+	contains_attribute: { field: 'attribute_term_ids', cast: Number },
+	contains_tag: { field: 'tag_ids', cast: Number },
 	contains_shipping_class: { field: 'shipping_classes', cast: String },
 };
 
